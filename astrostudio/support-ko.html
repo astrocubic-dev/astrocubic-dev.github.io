@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstroStudio 지원 및 사용 안내</title><meta name="description" content="AstroStudio에서 FITS 열기, 배경 보정, 플레이트 솔빙, 파일 내보내기 방법을 확인하세요.">
+<link rel="canonical" href="https://astrocubic.com/astrostudio/support-ko.html"><link rel="alternate" hreflang="en" href="https://astrocubic.com/astrostudio/support.html"><link rel="alternate" hreflang="ko" href="https://astrocubic.com/astrostudio/support-ko.html">
+<link rel="icon" href="orbit.svg" type="image/svg+xml"><link rel="stylesheet" href="astrostudio.css"><script defer src="review-sample.js"></script></head>
+<body><a class="skip" href="#main">본문 바로가기</a><header><div class="bar wrap"><a href="/" class="brand"><img src="/assets/astrocubic-mark.png" alt="">AstroCubic</a><nav class="nav" aria-label="사이트"><a href="ko.html">AstroStudio</a><a href="support-ko.html" aria-current="page">지원</a><a href="privacy-ko.html">개인정보</a><a href="support.html" lang="en">English</a></nav></div></header>
+<main id="main" class="wrap content"><p class="eyebrow">AstroStudio 지원</p><h1>열고, 편집하고, 저장하기</h1><p class="lead">첫 편집을 시작하는 방법과 플레이트 솔빙·파일 문제에 대한 도움말입니다.</p>
+<h2>첫 편집</h2><ol class="steps">
+<li><strong>이미지 열기:</strong> Library에서 파일 또는 사진을 선택합니다. FITS는 파일에서 열고, iCloud Drive에 있다면 다운로드를 마친 뒤 선택합니다.</li>
+<li><strong>이미지 조정:</strong> Histogram을 열어 검정점, 중간톤, 흰색점을 조절하거나 RGB 채널을 개별 선택합니다. 가이드는 짧게 눌러도 확대되지 않으며, 길게 누르면 가로축이 잠시 확대돼 세밀하게 조절할 수 있습니다.</li>
+<li><strong>전후 비교:</strong> Show Before와 Show After로 비교합니다. Apply는 미리 보기를 반영하고 Cancel은 마지막으로 적용한 상태를 유지합니다. 이미 적용했다면 Undo를 사용합니다.</li>
+<li><strong>내보내기:</strong> 형식과 파일 앱의 저장 위치를 고릅니다. PNG와 JPEG는 Save to Photos로 사진 앱에도 저장할 수 있습니다. 내보내면 별도의 파일이 만들어집니다.</li></ol>
+<div class="panel"><h2 style="margin-top:0">사진 없이 먼저 테스트하기</h2><p>편집을 테스트할 수 있는 합성 32비트 FITS입니다. 실제 관측 영상이 아니며 플레이트 솔빙에는 적합하지 않습니다.</p><button type="button" class="button primary" id="download-review-fits">샘플 FITS 다운로드</button></div>
+<h2>문제 해결</h2>
+<details><summary>하늘 배경 기울기는 어떻게 보정하나요?</summary><p>Background Extraction에서 샘플 맵을 만듭니다. 밝은 별, 성운, 주 피사체를 피하고 하늘 배경을 대표하는 샘플을 남깁니다. 개별 셀을 눌러 위치를 조정하고 결과를 미리 본 뒤 원하는 상태일 때 적용하세요.</p></details>
+<details><summary>플레이트 솔빙이 실패한 이유는 무엇인가요?</summary><p>시야 중심의 대략적인 좌표와 이미지 스케일 또는 광학 정보를 먼저 확인하세요. 별이 충분히 보이는 이미지여야 합니다. 기존 WCS는 새 솔빙 없이 읽을 수 있습니다. 온라인 카탈로그가 시간 초과되면, 지원되는 경우 설정의 Offline Catalog에서 호환되는 카탈로그 폴더를 가져와 사용할 수 있습니다. 카탈로그는 앱에 포함되지 않습니다.</p></details>
+<details><summary>이미지가 열리지 않거나 저장되지 않나요?</summary><p>파일 앱에서 로컬 사본을 열어 보고 확장자·여유 공간·저장 위치의 쓰기 권한을 확인하세요. 사진 저장이 안 되면 권한 안내나 iOS 설정을 확인하거나 파일로 내보냅니다. 큰 이미지라면 더 작은 영역을 잘라내거나 편집을 여러 단계로 나눕니다.</p></details>
+<details><summary>어떤 파일을 정리할 수 있나요?</summary><p>설정 → Clear Processing Files에서 삭제할 생성 파일 요약을 확인할 수 있습니다. 확인 화면을 읽고 진행하세요. 파일 또는 사진 앱에 저장한 결과물은 해당 앱에서 관리합니다.</p></details>
+<div class="panel"><h2 style="margin-top:0">AstroCubic 문의</h2><p><a href="mailto:support@astrocubic.com?subject=AstroStudio%20Support">support@astrocubic.com</a>에 기기, iOS·앱 버전, 이미지 형식·크기, 재현 단계를 알려주세요. 공유해도 되는 이미지나 로그만 직접 첨부하고, 비밀번호나 접근 키는 보내지 마세요.</p><a href="privacy-ko.html">AstroStudio 개인정보 처리방침</a></div>
+</main><footer><div class="wrap"><p>© AstroCubic</p><a href="ko.html">AstroStudio</a></div></footer></body></html>
