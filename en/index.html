@@ -7,18 +7,7 @@
   <title>AstroCubic — Curiosity, Engineered.</title>
   <link rel="icon" type="image/png" href="/assets/astrocubic-mark.png">
   <link rel="apple-touch-icon" href="/assets/astrocubic-mark.png">
-  <script>
-    (() => {
-      const colors = ["red", "moon", "gold", "blue"];
-      const key = "astrocubic-last-wordmark-color";
-      let previous;
-      try { previous = sessionStorage.getItem(key); } catch {}
-      const choices = colors.filter(color => color !== previous);
-      const color = choices[Math.floor(Math.random() * choices.length)];
-      document.documentElement.dataset.wordmarkColor = color;
-      try { sessionStorage.setItem(key, color); } catch {}
-    })();
-  </script>
+  <script src="/homepage/wordmark.js"></script>
   <link rel="stylesheet" href="/homepage/styles.css">
   <link rel="stylesheet" href="/homepage/preview.css">
   <link rel="stylesheet" href="/homepage/scroll.css">
@@ -38,7 +27,7 @@
       <img src="/homepage/assets/astro-cubed-wordmark.png" width="600" height="200" alt="" class="brand-wordmark">
     </a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="/about.html">About</a>
+      <a href="/en/about.html">About</a>
       <a href="#apps">Apps</a>
       <a href="#research">Research</a>
       <a href="#media">Media</a>
@@ -144,7 +133,7 @@
     </div>
     <div class="footer-links">
       <a href="/">Home</a>
-      <a href="https://astrocubic.com/about.html">About</a>
+      <a href="/en/about.html">About</a>
       <a href="https://astrocubic.com/apps/">Products</a>
       <a href="https://astrocubic.com/contact.html">Contact</a>
       <a href="https://astrocubic.com/privacy.html">Privacy Policy</a>
