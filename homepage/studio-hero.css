@@ -1,0 +1,148 @@
+:root {
+  --masthead-height: 68px;
+  --studio-rule: #c5b9ab;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  width: 100%;
+  height: var(--masthead-height);
+  padding: 0 max(22px, calc((100% - var(--max)) / 2));
+  border-bottom: 1px solid var(--studio-rule);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.site-header .brand { gap: 3px; }
+.site-header .brand-mark { width: 34px; height: 34px; }
+.site-header .brand-wordmark { width: 140px; height: 46px; margin-left: 0; }
+.site-header .nav { color: var(--ink); gap: clamp(14px, 2.3vw, 31px); }
+.site-header .nav a { padding: 6px 0; }
+.site-header .nav a:hover { color: var(--red); border-color: var(--red); }
+.site-header .lang-toggle { border-color: var(--studio-rule); border-radius: 0; }
+.site-header .lang-button { color: var(--ink); border-radius: 0; }
+.site-header .lang-button.active { background: var(--ink); color: var(--paper); }
+.site-header a:focus-visible,.site-header button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+.studio-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(34px, 6vw, 100px);
+  width: min(var(--max), calc(100% - 44px));
+  margin: 0 auto;
+  padding: clamp(40px, 6.5vw, 110px) 0 clamp(45px, 7vw, 105px);
+  color: var(--ink);
+}
+
+.studio-hero-copy { min-width: 0; }
+.studio-label {
+  margin: 0 0 clamp(17px, 2.3vw, 33px);
+  font: 650 11px/1.4 ui-monospace, "SFMono-Regular", monospace;
+  letter-spacing: .1em;
+  color: var(--red);
+}
+
+.studio-hero h1 {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", "AppleMyungjo", "Myungjo", "Noto Serif KR", Georgia, serif;
+  font-size: clamp(45px, 5.7vw, 83px);
+  font-weight: 500;
+  line-height: 1.07;
+  letter-spacing: -.065em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.studio-hero-copy > p:not(.studio-label) {
+  max-width: 33em;
+  margin: 19px 0 0;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.7;
+  color: #514b50;
+  word-break: keep-all;
+}
+
+.studio-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: clamp(21px, 3.2vw, 39px);
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--red);
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.studio-hero-link:hover { color: var(--ink); border-color: var(--ink); }
+.studio-hero-image {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--studio-rule);
+}
+
+.studio-hero-image img {
+  width: 100%;
+  aspect-ratio: 1.25;
+  object-fit: cover;
+  object-position: 50% 52%;
+  background: #171721;
+  display: block;
+}
+
+.studio-hero-image figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 7px 0 0;
+  color: #675c59;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.studio-hero-image figcaption span:last-child {
+  font-family: ui-monospace, "SFMono-Regular", monospace;
+}
+
+@media (min-width: 621px) and (max-width: 900px) {
+  .site-header .nav { flex-wrap: nowrap; gap: 12px; }
+  .studio-hero { gap: 24px; }
+  .studio-hero h1 { font-size: clamp(42px, 6.5vw, 61px); }
+}
+
+@media (max-width: 620px) {
+  :root { --masthead-height: 77px; }
+  .site-header { padding: 4px 16px 3px; align-content: space-between; }
+  .site-header .brand-mark { width: 30px; height: 30px; }
+  .site-header .brand-wordmark { width: 111px; height: 37px; margin-left: 0; }
+  .site-header .lang-toggle { right: 16px; top: 5px; }
+  .site-header .nav { gap: 8px; }
+  .site-header .nav a { padding: 3px 0 5px; }
+  .studio-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    width: calc(100% - 32px);
+    padding: 34px 0 38px;
+  }
+  .studio-label { margin-bottom: 16px; }
+  .studio-hero h1 { font-size: clamp(37px, 11.8vw, 61px); }
+  .studio-hero-copy > p:not(.studio-label) { margin-top: 13px; }
+  .studio-hero-link { margin-top: 17px; }
+  .studio-hero-image { padding-top: 6px; }
+  .studio-hero-image img { aspect-ratio: 1.24; }
+}
+
+@media (max-width: 350px) {
+  .studio-hero h1 { font-size: 37px; }
+  .site-header .nav { font-size: 11px; }
+}

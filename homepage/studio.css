@@ -1,0 +1,287 @@
+:root {
+  --paper:#0d111c;
+  --ink:#f4f0eb;
+  --red:#ff947e;
+  --text:var(--ink);
+  --muted:#b3bfd1;
+  --line:#343d52;
+  --accent:var(--red);
+  --accent-2:var(--red);
+  --panel:var(--paper);
+  --panel-strong:#1c2436;
+}
+body { background:var(--paper); color:var(--ink); }
+a:focus-visible,button:focus-visible { outline:2px solid var(--red); outline-offset:4px; }
+
+/* Studio mark and product index lead the page. */
+.studio-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(240px,34%);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  column-gap:clamp(24px,5.4vw,86px);
+  row-gap:18px;
+  width:min(var(--max),calc(100% - 44px));
+  min-height:0;
+  margin:0 auto;
+  padding:clamp(38px,6vw,80px) 0;
+  color:var(--ink);
+}
+.studio-hero-copy { grid-area:1 / 1; align-self:end; }
+.studio-hero-link {
+  grid-area:2 / 1;
+  justify-self:start;
+  align-self:start;
+  min-height:44px;
+  margin:0;
+  padding:0;
+}
+.studio-emblem {
+  grid-area:1 / 2 / span 2;
+  align-self:center;
+  justify-self:center;
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(100%,360px);
+  aspect-ratio:1;
+  isolation:isolate;
+  background:radial-gradient(circle, #25314a 0%, #151d31 38%, transparent 72%);
+}
+.studio-emblem::before {
+  content:"";
+  position:absolute;
+  width:90%;
+  aspect-ratio:1;
+  border:1px solid #8498bd3e;
+  border-radius:50%;
+  z-index:-1;
+}
+.studio-emblem img { width:81%; height:auto; display:block; }
+@media(max-width:620px) {
+  .studio-hero {
+    width:calc(100% - 32px);
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto auto;
+    column-gap:0;
+    row-gap:10px;
+    padding:19px 0 18px;
+  }
+  .studio-emblem { grid-area:1 / 1; width:min(54vw,212px); }
+  .studio-hero-copy { grid-area:2 / 1; }
+  .studio-hero-link { grid-area:3 / 1; }
+  .studio-label { margin-bottom:8px; }
+}
+#apps { padding-top:40px; }
+#apps .section-heading { margin-bottom:36px; }
+#apps .section-heading h2 { max-width:19ch; }
+.tool-index { margin-top:24px; display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--line); }
+.tool-index a {
+  min-height:52px;
+  display:grid;
+  align-items:center;
+  grid-template-columns:auto auto 1fr auto;
+  align-content:center;
+  gap:3px 14px;
+  padding:7px 14px;
+}
+.tool-index a + a { border-left:1px solid var(--line); }
+.tool-index a:hover { background:var(--panel-strong); }
+.tool-index a > span { color:var(--muted); }
+.tool-index a > span:last-child { color:var(--red); grid-column:4; }
+
+.app-grid { gap:28px 20px; }
+.app-grid .product-sky,.app-grid .product-orbit { margin:0; }
+.app-grid .product-sky {
+  --product:#88e0d5;
+  --stage:#0c171b;
+}
+.app-grid .product-orbit {
+  --product:#ffc094;
+  --stage:#151018;
+}
+.motion-panel {
+  border:0;
+  border-top:2px solid var(--ink);
+  background:var(--paper);
+}
+.motion-copy {
+  padding:14px 0 13px;
+  background:var(--paper);
+  color:var(--ink);
+  border-bottom:0;
+}
+.motion-copy p { color:var(--muted); }
+.app-motion,.product-orbit .app-motion { padding:0; background:var(--stage); }
+.app-motion figcaption {
+  margin:0;
+  padding:6px 9px;
+  color:#efe4d9;
+}
+.scene-progress { background:var(--line); }
+.scene-progress::after { background:var(--product); }
+.motion-panel > a {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:.35em;
+  padding:0;
+  color:var(--product);
+  border-color:var(--line);
+}
+.motion-panel > a:hover { color:var(--ink); }
+.app-grid > .app-card:not([data-scene]) {
+  background:transparent;
+  border:0;
+  border-top:1px solid var(--line);
+  padding:14px 0;
+}
+.app-grid > .app-card:last-child { border-right:0; }
+.app-meta,.eyebrow,.big-email { color:var(--red); }
+.split { margin-top:35px; }
+.principle,.research,.contact,.media-panel>div,.youtube-card {
+  background:transparent;
+  border-radius:0;
+}
+.principle span { color:var(--ink); }
+.muted { color:var(--muted)!important; }
+.footer { color:var(--muted); }
+.youtube-platform { color:var(--red); }
+.primary { color:var(--paper); background:var(--ink); }
+.secondary { border-color:var(--line); }
+.secondary:hover { background:var(--panel-strong); }
+
+@media(max-width:620px) {
+  #apps { padding-top:26px; }
+  #apps .section-heading { margin-bottom:26px; }
+  .tool-index { margin-top:14px; grid-template-columns:1fr; }
+  .tool-index a { min-height:44px; padding:4px 2px; }
+  .tool-index a + a { border-left:0; border-top:1px solid var(--line); }
+  .tool-index a > span { font-size:13px; }
+  .motion-copy { padding:11px 0 12px; }
+  .app-grid { gap:24px; }
+  .motion-ready .scroll-track { --travel:315px; }
+}
+
+.split::before,.split::after { content:none; }
+.studio-hero h1 {
+  font-family:"Paperlogy","Apple SD Gothic Neo",sans-serif;
+  font-weight:700;
+  font-size:clamp(42px,5.15vw,76px);
+  line-height:1.12;
+  letter-spacing:-.075em;
+}
+@media(max-width:620px) {
+  .studio-hero h1 { font-size:clamp(35px,10.2vw,55px); }
+}
+
+.app-grid .product-sky,.app-grid .product-orbit {
+  --paper:#0d111c;
+  --ink:#f4f0eb;
+}
+.motion-copy,.motion-panel > a { padding-inline:3px; }
+
+
+.product-icon {
+  display:block;
+  width:46px;
+  height:46px;
+  flex:none;
+  border-radius:22%;
+  object-fit:contain;
+}
+.product-name {
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+.tool-index .product-icon { width:29px; height:29px; }
+@media(max-width:620px) {
+  .tool-index a { column-gap:8px; }
+  .product-icon { width:37px; height:37px; }
+  .tool-index .product-icon { width:26px; height:26px; }
+}
+
+
+.site-header { --studio-rule:var(--line); }
+.site-header .brand-wordmark { filter:brightness(1.75) saturate(.98) hue-rotate(-9deg); }
+:root[data-wordmark-color="moon"] .brand-wordmark { content:url("assets/astro-cubed-moon.png"); filter:none; }
+:root[data-wordmark-color="gold"] .brand-wordmark { content:url("assets/astro-cubed-gold.png"); filter:none; }
+:root[data-wordmark-color="blue"] .brand-wordmark { content:url("assets/astro-cubed-blue.png"); filter:none; }
+.site-header .lang-button.active { background:#e5edf9; color:#0d111c; }
+.studio-hero-link:hover { color:var(--ink); }
+@media(min-width:621px) {
+  .studio-hero { grid-template-rows:1fr auto; }
+}
+
+/* Each app is one story row with its copy alongside its screen. */
+.app-grid > .app-card[data-scene] {
+  grid-column:1 / -1;
+  display:block;
+  padding:0;
+  border:0;
+  margin:0;
+  background:transparent;
+}
+.app-grid .product-polar { --product:#f6d48e; --stage:#171820; }
+.app-grid .product-editor { --product:#c7bbff; --stage:#161525; }
+.app-grid .motion-panel {
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  align-items:center;
+  gap:clamp(18px,5vw,74px);
+  border:0;
+  border-top:1px solid var(--line);
+  padding:18px 0;
+}
+.app-grid .motion-copy {
+  min-height:0;
+  padding:0;
+  background:transparent;
+}
+.motion-copy > a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin-top:12px;
+  padding:0;
+  border:0;
+  color:var(--product);
+  font-size:14px;
+}
+.motion-copy > a:hover { text-decoration:underline; }
+.motion-copy .product-name { overflow-wrap:anywhere; }
+.app-grid .app-motion { min-width:0; padding:0; background:var(--stage); }
+.app-grid .app-motion-screen { height:clamp(220px,31vw,420px); }
+.app-grid .product-editor .editor-window { overflow:hidden; }
+.app-grid .product-editor .editor-window img {
+  height:100%;
+  width:min(100%,320px);
+  margin:auto;
+  object-fit:cover;
+  object-position:50% calc(20% + var(--progress) * 63%);
+}
+.app-grid .product-editor .app-motion figcaption { border-top:1px solid var(--line); }
+.app-grid > .app-card:not([data-scene]) { grid-column:1 / -1; }
+@media(max-width:620px) {
+  .app-grid .motion-panel {
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    align-items:center;
+    gap:12px;
+    padding:12px 0;
+  }
+  .motion-copy .product-name {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:6px;
+    font-size:clamp(19px,5.8vw,24px);
+  }
+  .motion-copy .product-icon { height:34px; width:34px; }
+  .motion-copy p { font-size:13px; line-height:1.55; }
+  .motion-copy > a { font-size:12px; margin-top:6px; }
+  .app-grid .app-motion-screen { height:clamp(145px,52vw,260px); }
+  .app-grid .app-motion figcaption { font-size:10px; line-height:1.45; }
+  .motion-ready .scroll-track { --travel:265px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-grid .product-editor .editor-window img { object-position:center; }
+}

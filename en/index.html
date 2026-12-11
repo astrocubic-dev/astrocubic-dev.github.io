@@ -3,21 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AstroCubic is an independent software studio building AI, apps, and astronomy tools inspired by curiosity.">
+  <meta name="description" content="AstroCubic builds tools for observing the night sky and exploring astronomy.">
   <title>AstroCubic — Curiosity, Engineered.</title>
   <link rel="icon" type="image/png" href="/assets/astrocubic-mark.png">
   <link rel="apple-touch-icon" href="/assets/astrocubic-mark.png">
-  <link rel="stylesheet" href="../styles.css?v=20260715">
-  <link rel="alternate" hreflang="en" href="/en/">
-  <link rel="alternate" hreflang="ko" href="/">
+  <script>
+    (() => {
+      const colors = ["red", "moon", "gold", "blue"];
+      const key = "astrocubic-last-wordmark-color";
+      let previous;
+      try { previous = sessionStorage.getItem(key); } catch {}
+      const choices = colors.filter(color => color !== previous);
+      const color = choices[Math.floor(Math.random() * choices.length)];
+      document.documentElement.dataset.wordmarkColor = color;
+      try { sessionStorage.setItem(key, color); } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/homepage/styles.css">
+  <link rel="stylesheet" href="/homepage/preview.css">
+  <link rel="stylesheet" href="/homepage/scroll.css">
+  <link rel="stylesheet" href="/homepage/studio-hero.css">
+  <link rel="stylesheet" href="/homepage/studio.css">
+  <link rel="stylesheet" href="/homepage/cube.css">
+  <link rel="canonical" href="https://astrocubic.com/en/">
+  <link rel="alternate" hreflang="ko" href="https://astrocubic.com/">
+  <link rel="alternate" hreflang="en" href="https://astrocubic.com/en/">
 </head>
 <body>
   <div class="space-bg" aria-hidden="true"></div>
 
   <header class="site-header">
-    <a class="brand" href="../" aria-label="AstroCubic home">
-      <img src="../assets/astrocubic-mark.png" alt="" class="brand-mark">
-      <span>AstroCubic</span>
+    <a class="brand" href="/en/" aria-label="AstroCubic home">
+      <img src="/homepage/assets/astrocubic-mark.png" alt="" class="brand-mark">
+      <img src="/homepage/assets/astro-cubed-wordmark.png" width="600" height="200" alt="" class="brand-wordmark">
     </a>
     <nav class="nav" aria-label="Main navigation">
       <a href="#about">About</a>
@@ -25,116 +43,100 @@
       <a href="#research">Research</a>
       <a href="#media">Media</a>
       <a href="#contact">Contact</a>
-      <a class="language-link" href="../">한글</a>
+      <div class="lang-toggle" aria-label="Language selector">
+        <button type="button" class="lang-button active" data-lang-button="ko">KO</button>
+        <button type="button" class="lang-button" data-lang-button="en">EN</button>
+      </div>
     </nav>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Independent AI & App Studio</p>
-        <h1>Curiosity,<br>engineered.</h1>
-        <p class="lead">
-          AstroCubic began with the curiosity of observing the night sky. That curiosity became AI, apps, and a long-term vision for a space data platform that connects the Earth.
-        </p>
-        <div class="actions">
-          <a class="button primary" href="#apps">Explore Apps</a>
-          <a class="button secondary" href="#research">Earth Eyes Project</a>
-          <a class="button secondary" href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener">YouTube Channel</a>
+    <section id="apps" class="cube-journey" aria-label="AstroCubic 탐색">
+      <div class="journey-track">
+        <div class="journey-stage" hidden>
+          <div class="journey-main">
+            <div class="journey-text">
+              <article class="journey-copy" style="--face-tone:#f4a18b" data-copy="studio"><h1><span data-i18n-ko="천체 관측 도구를 만듭니다" data-i18n-en="Tools for observing the night sky">Tools for observing the night sky</span></h1><a class="cube-detail" href="#about"><span data-i18n-ko="스튜디오 소개" data-i18n-en="About the studio">About the studio</span> <span aria-hidden="true">↗</span></a></article>
+              <article class="journey-copy" hidden style="--face-tone:#8de2d4" data-copy="sky"><h2><span data-i18n-ko="SkyWindow" data-i18n-en="SkyWindow">SkyWindow</span></h2><a class="cube-detail" href="/skywindow/marketing-en.html" data-link-ko="/skywindow/marketing.html" data-link-en="/skywindow/marketing-en.html"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></article>
+              <article class="journey-copy" hidden style="--face-tone:#ffbd96" data-copy="orbit"><h2><span data-i18n-ko="Orbit Now" data-i18n-en="Orbit Now">Orbit Now</span></h2><a class="cube-detail" href="/orbitcal/marketing-en.html" data-link-ko="/orbitcal/marketing.html" data-link-en="/orbitcal/marketing-en.html"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></article>
+              <article class="journey-copy" hidden style="--face-tone:#f6d48e" data-copy="polar"><h2><span data-i18n-ko="PolarPilot" data-i18n-en="PolarPilot">PolarPilot</span></h2><a class="cube-detail" href="/PolarPilot/" data-link-ko="/PolarPilot/" data-link-en="/PolarPilot/"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></article>
+              <article class="journey-copy" hidden style="--face-tone:#c9bcff" data-copy="editor"><h2><span data-i18n-ko="AstroStudio" data-i18n-en="AstroStudio">AstroStudio</span></h2><a class="cube-detail" href="/astrostudio/" data-link-ko="/astrostudio/ko.html" data-link-en="/astrostudio/"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></article>
+              <article class="journey-copy" hidden style="--face-tone:#9fbbef" data-copy="eyes"><h2><span data-i18n-ko="Earth Eyes" data-i18n-en="Earth Eyes">Earth Eyes</span></h2><a class="cube-detail" href="#research"><span data-i18n-ko="연구 보기" data-i18n-en="View research">View research</span> <span aria-hidden="true">↗</span></a></article>
+            </div>
+            <div class="cube-view" aria-hidden="true">
+              <div class="cube-object">
+                <div class="cube-face face-studio" style="--face-tone:#f4a18b" data-face="studio"><div class="cube-visual cube-visual-mark"><img src="/homepage/assets/astrocubic-mark.png" alt=""></div></div>
+                <div class="cube-face face-sky" style="--face-tone:#8de2d4" data-face="sky" data-frames="sky" data-count="96" data-crop-x="12" data-crop-y="282"><div class="cube-face-label"><img class="cube-icon" src="/homepage/assets/icon-skywindow.png" alt=""></div><div class="cube-visual"><img src="/homepage/assets/sky-map-poster.jpg" alt=""><canvas width="336" height="324" aria-hidden="true"></canvas></div><div class="cube-face-note"><span data-i18n-ko="잠실 야간 · 방위 회전" data-i18n-en="Jamsil at night · Bearing">Jamsil at night · Bearing</span></div></div>
+                <div class="cube-face face-orbit" style="--face-tone:#ffbd96" data-face="orbit" data-frames="solar" data-count="105" data-crop-x="0" data-crop-y="210"><div class="cube-face-label"><img class="cube-icon" src="/homepage/assets/icon-orbit-now.png" alt=""></div><div class="cube-visual"><img src="/homepage/assets/solar-map-poster.jpg" alt=""><canvas width="360" height="360" aria-hidden="true"></canvas></div><div class="cube-face-note"><span data-i18n-ko="태양계 여행 · 금성 접근" data-i18n-en="Solar journey · Venus">Solar journey · Venus</span></div></div>
+                <div class="cube-face face-polar" style="--face-tone:#f6d48e" data-face="polar" data-frames="polar-comic" data-count="60" data-crop-x="12" data-crop-y="223"><div class="cube-face-label"><img class="cube-icon" src="/homepage/assets/icon-polarpilot.png" alt=""></div><div class="cube-visual"><img src="/homepage/assets/polar-comic-poster.jpg" alt=""><canvas width="336" height="336" aria-hidden="true"></canvas></div><div class="cube-face-note"><span data-i18n-ko="코믹 · 북극성 방향 가이드" data-i18n-en="Comic · Polaris direction guide">Comic · Polaris direction guide</span></div></div>
+                <div class="cube-face face-editor" style="--face-tone:#c9bcff" data-face="editor"><div class="cube-face-label"><img class="cube-icon" src="/homepage/assets/icon-astrostudio.png" alt=""></div><div class="cube-visual"><img src="/homepage/assets/astrostudio-editor.jpg" alt=""></div><div class="cube-face-note"><span data-i18n-ko="M31 · FITS 편집 화면" data-i18n-en="M31 · FITS editing">M31 · FITS editing</span></div></div>
+                <div class="cube-face face-eyes" style="--face-tone:#9fbbef" data-face="eyes"><div class="cube-face-label" aria-hidden="true"></div><div class="cube-visual"><div class="cube-network" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div><div class="cube-face-note"><span data-i18n-ko="원격 망원경 연결 · 개념도" data-i18n-en="Remote telescope network · Diagram">Remote telescope network · Diagram</span></div></div>
+              </div>
+            </div>
+          </div>
+          <nav class="journey-controls" aria-label="큐브 면 선택">
+            <button type="button" class="journey-arrow" data-step="-1" aria-label="이전 면">←</button>
+            <div class="face-picker">
+              <button type="button" data-go="0" aria-pressed="true"><span data-i18n-ko="소개" data-i18n-en="Studio">Studio</span></button>
+              <button type="button" data-go="1" aria-pressed="false"><span data-i18n-ko="SkyWindow" data-i18n-en="SkyWindow">SkyWindow</span></button>
+              <button type="button" data-go="2" aria-pressed="false"><span data-i18n-ko="Orbit Now" data-i18n-en="Orbit Now">Orbit Now</span></button>
+              <button type="button" data-go="3" aria-pressed="false"><span data-i18n-ko="PolarPilot" data-i18n-en="PolarPilot">PolarPilot</span></button>
+              <button type="button" data-go="4" aria-pressed="false"><span data-i18n-ko="AstroStudio" data-i18n-en="AstroStudio">AstroStudio</span></button>
+              <button type="button" data-go="5" aria-pressed="false"><span data-i18n-ko="Earth Eyes" data-i18n-en="Earth Eyes">Earth Eyes</span></button>
+            </div>
+            <button type="button" class="journey-arrow" data-step="1" aria-label="다음 면">→</button>
+          </nav>
+          <div class="journey-summary">
+            <p data-summary="sky"><span data-i18n-ko="보고 싶은 별, 언제 어디서 보면 좋을까요? 산과 건물에 가리지 않는 방향과 관측하기 좋은 시간을 찾아줘요." data-i18n-en="When and where can you see the star you’re looking for? Find clear sightlines and the best times to look.">When and where can you see the star you’re looking for? Find clear sightlines and the best times to look.</span></p>
+            <p data-summary="orbit"><span data-i18n-ko="지구에서 출발해 행성 사이를 지나 태양계 너머까지. 보이저와 함께 천체를 찾아보고 어떤 천문 현상이 일어나는지 살펴보세요." data-i18n-en="Start at Earth and travel past the planets. Follow Voyager beyond the Solar System to discover celestial objects and events.">Start at Earth and travel past the planets. Follow Voyager beyond the Solar System to discover celestial objects and events.</span></p>
+            <p data-summary="polar"><span data-i18n-ko="망원경이 별을 따라가려면 먼저 극축을 맞춰야 해요. iPhone으로 적도의를 어느 방향으로 조정할지 확인해 보세요." data-i18n-en="A telescope mount needs polar alignment to follow the stars. Use your iPhone to see which way to adjust it.">A telescope mount needs polar alignment to follow the stars. Use your iPhone to see which way to adjust it.</span></p>
+            <p data-summary="editor"><span data-i18n-ko="직접 찍은 천체사진과 FITS 파일을 열어 보세요. 배경 밝기와 색을 조정해 희미한 성운을 살려보세요." data-i18n-en="Open your astrophotos and FITS files. Balance the background and adjust color to bring out faint nebulae.">Open your astrophotos and FITS files. Balance the background and adjust color to bring out faint nebulae.</span></p>
+            <p data-summary="eyes"><span data-i18n-ko="여기는 흐려도 다른 곳은 맑을 수 있죠. 하늘이 맑은 지역의 망원경을 골라 원격으로 관측하는 방법을 연구하고 있어요." data-i18n-en="Cloudy here? Somewhere else, the sky may be clear. We’re researching how to choose a remote telescope by sky conditions.">Cloudy here? Somewhere else, the sky may be clear. We’re researching how to choose a remote telescope by sky conditions.</span></p>
+          </div>
         </div>
       </div>
-
-      <div class="hero-art">
-        <img src="../assets/astrocubic-mark.png" alt="AstroCubic logo" class="hero-logo">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="planet planet-a"></div>
-        <div class="planet planet-b"></div>
+      <div class="journey-fallback">
+        <h1 class="visually-hidden">AstroCubic</h1>
+        <article style="--face-tone:#f4a18b"><div><h2><span data-i18n-ko="천체 관측 도구를 만듭니다" data-i18n-en="Tools for observing the night sky">Tools for observing the night sky</span></h2><a class="cube-detail" href="#about"><span data-i18n-ko="스튜디오 소개" data-i18n-en="About the studio">About the studio</span> <span aria-hidden="true">↗</span></a></div><div class="cube-fallback-visual" style="--face-tone:#f4a18b"><img src="/homepage/assets/astrocubic-mark.png" alt="AstroCubic 화면"></div></article>
+        <article style="--face-tone:#8de2d4"><div><h2><span data-i18n-ko="SkyWindow" data-i18n-en="SkyWindow">SkyWindow</span></h2><p><span data-i18n-ko="보고 싶은 별, 언제 어디서 보면 좋을까요? 산과 건물에 가리지 않는 방향과 관측하기 좋은 시간을 찾아줘요." data-i18n-en="When and where can you see the star you’re looking for? Find clear sightlines and the best times to look.">When and where can you see the star you’re looking for? Find clear sightlines and the best times to look.</span></p><a class="cube-detail" href="/skywindow/marketing-en.html" data-link-ko="/skywindow/marketing.html" data-link-en="/skywindow/marketing-en.html"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></div><div class="cube-fallback-visual" style="--face-tone:#8de2d4"><img src="/homepage/assets/sky-map-poster.jpg" alt="SkyWindow 화면"></div></article>
+        <article style="--face-tone:#ffbd96"><div><h2><span data-i18n-ko="Orbit Now" data-i18n-en="Orbit Now">Orbit Now</span></h2><p><span data-i18n-ko="지구에서 출발해 행성 사이를 지나 태양계 너머까지. 보이저와 함께 천체를 찾아보고 어떤 천문 현상이 일어나는지 살펴보세요." data-i18n-en="Start at Earth and travel past the planets. Follow Voyager beyond the Solar System to discover celestial objects and events.">Start at Earth and travel past the planets. Follow Voyager beyond the Solar System to discover celestial objects and events.</span></p><a class="cube-detail" href="/orbitcal/marketing-en.html" data-link-ko="/orbitcal/marketing.html" data-link-en="/orbitcal/marketing-en.html"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></div><div class="cube-fallback-visual" style="--face-tone:#ffbd96"><img src="/homepage/assets/solar-map-poster.jpg" alt="Orbit Now 화면"></div></article>
+        <article style="--face-tone:#f6d48e"><div><h2><span data-i18n-ko="PolarPilot" data-i18n-en="PolarPilot">PolarPilot</span></h2><p><span data-i18n-ko="망원경이 별을 따라가려면 먼저 극축을 맞춰야 해요. iPhone으로 적도의를 어느 방향으로 조정할지 확인해 보세요." data-i18n-en="A telescope mount needs polar alignment to follow the stars. Use your iPhone to see which way to adjust it.">A telescope mount needs polar alignment to follow the stars. Use your iPhone to see which way to adjust it.</span></p><a class="cube-detail" href="/PolarPilot/" data-link-ko="/PolarPilot/" data-link-en="/PolarPilot/"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></div><div class="cube-fallback-visual" style="--face-tone:#f6d48e"><img src="/homepage/assets/polar-comic-poster.jpg" alt="PolarPilot 화면"></div></article>
+        <article style="--face-tone:#c9bcff"><div><h2><span data-i18n-ko="AstroStudio" data-i18n-en="AstroStudio">AstroStudio</span></h2><p><span data-i18n-ko="직접 찍은 천체사진과 FITS 파일을 열어 보세요. 배경 밝기와 색을 조정해 희미한 성운을 살려보세요." data-i18n-en="Open your astrophotos and FITS files. Balance the background and adjust color to bring out faint nebulae.">Open your astrophotos and FITS files. Balance the background and adjust color to bring out faint nebulae.</span></p><a class="cube-detail" href="/astrostudio/" data-link-ko="/astrostudio/ko.html" data-link-en="/astrostudio/"><span data-i18n-ko="자세히 보기" data-i18n-en="Learn more">Learn more</span> <span aria-hidden="true">↗</span></a></div><div class="cube-fallback-visual" style="--face-tone:#c9bcff"><img src="/homepage/assets/astrostudio-editor.jpg" alt="AstroStudio 화면"></div></article>
+        <article style="--face-tone:#9fbbef"><div><h2><span data-i18n-ko="Earth Eyes" data-i18n-en="Earth Eyes">Earth Eyes</span></h2><p><span data-i18n-ko="여기는 흐려도 다른 곳은 맑을 수 있죠. 하늘이 맑은 지역의 망원경을 골라 원격으로 관측하는 방법을 연구하고 있어요." data-i18n-en="Cloudy here? Somewhere else, the sky may be clear. We’re researching how to choose a remote telescope by sky conditions.">Cloudy here? Somewhere else, the sky may be clear. We’re researching how to choose a remote telescope by sky conditions.</span></p><a class="cube-detail" href="#research"><span data-i18n-ko="연구 보기" data-i18n-en="View research">View research</span> <span aria-hidden="true">↗</span></a></div><div class="cube-fallback-visual" style="--face-tone:#9fbbef"><div class="cube-network" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></article>
       </div>
     </section>
 
     <section id="about" class="section split">
-      <div>
-        <p class="eyebrow">From Earth to the Stars</p>
-        <h2>A software brand born from astronomy.</h2>
-      </div>
+      <h2><span data-i18n-ko="스튜디오" data-i18n-en="Studio">Studio</span></h2>
       <div class="section-text">
-        <p>AstroCubic is an independent software studio shaped by astrophotography and observation. We build tools that help people record, explore, and discover through AI, Apple platforms, and data technology.</p>
-        <p>We believe technology should help people explore more, not simply consume more.</p>
+        <p><span data-i18n-ko="서울에서 천체를 관측하고, 현장에서 쓰는 앱을 개발합니다." data-i18n-en="We observe from Seoul and build apps for use in the field.">We observe from Seoul and build apps for use in the field.</span></p>
       </div>
     </section>
 
-    <section class="section principles">
-      <article class="principle"><span>Observe</span><p>We observe the sky and data.</p></article>
-      <article class="principle"><span>Record</span><p>We preserve investments, observations, and ideas.</p></article>
-      <article class="principle"><span>Understand</span><p>We use AI to understand complex information.</p></article>
-      <article class="principle"><span>Discover</span><p>We discover new possibilities.</p></article>
+    <section class="section studio-experiments">
+          <h2>AI Agents</h2>
+          <p><span data-i18n-ko="개인 워크플로와 Apple 생태계를 연결하는 AI 도구를 실험합니다." data-i18n-en="AI tools that connect personal workflows with the Apple ecosystem.">AI tools that connect personal workflows with the Apple ecosystem.</span></p>
+          <a href="https://astrocubic.com/apps/">View roadmap →</a>
     </section>
 
-    <section id="apps" class="section">
-      <div class="section-heading">
-        <p class="eyebrow">Apps</p>
-        <h2>Apps for small, focused problems.</h2>
-      </div>
-
-      <div class="app-grid">
-        <article class="app-card"><div class="app-meta">Astronomy · iPhone &amp; iPad</div><h3>SkyWindow</h3><p>Preview terrain and building obstruction, explore celestial directions, and compare observing weather windows.</p><a href="/skywindow/marketing-en.html">Explore SkyWindow →</a></article>
-        <article class="app-card">
-          <div class="app-meta">In development</div>
-          <h3>Polar Align</h3>
-          <p>A polar alignment tool for astronomy observation and imaging preparation.</p>
-          <a href="../apps/">View roadmap →</a>
-        </article>
-        <article class="app-card">
-          <div class="app-meta">Experiment</div>
-          <h3>AI Agents</h3>
-          <p>AI tools that connect personal workflows with the Apple ecosystem.</p>
-          <a href="../apps/">View roadmap →</a>
-        </article>
-      </div>
-    </section>
-
-    <section id="research" class="section research">
-      <p class="eyebrow">Long-term Research</p>
+    <section id="research" class="section research" data-scene="research">
+      <div class="network" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <h2>Earth Eyes Project</h2>
-      <p>We are exploring a long-term vision for a distributed observatory platform: a network of unmanned telescopes that lets people choose clear skies around the world and access live space data.</p>
-      <p class="muted">This project represents AstroCubic’s long-term vision for remote observation, AI image processing, citizen science, and space data infrastructure.</p>
+      <p><span data-i18n-ko="여러 지역의 무인 망원경을 연결해 날씨에 따라 관측지를 선택하는 시스템을 연구합니다." data-i18n-en="We’re researching a telescope network that lets observers choose a site based on the weather.">We’re researching a telescope network that lets observers choose a site based on the weather.</span></p>
     </section>
 
 
-    <section id="media" class="section media">
+    <section id="media" class="section media" data-scene="media">
       <div class="section-heading">
-        <p class="eyebrow">Media</p>
         <h2>AstroCubic Observatory</h2>
       </div>
-      <div class="media-panel">
-        <div>
-          <div class="app-meta">YouTube</div>
-          <h3>Sharing the universe, one night at a time.</h3>
-          <p>
-            This astronomy channel is where AstroCubic began. It shares urban astrophotography, observation logs, and practical equipment experiences.
-          </p>
-          <p class="muted">
-            Explore. Build. Share. — We explore the universe, build tools, and share the journey.
-          </p>
-          <div class="actions compact-actions">
-            <a class="button primary" href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener">Visit YouTube</a>
-            <a class="button secondary" href="#research">Research Vision</a>
-          </div>
-        </div>
-        <a class="youtube-card" href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener" aria-label="AstroCubic YouTube channel">
-          <img class="youtube-icon" src="../assets/youtube-icon.svg" alt="" aria-hidden="true">
-          <span class="youtube-title">@astrocubic</span>
-          <span class="youtube-desc">Urban astrophotography, observation logs, and astronomy experiments.</span>
-        </a>
-      </div>
+      <p><span data-i18n-ko="도시에서 찍은 천체사진과 관측 기록을 공유합니다." data-i18n-en="Astrophotos and observing logs from the city.">Astrophotos and observing logs from the city.</span></p>
+      <a class="button primary" href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener">YouTube ↗</a>
     </section>
 
     <section id="contact" class="section contact">
-      <p class="eyebrow">Contact</p>
-      <h2>Let’s build something curious.</h2>
-      <p>For business, apps, or research ideas, contact us by email.</p>
-      <a class="email-link big-email" href="#" data-user="contact" data-domain="astrocubic.com" rel="nofollow">Show email</a>
+      <h2><span data-i18n-ko="문의" data-i18n-en="Contact">Contact</span></h2>
+      <a class="email-link big-email" href="#" data-user="contact" data-domain="astrocubic.com" rel="nofollow"><span data-i18n-ko="이메일 표시" data-i18n-en="Show email">Show email</span></a>
     </section>
   </main>
 
@@ -149,17 +151,53 @@
       </dl>
     </div>
     <div class="footer-links">
-      <a href="../">Home</a>
-      <a href="../about.html">About</a>
-      <a href="../apps/">Products</a>
-      <a href="../contact.html">Contact</a>
-      <a href="../privacy.html">Privacy Policy</a>
-      <a href="../terms.html">Terms of Service</a>
-      <a href="../support.html">Support</a>
+      <a href="/">Home</a>
+      <a href="https://astrocubic.com/about.html">About</a>
+      <a href="https://astrocubic.com/apps/">Products</a>
+      <a href="https://astrocubic.com/contact.html">Contact</a>
+      <a href="https://astrocubic.com/privacy.html">Privacy Policy</a>
+      <a href="https://astrocubic.com/terms.html">Terms of Service</a>
+      <a href="https://astrocubic.com/support.html">Support</a>
       <a href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener">YouTube</a>
     </div>
   </footer>
 
-  <script src="../contact.js?v=20260703"></script>
+  <script>
+    (() => {
+      const buttons = document.querySelectorAll("[data-lang-button]");
+      const productLinks = document.querySelectorAll("[data-link-ko]");
+      const nodes = document.querySelectorAll("[data-i18n-ko][data-i18n-en]");
+
+      function setLanguage(lang) {
+        const selected = lang === "en" ? "en" : "ko";
+        document.documentElement.lang = selected;
+
+        for (const node of nodes) {
+          node.textContent = selected === "en" ? node.dataset.i18nEn : node.dataset.i18nKo;
+        }
+
+        for (const link of productLinks) {
+          link.href = selected === "en" ? link.dataset.linkEn : link.dataset.linkKo;
+        }
+
+        for (const button of buttons) {
+          const active = button.dataset.langButton === selected;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        }
+
+
+      }
+
+      for (const button of buttons) {
+        button.addEventListener("click", () => setLanguage(button.dataset.langButton));
+      }
+
+      setLanguage(document.documentElement.lang);
+    })();
+  </script>
+
+  <script src="/contact.js?v=20260703"></script>
+  <script src="/homepage/cube.js?v=1"></script>
 </body>
 </html>
