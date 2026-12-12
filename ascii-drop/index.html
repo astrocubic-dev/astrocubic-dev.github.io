@@ -22,6 +22,11 @@
   body { margin: 0; background: #090b12; color: var(--ink); }
   #texture { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   main { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; padding: 28px 16px 24px; }
+  main > :not(#country-results) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
   h1 { margin: 0 0 18px; color: var(--green); font-size: clamp(7px, 2.4vw, 13px); line-height: 1; }
   .ascii-title { display: block; white-space: pre; font-weight: 700; }
   .layout { display: grid; grid-template-columns: auto 140px; gap: 16px; align-items: start; }
@@ -682,8 +687,25 @@
     }
   }
 
+  const resultArt = {
+    "YOU WIN": [
+      "#   #  ###  #   #   #   # ##### #   #",
+      " # #  #   # #   #   #   #   #   ##  #",
+      "  #   #   # #   #   # # #   #   # # #",
+      "  #   #   # #   #   ## ##   #   #  ##",
+      "  #    ###   ###    #   # ##### #   #"
+    ],
+    "AI WINS": [
+      " ###  #####   #   # ##### #   #  ####",
+      "#   #   #     #   #   #   ##  # #    ",
+      "#####   #     # # #   #   # # #  ### ",
+      "#   #   #     ## ##   #   #  ##     #",
+      "#   # #####   #   # ##### #   # #### "
+    ]
+  };
+
   function showResult(message) {
-    if (message !== "YOU WIN") {
+    if (!Object.hasOwn(resultArt, message)) {
       statusHeading.removeAttribute("aria-label");
       statusHeading.textContent = message;
       return;
@@ -692,13 +714,7 @@
     const art = document.createElement("span");
     art.className = "win-ascii";
     art.setAttribute("aria-hidden", "true");
-    art.textContent = [
-      "#   #  ###  #   #   #   # ##### #   #",
-      " # #  #   # #   #   #   #   #   ##  #",
-      "  #   #   # #   #   # # #   #   # # #",
-      "  #   #   # #   #   ## ##   #   #  ##",
-      "  #    ###   ###    #   # ##### #   #"
-    ].join("\n");
+    art.textContent = resultArt[message].join("\n");
     statusHeading.setAttribute("aria-label", message);
     statusHeading.replaceChildren(art);
   }
