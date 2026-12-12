@@ -35,7 +35,7 @@
   .board-middle { display: grid; grid-template-columns: 1ch auto 1ch; font-size: calc(var(--cell) * .41); }
   .board-side { display: grid; grid-template-rows: repeat(20, calc(var(--cell) * .81)); color: #739585; }
   .board-side span { display: grid; place-items: center; }
-  #board { display: grid; grid-template-columns: repeat(10, var(--cell)); touch-action: none; user-select: none; }
+  #board { display: grid; grid-template-columns: repeat(10, var(--cell)); user-select: none; }
   #rival { --cell: clamp(17px, 3vw, 25px); }
   #rival-board { display: grid; grid-template-columns: repeat(10, var(--cell)); }
   #rival h2 { margin: 0 0 6px; color: var(--green); font-size: 14px; }
@@ -70,7 +70,17 @@
     text-align: center; gap: 12px; background: #090e16; padding: 16px;
   }
   #overlay[hidden] { display: none; }
-  #duel-action[hidden], #rival[hidden], .attack[hidden] { display: none; }
+  #overlay button[hidden], #rival[hidden], #mobile-pause[hidden], .attack[hidden] { display: none; }
+  .layout { position: relative; }
+  html.mobile-playing { overflow: hidden; overscroll-behavior: none; }
+  html.mobile-playing body { position: fixed; top: var(--play-offset); width: 100%; }
+  .layout.playing #board, html.mobile-playing .layout > .field { touch-action: none; }
+  #mobile-pause {
+    position: absolute; top: 0; right: 0; z-index: 1;
+    min-width: 74px; min-height: 44px; text-align: center; font-size: 12px;
+  }
+  html.mobile-playing .phone #rival { padding-top: 44px; }
+  html.mobile-playing #pause { visibility: hidden; }
   #overlay button { text-align: center; }
   #status { margin: 0; font-size: 24px; color: var(--green); }
   .controls { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
@@ -91,9 +101,9 @@
     .layout.duel { grid-template-columns: auto auto; }
     .duel > aside { grid-column: 1 / -1; grid-row: 2; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 560px), (any-pointer: coarse) and (max-height: 600px) and (max-width: 1000px), (any-pointer: coarse) and (max-width: 600px) {
     .layout.duel {
-      --cell: clamp(18px, min(calc((100vw - 128px) / 10), calc((100svh - 200px) / 16.2)), 32px);
+      --cell: clamp(18px, min(calc((100vw - 128px) / 10), calc((100svh - 42px) / 16.2)), 32px);
       grid-template-columns: max-content 74px;
       gap: 8px;
     }
@@ -154,6 +164,7 @@
       <button id="pause" type="button" disabled>PAUSE</button>
       <button id="sound" type="button" aria-pressed="true">SOUND ON</button>
     </aside>
+    <button id="mobile-pause" type="button" hidden>PAUSE</button>
     <section id="rival" hidden aria-label="AI opponent">
       <h2>AI <span id="rival-lines"></span></h2>
       <p id="duel-record">YOU: 0 W / 0 L</p>
@@ -210,6 +221,11 @@
   const action = document.querySelector("#action");
   const duelAction = document.querySelector("#duel-action");
   const layout = document.querySelector(".layout");
+  const playerField = boardElement.closest(".field");
+  const phone = matchMedia("(any-pointer: coarse) and (max-width: 600px), (any-pointer: coarse) and (max-height: 600px) and (max-width: 1000px)");
+  const mobilePause = document.querySelector("#mobile-pause");
+  const root = document.documentElement;
+  let playOffset = 0;
   const rival = document.querySelector("#rival");
   const rivalLines = document.querySelector("#rival-lines");
   const duelRecord = document.querySelector("#duel-record");
@@ -635,8 +651,27 @@
     levelElement.textContent = level;
   }
 
+  function updateMobileMode() {
+    layout.classList.toggle("phone", phone.matches);
+    action.hidden = phone.matches && mode !== "paused";
+    mobilePause.hidden = !phone.matches || mode !== "playing";
+    const locked = root.classList.contains("mobile-playing");
+    if (phone.matches && mode === "playing") {
+      if (!locked) {
+        playOffset = Math.max(0, layout.getBoundingClientRect().top + window.scrollY - 8);
+        root.style.setProperty("--play-offset", `${-playOffset}px`);
+        root.classList.add("mobile-playing");
+      }
+    } else if (locked) {
+      root.classList.remove("mobile-playing");
+      root.style.removeProperty("--play-offset");
+      window.scrollTo(0, playOffset);
+    }
+  }
+
   function setMode(value) {
     mode = value;
+    layout.classList.toggle("playing", mode === "playing");
     swipe = null;
     lastTap = null;
     lastFrame = null;
@@ -648,10 +683,11 @@
     duelAction.hidden = mode === "paused" || mode === "playing";
     pauseButton.disabled = mode === "ready" || mode === "over";
     pauseButton.textContent = mode === "paused" ? "RESUME" : "PAUSE";
+    updateMobileMode();
     if (mode === "paused" || mode === "over") {
       statusHeading.textContent = mode === "paused" ? "PAUSED" : result;
       action.textContent = mode === "paused" ? "RESUME" : "SOLO";
-      action.focus({ preventScroll: true });
+      (action.hidden ? duelAction : action).focus({ preventScroll: true });
     } else if (mode === "playing" && document.activeElement instanceof HTMLButtonElement) {
       document.activeElement.blur();
     }
@@ -707,9 +743,15 @@
     requestAnimationFrame(animate);
   }
 
-  action.addEventListener("click", () => mode === "paused" ? togglePause() : start());
+  updateMobileMode();
+  phone.addEventListener("change", updateMobileMode);
+  action.addEventListener("click", () => {
+    if (mode === "paused") togglePause();
+    else if (!phone.matches) start();
+  });
   duelAction.addEventListener("click", () => start(true));
   pauseButton.addEventListener("click", togglePause);
+  mobilePause.addEventListener("click", togglePause);
   soundButton.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     soundButton.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
@@ -741,9 +783,10 @@
     renderBoard();
   });
 
-  boardElement.addEventListener("pointerdown", event => {
+  playerField.addEventListener("pointerdown", event => {
     if (mode !== "playing" || event.pointerType === "mouse" || !event.isPrimary) return;
-    boardElement.setPointerCapture(event.pointerId);
+    if (!phone.matches && !boardElement.contains(event.target)) return;
+    playerField.setPointerCapture(event.pointerId);
     swipe = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       started: event.timeStamp, axis: null, used: 0,
@@ -787,8 +830,8 @@
     renderBoard();
   }
 
-  boardElement.addEventListener("pointermove", trackSwipe);
-  boardElement.addEventListener("pointerup", event => {
+  playerField.addEventListener("pointermove", trackSwipe);
+  playerField.addEventListener("pointerup", event => {
     if (!swipe || event.pointerId !== swipe.id) return;
     const gesture = swipe;
     trackSwipe(event);
@@ -806,12 +849,14 @@
       lastTap = { x: event.clientX, y: event.clientY, time: event.timeStamp };
     }
   });
-  boardElement.addEventListener("pointercancel", event => {
+  function cancelSwipe(event) {
     if (swipe?.id === event.pointerId) {
       swipe = null;
       lastTap = null;
     }
-  });
+  }
+  playerField.addEventListener("pointercancel", cancelSwipe);
+  playerField.addEventListener("lostpointercapture", cancelSwipe);
 
   board = Array.from({ length: height }, emptyRow);
   renderBoard();
