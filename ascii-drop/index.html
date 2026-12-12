@@ -99,8 +99,8 @@
     }
     .duel > aside { grid-column: 1 / -1; }
     .duel #rival { grid-column: 2; grid-row: 1; --cell: 7px; }
-    .duel #rival .cell { font-size: 0; height: var(--cell); }
-    .duel #rival .cell::after { content: "."; font-size: 7px; line-height: 1; }
+    .duel #rival .cell { position: relative; font-size: 0; height: var(--cell); }
+    .duel #rival .cell::after { content: "."; position: absolute; inset: 0; display: grid; place-items: center; font-size: 7px; line-height: 1; }
     .duel #rival .filled::after { content: "#"; }
     .duel #rival .active::after { content: "@"; }
     .duel #rival .board-side, .duel #rival .board-edge, .duel #rival .controls { display: none; }
