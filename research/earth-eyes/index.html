@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Earth Eyes · 분산 관측망 기술 검토 | AstroCubic</title>
+<meta name="author" content="AstroCubic">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://astrocubic.com/research/earth-eyes/">
+<link rel="alternate" href="https://astrocubic.com/research/earth-eyes/" hreflang="ko">
+<link rel="alternate" href="https://astrocubic.com/en/research/earth-eyes/" hreflang="en">
+<link rel="alternate" href="/research/earth-eyes/Earth-Eyes-AstroCubic.pdf" type="application/pdf">
+<link rel="icon" href="/homepage/assets/astrocubic-mark-ink.png" type="image/png">
+<link rel="stylesheet" href="/research/earth-eyes/report.css">
+<script src="/research/earth-eyes/report.js" defer></script>
+</head>
+<body>
+<main>
+<section class="cover" id="overview">
+<header><a class="brand" href="/#research" aria-label="AstroCubic 연구"><img src="/homepage/assets/astrocubic-mark-ink.png" alt=""><img src="/homepage/assets/astro-cubed-blue.png" alt="AstroCubic"></a><nav><a aria-current="page" href="#overview">개요</a><a href="#network">관측망</a><a href="#imaging">공동 촬영</a><a href="#tracking">위성 추적</a><a href="#reentry">재진입</a></nav></header>
+<div class="splash">
+  <div>
+    <p class="label">분산 관측망 기술 검토 <a class="report-pdf" href="/research/earth-eyes/Earth-Eyes-AstroCubic.pdf" type="application/pdf" aria-label="기술 검토 보고서 PDF 보기">PDF</a></p>
+    <h1>Earth Eyes</h1>
+    <h2>여러 대의 망원경으로 <br>위성을 추적할 수 있을까?</h2>
+    <p class="lead">가능합니다. 서로 다른 곳에서 같은 위성을 보면 거리를 가늠할 수 있습니다. 이후의 관측을 더하면 다음에 어느 쪽으로 지나갈지 예측하는 데 도움이 됩니다.</p>
+  </div>
+  <a href="#network" class="blueprint" aria-label="관측망 배치 실험으로 이동">
+    <img src="/homepage/assets/earth-eyes-plan.png" alt="35대의 망원경 가운데 두 대가 같은 은하를 촬영해 한 곳에 사진을 보내는 개념도">
+    <span>관측망</span><span>연결 경로</span>
+    <img class="sketch" src="/research/earth-eyes/ink.png" alt="">
+  </a>
+</div>
+<div class="overview-list">
+  <a href="#imaging"><img class="drawing" alt="" src="/research/earth-eyes/imaging.png" width="960" height="480"><div><h3>공동 촬영</h3><p>네 대로 15분씩 촬영하면 한 대로 한 시간 촬영할 때와 같은 수의 사진을 모을 수 있습니다.</p></div><b>03</b></a>
+  <a href="#tracking"><img class="drawing" alt="" src="/research/earth-eyes/tracking.png" width="960" height="480"><div><h3>위성 추적</h3><p>한국천문연구원은 다섯 관측소를 잇는 OWL-Net으로 저궤도 위성을 추적하고 관측 결과를 검증했습니다.</p></div><b>04</b></a>
+  <a href="#reentry"><img class="drawing" alt="" src="/research/earth-eyes/reentry.png" width="960" height="480"><div><h3>재진입 분석</h3><p>관측 기록을 레이더와 대기 자료에 더해 위성이 대기권에 들어올 시간 범위를 얼마나 좁힐 수 있는지 검토합니다.</p></div><b>05</b></a>
+</div>
+<div class="takeaway surface">
+  <div><h3>첫 실험은 두 곳에서</h3><p>그림의 35대는 배치를 비교하기 위한 가정입니다. 두 곳에서 공동 촬영과 위성 추적을 먼저 시험하고, 세 번째 관측소가 관측 공백을 얼마나 줄이는지 확인합니다.</p></div>
+  <a href="#network">배치 비교</a>
+</div>
+<footer><a href="#overview">Earth Eyes</a><span>분산 관측망 기술 검토</span><span class="rule"></span><span>기획 시작 2026년 1월</span><span><b>01</b>　/　05</span></footer>
+</section>
+<section id="network">
+<header><a class="brand" href="/#research" aria-label="AstroCubic 연구"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">개요</a><a aria-current="page" href="#network">관측망</a><a href="#imaging">공동 촬영</a><a href="#tracking">위성 추적</a><a href="#reentry">재진입</a></nav></header>
+<div class="intro">
+<p class="label">관측망 설계　·　모의실험</p>
+<h2>망원경 35대를 어디에 둘까?</h2>
+<p class="lead">넓게 펼치면 위성을 볼 기회가 늘고, 몇 곳씩 모아 두면 여러 지점에서 동시에 볼 시간이 늘어납니다. 가상 저궤도 위성 한 기로 다섯 가지 배치를 비교했습니다.</p>
+</div>
+<div class="surface data">
+  <h3>하루 평균 관측 가능 시간</h3>
+  <div class="options" id="conditions" hidden><button data-case="10s_el20_sun-6" aria-pressed="true">기준 조건</button><button data-case="10s_el15_sun-6" aria-pressed="false">최저 고도 15°</button><button data-case="10s_el30_sun-6" aria-pressed="false">최저 고도 30°</button><button data-case="10s_el20_sun-12" aria-pressed="false">더 어두운 하늘</button></div>
+  <div class="legend"><span id="case-title">위성 고도 20° 이상　·　태양 고도 -6° 미만</span><span><i></i>한 곳만</span><span><i></i>두 곳 이상</span></div>
+  <table class="chart"><thead><tr><th>관측소 배치</th><th class="bars">관측 시간 구성</th><th>전체</th><th>동시</th><th>관측 가능일</th></tr></thead><tbody id="geometry"><tr><td>한 관측소<span class="dim">한 곳에 35대</span></td><td class="bars"><span class="strip" style="width: 3.82%;"><i style="width:0%"></i></span></td><td>1.3분</td><td>0.0분</td><td>36%</td></tr>
+<tr><td>일곱 관측소<span class="dim">경도 7곳에 5대씩</span></td><td class="bars"><span class="strip" style="width: 26.81%;"><i style="width:0%"></i></span></td><td>9.4분</td><td>0.0분</td><td>50%</td></tr>
+<tr><td>같은 위도 35곳<span class="dim">경도만 균등 분할</span></td><td class="bars"><span class="strip" style="width: 88.1%;"><i style="width: 48.5%;"></i></span></td><td>31.0분</td><td>15.0분</td><td>51%</td></tr>
+<tr><td>일곱 권역 35곳<span class="dim">권역마다 5개 지점</span></td><td class="bars"><span class="strip" style="width: 46.71%;"><i style="width: 68.33%;"></i></span></td><td>16.4분</td><td>11.2분</td><td>61%</td></tr>
+<tr class="lit"><td>격자형 35곳<span class="dim">경도 7개 × 위도 5개</span></td><td class="bars"><span class="strip" style="width:100%"><i style="width: 10.81%;"></i></span></td><td>35.2분</td><td>3.8분</td><td>81%</td></tr></tbody></table>
+  <p class="caption">전체 시간은 짧은 관측 기회를 모두 더한 값으로, 동시 관측 시간을 포함합니다. 관측 가능일은 가상 실험 1,440회 중 하루에 한 번이라도 관측 조건을 충족한 비율입니다.</p>
+</div>
+<div id="insight" class="result" aria-live="polite">격자형의 하루 평균 가시 시간은 <strong>35.2분</strong>이지만 실험의 약 <span id="no-access">19%</span>에선 관측 기회가 없었습니다. 동시 가시 시간은 격자형 <strong>3.8분</strong>, 일곱 권역형 <strong>11.2분</strong>입니다. 위치 정확도는 별도 검증이 필요합니다.</div>
+<div class="prose"><h3>위성의 최저 고도를 높이면</h3>
+<p>격자형에서 최저 고도를 20°에서 30°로 올리면 하루 평균 가시 시간은 35.2분에서 19.1분으로 줄어듭니다. 두 곳에서 동시에 볼 수 있는 시간은 0분입니다.</p></div>
+<div class="method"><h3>계산 조건과 한계</h3>
+<p>반경 6,371km의 지구, 고도 550km와 경사각 53°의 원궤도를 가정했습니다. 춘분·하지·추분·동지마다 궤도면과 출발 위치를 360번씩 바꿨습니다. 원통형 지구 그림자 밖에서만 집계했고, 계산 간격을 10초에서 5초로 줄여도 모든 배치의 평균 시간 차이는 0.02분 미만이었습니다.</p>
+<p>북위 30°에서 경도를 균등 분할하고, 권역형은 중심에서 동서남북 3°씩 떨어진 네 곳을 더했습니다. 격자형은 남위 30°부터 북위 30°까지 15° 간격입니다. 위도 범위가 다르고 바다도 포함합니다. 구름, 물체 밝기, 장비 시야와 추적 실패는 제외했습니다.</p></div>
+<footer><a href="#overview">Earth Eyes</a><span>관측망 설계</span><span class="rule"></span><span>기획 시작 2026년 1월</span><span><b>02</b>　/　05</span></footer>
+</section>
+<section id="imaging">
+<header><a class="brand" href="/#research" aria-label="AstroCubic 연구"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">개요</a><a href="#network">관측망</a><a aria-current="page" href="#imaging">공동 촬영</a><a href="#tracking">위성 추적</a><a href="#reentry">재진입</a></nav></header>
+<div class="intro">
+<p class="label">공동 촬영　·　예상 성능</p>
+<h2>한 시간에 모을 빛을 15분 만에</h2>
+<p class="lead">네 대가 같은 은하를 1분씩 15장 촬영하면 15분 만에 60장을 얻습니다. 한 장의 노출 시간은 1분 그대로이고, 사진 60장을 모두 모으는 시간이 짧아집니다.</p>
+</div>
+<div class="surface photo">
+  <div class="picture"><img class="drawing" alt="여러 장을 포개 옅은 나선팔을 드러내는 과정" src="/research/earth-eyes/imaging.png" width="960" height="480"></div>
+  <div class="readout"><div class="options" id="instruments" hidden><button data-n="1" aria-pressed="false">1대</button><button data-n="4" aria-pressed="true">4대</button><button data-n="9" aria-pressed="false">9대</button><button data-n="35" aria-pressed="false">35대</button></div><div id="stack" aria-live="polite"><span>동시 촬영<b>4대 × 15분</b></span><span>누적 촬영량<b>60분</b></span><span>신호대잡음비<b>2배</b></span></div></div>
+</div>
+<div class="prose">
+<h3>10분 촬영 시 장비 수에 따른 신호대잡음비</h3>
+<table class="snr"><thead><tr><th>참여 장비</th><th>장비당 촬영</th><th>누적 촬영량</th><th>신호대잡음비</th></tr></thead>
+<tbody><tr><td>1대</td><td>10분</td><td>10분</td><td>1배</td></tr>
+<tr><td>4대</td><td>10분</td><td>40분</td><td>2배</td></tr>
+<tr><td>9대</td><td>10분</td><td>90분</td><td>3배</td></tr>
+<tr><td>35대</td><td>10분</td><td>350분</td><td>약 5.92배</td></tr></tbody></table>
+<p class="caption">시야와 필터가 같고 배경 밝기와 감도가 비슷할 때의 이론값입니다. N장을 더하면 신호는 N배, 독립 잡음의 표준편차는 √N배가 됩니다. 한 대 대비 신호대잡음비는 √N배입니다. 여러 지역의 35대가 동시에 같은 천체를 볼 수 있는지는 확인이 필요합니다.</p>
+</div>
+<div class="prose"><h3>은하의 나선팔과 가까운 두 별</h3>
+<p>잡음이 줄면 은하의 옅은 나선팔이 드러납니다. 가까운 두 별을 구분하는 능력은 구경과 대기의 영향을 받습니다. 센서 표본이 성기면 조금씩 옮겨 찍은 영상을 드리즐로 합쳐 세부를 일부 복원할 수 있습니다. 망원경 사이의 거리를 분해능에 활용하려면 빛의 경로를 정밀하게 제어하는 광간섭계가 필요합니다.</p></div>
+<div class="prose"><h3>서로 다른 관측소의 사진을 합치려면</h3>
+<p>초기 Dragonfly는 한 장소에서 렌즈와 카메라 여덟 쌍으로 촬영했습니다. 여러 지역의 사진은 필터별로 감도와 배경을 보정하고 별을 기준으로 정렬한 뒤, 잡음과 별상의 퍼짐을 고려해 합칩니다. 노출을 너무 잘게 나누면 판독 잡음과 저장 대기 시간이 늘어납니다.</p></div>
+<div class="refs"><span>참고 자료</span><a href="https://arxiv.org/abs/1401.5473">Dragonfly</a><a href="https://www1.phys.vt.edu/~jhs/phys3154/CCDPhotometryBook.pdf#page=126">CCD 신호와 잡음</a><a href="https://arxiv.org/abs/1512.06879">영상 합성</a><a href="https://hst-docs.stsci.edu/drizzpac/chapter-2-observational-dithering-options-for-drizzling-data/2-2-selecting-the-right-dither-strategy">STScI 드리즐</a><a href="https://www.eso.org/public/teles-instr/technology/interferometry/">ESO 광간섭계</a></div>
+<footer><a href="#overview">Earth Eyes</a><span>공동 촬영</span><span class="rule"></span><span>기획 시작 2026년 1월</span><span><b>03</b>　/　05</span></footer>
+</section>
+<section id="tracking">
+<header><a class="brand" href="/#research" aria-label="AstroCubic 연구"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">개요</a><a href="#network">관측망</a><a href="#imaging">공동 촬영</a><a aria-current="page" href="#tracking">위성 추적</a><a href="#reentry">재진입</a></nav></header>
+<div class="intro">
+<p class="label">위성 추적　·　관측 사례</p>
+<h2>한 번 본 위성을 다시 찾으려면</h2>
+<p class="lead">망원경 사진에는 특정 시각에 위성이 보인 방향이 담깁니다. 두 곳에서 본 각도 차이로 거리를 가늠하고, 시간에 따라 달라지는 방향을 모아 위치와 속도를 추정합니다.</p>
+</div>
+<div class="surface focus">
+  <img class="drawing" alt="같은 시각에 서로 다른 관측소에서 한 위성을 바라보는 두 시선" src="/research/earth-eyes/tracking.png" width="960" height="480">
+  <div><h3>두 관측소 사이의 거리</h3><p>두 시선이 거의 평행하면 작은 각도 오차에도 거리 추정값이 크게 흔들립니다. 관측소를 너무 멀리 두면 같은 순간에 두 곳에서 볼 기회가 줄어듭니다.</p></div>
+</div>
+<div class="prose"><h3>다섯 관측소를 잇는 OWL-Net</h3>
+<p>한국천문연구원 연구진은 위성에 탑재된 GPS 등으로 얻은 정밀 궤도와 광학 관측 결과를 대조했습니다. 아래 두 수치는 연구진이 저궤도 위성 11기를 대상으로 2017년의 관측 여건을 모의 계산한 결과입니다.</p></div>
+<div class="comparison">
+<div><b>약 5분</b><span>한 번의 평균 관측 시간</span></div>
+<div><b>약 5시간</b><span>관측 사이의 평균 간격</span></div>
+</div>
+<div class="prose"><h3>사진에 기록된 시각이 중요한 이유</h3>
+<p>가령 초당 1°씩 움직이는 물체를 촬영할 때 시계가 0.1초 어긋나면 방향을 0.1°(360초각)만큼 잘못 짝지을 수 있습니다. 카메라가 파일을 저장한 시각과 실제 노출의 중간 시각을 구분해 기록해야 합니다.</p></div>
+<div class="prose"><h3>관측소가 늘어도 남는 공백</h3>
+<p>저궤도 위성은 관측지가 어둡고 위성이 햇빛을 반사할 때 광학 장비에 잘 잡힙니다. 구름, 지구 그림자, 위성 밝기와 카메라 시야가 관측을 제한합니다. 한 지점에서도 여러 시점의 자료로 궤도를 추정할 수 있지만 짧은 구간만 보면 불확실성이 큽니다.</p>
+<p>시간대가 다른 지역으로 관측을 넘기는 방식은 변광성의 밝기 변화를 오래 기록하거나 갑자기 나타난 천체를 뒤따라 관측할 때도 유용합니다.</p></div>
+<div class="refs"><span>참고 자료</span><a href="https://www.kasi.re.kr/kor/research/pageView/314">한국천문연구원 OWL-Net</a><a href="https://www.mdpi.com/1424-8220/18/6/1868">저궤도 관측 연구</a><a href="https://doi.org/10.1007/s12567-026-00752-w">두 지점의 시차</a><a href="https://lco.global/about/">라스쿰브레스 천문대</a></div>
+<footer><a href="#overview">Earth Eyes</a><span>위성 추적</span><span class="rule"></span><span>기획 시작 2026년 1월</span><span><b>04</b>　/　05</span></footer>
+</section>
+<section id="reentry">
+<header><a class="brand" href="/#research" aria-label="AstroCubic 연구"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">개요</a><a href="#network">관측망</a><a href="#imaging">공동 촬영</a><a href="#tracking">위성 추적</a><a aria-current="page" href="#reentry">재진입</a></nav></header>
+<div class="intro">
+<p class="label">재진입 분석　·　현장 검증 계획</p>
+<h2>재진입 시간대를 얼마나 좁힐 수 있을까?</h2>
+<p class="lead">관측망은 위성이 보인 방향과 관측 시각, 측정 오차를 기록합니다. 전문기관은 이 기록을 레이더 관측, 궤도 정보, 대기 모델과 결합해 재진입 예상 시간대를 갱신할 수 있습니다.</p>
+</div>
+<div class="surface focus">
+  <img class="drawing" alt="관측과 레이더, 대기 자료로 추정하는 재진입 시간 범위" src="/research/earth-eyes/reentry.png" width="960" height="480">
+  <div><h3>범위로 제시하는 이유</h3><p>대기 밀도와 위성의 자세, 파손 과정에 따라 예측이 달라집니다. 대기권 진입 지점과 남은 파편이 지상에 닿는 위치도 다릅니다.</p></div>
+</div>
+<div class="prose"><h3>관측망이 맡을 수 있는 역할</h3>
+<p>광학 관측은 위험 평가와 사전 대응에 필요한 자료를 보탭니다. 관측망 자체로 위성의 진로를 바꾸거나 파편 낙하를 막을 수는 없습니다. 실제 안전 안내는 전문기관의 공식 발표를 따릅니다.</p></div>
+<div class="pilot">
+<h3>Earth Eyes의 첫 실증 계획</h3>
+<div><b>공동 촬영</b><p>같은 기종 두 대로 같은 천체를 촬영합니다. 한 대의 사진, 두 대의 합성 사진, 한 대로 두 배 오래 찍은 사진의 신호대잡음비와 별상의 폭, 폐기율을 비교합니다.</p></div>
+<div><b>위성 추적</b><p>두 곳에서 정밀 궤도가 공개된 민간 위성을 관측합니다. 장비의 구동 속도, 시야, 시각과 별 기준 좌표를 점검합니다. 한 곳과 두 곳의 자료로 각각 다음 통과를 예측한 뒤 독립 자료와 비교합니다.</p></div>
+<div><b>재진입 분석</b><p>과거 사례에서 당시 확보할 수 있던 자료만 사용해 예측을 재현합니다. 관측을 더했을 때 예상 시간대가 얼마나 좁아지고 실제 재진입 시각을 얼마나 자주 포함하는지 평가합니다.</p></div>
+</div>
+<p class="closing"><b>확장 기준</b>　세 번째 지역을 더했을 때 재관측 간격과 예측 오차가 실제로 줄어드는지 확인한 뒤 관측소를 늘립니다.</p>
+<div class="refs"><span>참고 자료</span><a href="https://www.kasi.re.kr/kor/research/pageView/318">한국천문연구원 위험도 분석</a><a href="https://www.eusst.eu/newsroom/news/eu-sst-closely-monitors-upcoming-re-entry-space-object-zq-3-rb">EU SST 재진입 사례</a><a href="https://blogs.esa.int/rocketscience/2018/03/26/tiangong-1-frequently-asked-questions-2/">ESA 재진입 예측의 한계</a></div>
+<footer><a href="#overview">Earth Eyes</a><span>재진입 분석</span><span class="rule"></span><span>기획 시작 2026년 1월</span><span><b>05</b>　/　05</span></footer>
+</section>
+</main>
+
+
+</body></html>

@@ -52,8 +52,37 @@
 @media (min-width: 820px) {
   .research { align-content: center; column-gap: 3vw; }
   .research canvas {
-    grid-area: 1 / 2 / 4;
+    grid-area: 1 / 2 / 5;
     align-self: center;
     width: min(42vw,490px);
   }
+}
+
+.research-report {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(14px, 1.6vw, 17px);
+}
+.research-report strong { margin-right: auto; }
+.research-report a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: 44px;
+  padding-inline: clamp(12px, 2.5vw, 22px);
+  color: var(--accent);
+  background: #8ed9ff0c;
+  border: 1px solid #8ed9ff47;
+  border-radius: 22px;
+  font-size: .94em;
+  font-weight: 700;
+}
+.research-report a:is(:hover, :focus-visible, :active) {
+  background: #8ed9ff24;
+  border-color: var(--accent);
 }

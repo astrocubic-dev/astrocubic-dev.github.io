@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earth Eyes · Telescope network feasibility study | AstroCubic</title>
+<meta name="author" content="AstroCubic">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://astrocubic.com/en/research/earth-eyes/">
+<link rel="alternate" href="https://astrocubic.com/research/earth-eyes/" hreflang="ko">
+<link rel="alternate" href="https://astrocubic.com/en/research/earth-eyes/" hreflang="en">
+<link rel="alternate" href="/en/research/earth-eyes/Earth-Eyes-AstroCubic-en.pdf" type="application/pdf">
+<link rel="icon" href="/homepage/assets/astrocubic-mark-ink.png" type="image/png">
+<link rel="stylesheet" href="/research/earth-eyes/report.css">
+<style>
+body{word-break:normal;letter-spacing:-.01em}
+h2,h3{letter-spacing:-.035em}
+.dim{font-size:11.7px}
+@media print{
+body{font-size:15.5px;line-height:1.53}
+.intro .lead{font-size:16.5px;line-height:1.57}
+.method p{font-size:13.2px;line-height:1.5}
+.result{font-size:15.3px;line-height:1.56}
+.legend{font-size:12px}
+.pilot div{grid-template-columns:86px 1fr}
+#reentry .pilot div{padding-block:13px}
+.overview-list a{gap:19px;padding-block:16px}
+.overview-list a>b{font-size:16px}
+#reentry .lead{font-size:16px}
+#reentry h2{font-size:33px}
+#tracking .prose p{font-size:15.2px}
+}
+@media screen and (max-width:710px){nav{gap:10px;font-size:13px}}
+@media screen and (max-width:520px){
+ nav{width:100%;justify-content:space-between;gap:0;font-size:clamp(11.4px,3.32vw,14px)}
+ .chart tr{grid-template-columns:38% 22% 22% 18%}
+ .chart td,.chart th{font-size:12px}
+ .chart .dim{font-size:10.7px;letter-spacing:-.04em}
+ .legend{font-size:12px}
+ .legend span:first-child{font-size:11.4px}
+ footer{font-size:11px;gap:6px}
+ footer span:last-child{white-space:nowrap}
+ .pilot div{display:block}
+ #stack span{font-size:13px}
+ #stack b{font-size:18px}
+}
+@media print{
+#network .data{padding:16px 21px 13px}
+#network .chart td{padding-block:4px}
+#network .caption{font-size:13.2px}
+#network .method p{font-size:13.1px}
+#network .result{font-size:15px}
+#network .prose{margin-top:13px}
+#network .method{margin-top:12px}
+#imaging .prose p:not(.caption){font-size:15px}
+#imaging .snr td{padding-block:4px}
+}
+</style>
+<script src="/research/earth-eyes/report.js" defer></script>
+</head>
+<body>
+<main>
+<section class="cover" id="overview">
+<header><a class="brand" href="/en/#research" aria-label="AstroCubic Research"><img src="/homepage/assets/astrocubic-mark-ink.png" alt=""><img src="/homepage/assets/astro-cubed-blue.png" alt="AstroCubic"></a><nav><a aria-current="page" href="#overview">Overview</a><a href="#network">Network</a><a href="#imaging">Imaging</a><a href="#tracking">Tracking</a><a href="#reentry">Reentry</a></nav></header>
+<div class="splash">
+  <div>
+    <p class="label">Network feasibility study <a class="report-pdf" href="/en/research/earth-eyes/Earth-Eyes-AstroCubic-en.pdf" type="application/pdf" aria-label="Open report as PDF">PDF</a></p>
+    <h1>Earth Eyes</h1>
+    <h2>Can a telescope network track satellites?</h2>
+    <p class="lead">Yes. Two sites can estimate a satellite’s distance by observing it from different angles. Later observations help predict where it will appear on its next pass.</p>
+  </div>
+  <a href="#network" class="blueprint" aria-label="Compare telescope layouts">
+    <img src="/homepage/assets/earth-eyes-plan.png" alt="Two telescopes in a proposed network of 35 photograph the same galaxy and send their images to one computer.">
+    <span>Network</span><span>Data path</span>
+    <img class="sketch" src="/research/earth-eyes/ink.png" alt="">
+  </a>
+</div>
+<div class="overview-list">
+  <a href="#imaging"><img class="drawing" alt="" src="/research/earth-eyes/imaging.png" width="960" height="480"><div><h3>Imaging</h3><p>Four telescopes working in parallel can collect as many frames in 15 minutes as one can in an hour.</p></div><b>03</b></a>
+  <a href="#tracking"><img class="drawing" alt="" src="/research/earth-eyes/tracking.png" width="960" height="480"><div><h3>Satellite tracking</h3><p>The Korea Astronomy and Space Science Institute used its five-site OWL-Net to track and verify satellite positions in low Earth orbit.</p></div><b>04</b></a>
+  <a href="#reentry"><img class="drawing" alt="" src="/research/earth-eyes/reentry.png" width="960" height="480"><div><h3>Reentry analysis</h3><p>Can optical data help radar and atmospheric models narrow the reentry window?</p></div><b>05</b></a>
+</div>
+<div class="takeaway surface">
+  <div><h3>Start with two sites</h3><p>The 35 telescopes illustrate a design study. We propose testing imaging and tracking at two sites, then measuring how much a third site shortens gaps between observations.</p></div>
+  <a href="#network">Compare layouts</a>
+</div>
+<footer><a href="#overview">Earth Eyes</a><span>Technical review</span><span class="rule"></span><span>Planning began January 2026</span><span><b>01</b> / 05</span></footer>
+</section>
+<section id="network">
+<header><a class="brand" href="/en/#research" aria-label="AstroCubic Research"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">Overview</a><a aria-current="page" href="#network">Network</a><a href="#imaging">Imaging</a><a href="#tracking">Tracking</a><a href="#reentry">Reentry</a></nav></header>
+<div class="intro">
+<p class="label">Network design · Simulation</p>
+<h2>Where should 35 telescopes go?</h2>
+<p class="lead">We tested five layouts for one simulated satellite in low Earth orbit. A wide grid gave more time in view. Clustering sites gave more time to observe together.</p>
+</div>
+<div class="surface data">
+  <h3>Mean daily time in view</h3>
+  <div class="options" id="conditions" hidden><button data-case="10s_el20_sun-6" aria-pressed="true">Baseline</button><button data-case="10s_el15_sun-6" aria-pressed="false">Minimum 15°</button><button data-case="10s_el30_sun-6" aria-pressed="false">Minimum 30°</button><button data-case="10s_el20_sun-12" aria-pressed="false">Darker sky</button></div>
+  <div class="legend"><span id="case-title">Satellite at least 20° above the horizon · Sun below -6°</span><span><i></i>One site</span><span><i></i>Two or more</span></div>
+  <table class="chart"><thead><tr><th>Layout</th><th class="bars">Time in view</th><th>Total</th><th>Overlap</th><th>Days in view</th></tr></thead><tbody id="geometry"><tr><td>One site<span class="dim">35 telescopes</span></td><td class="bars"><span class="strip" style="width: 3.82%;"><i style="width:0%"></i></span></td><td>1.3 min</td><td>0.0 min</td><td>36%</td></tr>
+<tr><td>Seven sites<span class="dim">5 per site</span></td><td class="bars"><span class="strip" style="width: 26.81%;"><i style="width:0%"></i></span></td><td>9.4 min</td><td>0.0 min</td><td>50%</td></tr>
+<tr><td>Latitude belt<span class="dim">35 sites at 30° N</span></td><td class="bars"><span class="strip" style="width: 88.1%;"><i style="width: 48.5%;"></i></span></td><td>31.0 min</td><td>15.0 min</td><td>51%</td></tr>
+<tr><td>Seven clusters<span class="dim">5 sites per cluster</span></td><td class="bars"><span class="strip" style="width: 46.71%;"><i style="width: 68.33%;"></i></span></td><td>16.4 min</td><td>11.2 min</td><td>61%</td></tr>
+<tr class="lit"><td>Grid<span class="dim">7 longitudes × 5 latitudes</span></td><td class="bars"><span class="strip" style="width:100%"><i style="width: 10.81%;"></i></span></td><td>35.2 min</td><td>3.8 min</td><td>81%</td></tr></tbody></table>
+  <p class="caption">Total time includes all visible intervals, counting simultaneous views only once. The last column shows the share of 1,440 simulated days with at least one viewing opportunity.</p>
+</div>
+<div id="insight" class="result" aria-live="polite">The grid averaged <strong>35.2 min</strong> a day, with no access on <span id="no-access">19%</span> of days. Overlap averaged <strong>3.8 min</strong> for the grid and <strong>11.2 min</strong> for clusters. Position accuracy still needs testing.</div>
+<div class="prose"><h3>Raising the minimum elevation</h3>
+<p>For the grid, raising the elevation threshold from 20° to 30° cuts daily visibility from 35.2 to 19.1 minutes and eliminates all overlap between sites.</p></div>
+<div class="method"><h3>Methods and limits</h3>
+<p>We modeled a spherical Earth (radius 6,371 km) and a circular orbit (550 km, 53°). At each equinox and solstice we varied orbital plane and phase at random 360 times. We excluded Earth’s cylindrical shadow. Reducing the time step from 10 to 5 seconds changed all means by under 0.02 minutes.</p>
+<p>Sites start at 30° N with equal longitude spacing. Clusters add sites 3° north, south, east and west of each center. Grid rows span 30° S to 30° N at 15° intervals. Latitude ranges differ and some sites fall at sea. We omitted clouds, target brightness, field of view and tracking failures.</p></div>
+<footer><a href="#overview">Earth Eyes</a><span>Network design</span><span class="rule"></span><span>Planning began January 2026</span><span><b>02</b> / 05</span></footer>
+</section>
+<section id="imaging">
+<header><a class="brand" href="/en/#research" aria-label="AstroCubic Research"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">Overview</a><a href="#network">Network</a><a aria-current="page" href="#imaging">Imaging</a><a href="#tracking">Tracking</a><a href="#reentry">Reentry</a></nav></header>
+<div class="intro">
+<p class="label">Imaging · Expected performance</p>
+<h2>An hour of light in 15 minutes</h2>
+<p class="lead">Four telescopes each take 15 one-minute exposures of the same galaxy. Each frame still takes a minute, but all 60 frames are ready after 15 minutes.</p>
+</div>
+<div class="surface photo">
+  <div class="picture"><img class="drawing" alt="Stacking exposures reveals faint spiral arms." src="/research/earth-eyes/imaging.png" width="960" height="480"></div>
+  <div class="readout"><div class="options" id="instruments" aria-label="Number of telescopes" hidden><button data-n="1" aria-pressed="false">1</button><button data-n="4" aria-pressed="true">4</button><button data-n="9" aria-pressed="false">9</button><button data-n="35" aria-pressed="false">35</button></div><div id="stack" aria-live="polite"><span>In parallel<b>4 × 15 min</b></span><span>Total exposure<b>60 min</b></span><span>Signal-to-noise gain<b>2×</b></span></div></div>
+</div>
+<div class="prose">
+<h3>Signal-to-noise gain over 10 minutes</h3>
+<table class="snr"><thead><tr><th>Telescopes</th><th>Time each</th><th>Total exposure</th><th>Gain</th></tr></thead>
+<tbody><tr><td>1</td><td>10 min</td><td>10 min</td><td>1×</td></tr>
+<tr><td>4</td><td>10 min</td><td>40 min</td><td>2×</td></tr>
+<tr><td>9</td><td>10 min</td><td>90 min</td><td>3×</td></tr>
+<tr><td>35</td><td>10 min</td><td>350 min</td><td>5.92×</td></tr></tbody></table>
+<p class="caption">These estimates assume matching fields and filters, similar sky brightness and sensitivity, and independent noise. Adding N frames multiplies the signal by N and noise by √N, for a √N gain over one telescope. All 35 sites would have to see the same target at once.</p>
+</div>
+<div class="prose"><h3>Faint spiral arms and close pairs of stars</h3>
+<p>Reducing noise reveals a galaxy’s faint outer arms. The ability to separate two nearby stars depends on aperture and atmospheric turbulence. Drizzling slightly offset frames can recover some undersampled detail. Using the distance between telescopes to improve resolution requires an interferometer with precise control of optical paths.</p></div>
+<div class="prose"><h3>Combining images from different sites</h3>
+<p>Dragonfly began with eight lens-camera pairs at one site. We would calibrate each filter for sensitivity and background, align on stars and weight frames by noise and star image width. Shorter exposures add read noise and storage overhead.</p></div>
+<div class="refs"><span>Sources</span><a href="https://arxiv.org/abs/1401.5473">Dragonfly</a><a href="https://www1.phys.vt.edu/~jhs/phys3154/CCDPhotometryBook.pdf#page=126">CCD noise</a><a href="https://arxiv.org/abs/1512.06879">Image stacking</a><a href="https://hst-docs.stsci.edu/drizzpac/chapter-2-observational-dithering-options-for-drizzling-data/2-2-selecting-the-right-dither-strategy">STScI drizzling</a><a href="https://www.eso.org/public/teles-instr/technology/interferometry/">ESO interferometry</a></div>
+<footer><a href="#overview">Earth Eyes</a><span>Imaging</span><span class="rule"></span><span>Planning began January 2026</span><span><b>03</b> / 05</span></footer>
+</section>
+<section id="tracking">
+<header><a class="brand" href="/en/#research" aria-label="AstroCubic Research"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">Overview</a><a href="#network">Network</a><a href="#imaging">Imaging</a><a aria-current="page" href="#tracking">Tracking</a><a href="#reentry">Reentry</a></nav></header>
+<div class="intro">
+<p class="label">Satellite tracking · Observational evidence</p>
+<h2>Finding a satellite on its next pass</h2>
+<p class="lead">An image gives a direction at a specific time. Two sites can use parallax to estimate distance. Repeated measurements help estimate position and velocity.</p>
+</div>
+<div class="surface focus">
+  <img class="drawing" alt="Two telescopes view the same satellite at the same time from different locations." src="/research/earth-eyes/tracking.png" width="960" height="480">
+  <div><h3>How far apart?</h3><p>When the two sight lines are nearly parallel, small angular errors produce large distance errors. Sites too far apart have fewer chances to see the satellite together.</p></div>
+</div>
+<div class="prose"><h3>The five observatories of OWL-Net</h3>
+<p>Korea Astronomy and Space Science Institute researchers checked optical data against precise orbits from onboard GPS and other sources. They simulated viewing conditions for 11 low Earth orbit satellites in 2017 and found these averages.</p></div>
+<div class="comparison">
+<div><b>~5 min</b><span>Average time per observation</span></div>
+<div><b>~5 hours</b><span>Average gap between observations</span></div>
+</div>
+<div class="prose"><h3>Why timestamps matter</h3>
+<p>At 1° per second, a clock error of 0.1 seconds implies a 0.1° (360 arcsecond) shift. Record the exposure midpoint separately from the time the file is saved.</p></div>
+<div class="prose"><h3>Gaps that remain as the network grows</h3>
+<p>A satellite is easiest to see when it reflects sunlight over a dark observing site. Clouds, Earth’s shadow, target brightness and camera field of view limit visibility. One site can estimate an orbit from repeated observations, but a short arc leaves considerable uncertainty.</p>
+<p>Handing observations to sites in other time zones also helps follow changes in variable stars and monitor newly discovered transients.</p></div>
+<div class="refs"><span>Sources</span><a href="https://www.kasi.re.kr/kor/research/pageView/314">KASI OWL-Net</a><a href="https://www.mdpi.com/1424-8220/18/6/1868">Satellite tracking study</a><a href="https://doi.org/10.1007/s12567-026-00752-w">Parallax</a><a href="https://lco.global/about/">Las Cumbres Observatory</a></div>
+<footer><a href="#overview">Earth Eyes</a><span>Satellite tracking</span><span class="rule"></span><span>Planning began January 2026</span><span><b>04</b> / 05</span></footer>
+</section>
+<section id="reentry">
+<header><a class="brand" href="/en/#research" aria-label="AstroCubic Research"><img alt="" src="/homepage/assets/astrocubic-mark-ink.png"><img alt="AstroCubic" src="/homepage/assets/astro-cubed-blue.png"></a><nav><a href="#overview">Overview</a><a href="#network">Network</a><a href="#imaging">Imaging</a><a href="#tracking">Tracking</a><a aria-current="page" href="#reentry">Reentry</a></nav></header>
+<div class="intro">
+<p class="label">Reentry analysis · Field trials</p>
+<h2>How narrow can the reentry window get?</h2>
+<p class="lead">Specialists can combine timed optical measurements and their uncertainties with radar, orbit data and atmospheric models to update the reentry window.</p>
+</div>
+<div class="surface focus">
+  <img class="drawing" alt="Optical, radar and atmospheric data inform a range of possible reentry times." src="/research/earth-eyes/reentry.png" width="960" height="480">
+  <div><h3>Why a time range?</h3><p>Air density, spacecraft orientation and breakup affect the forecast. The point of atmospheric entry differs from where surviving fragments reach the ground.</p></div>
+</div>
+<div class="prose"><h3>How the network can help</h3>
+<p>Optical data help assess risk and prepare. They cannot change an orbit or stop debris from falling. Follow official public safety guidance.</p></div>
+<div class="pilot">
+<h3>Proposed Earth Eyes trials</h3>
+<div><b>Imaging</b><p>Compare one telescope, a stack from two identical telescopes, and twice the time with one telescope on the same target. Measure signal-to-noise ratio, star image width and the fraction of rejected frames.</p></div>
+<div><b>Tracking</b><p>Observe a civilian satellite with a published precision orbit from two sites. Check slew rate, field of view, timing and star coordinates. Compare next-pass predictions from one and two sites against independent data.</p></div>
+<div><b>Reentry</b><p>Replay past events using only information available at the time. Measure how much the extra data narrow the predicted window and how often it still contains the actual reentry time.</p></div>
+</div>
+<p class="closing"><b>When to expand</b>　Test whether a third location shortens the time between observations and reduces prediction errors before adding more sites.</p>
+<div class="refs"><span>Sources</span><a href="https://www.kasi.re.kr/kor/research/pageView/318">KASI risk analysis</a><a href="https://www.eusst.eu/newsroom/news/eu-sst-closely-monitors-upcoming-re-entry-space-object-zq-3-rb">EU SST case study</a><a href="https://blogs.esa.int/rocketscience/2018/03/26/tiangong-1-frequently-asked-questions-2/">ESA reentry uncertainty</a></div>
+<footer><a href="#overview">Earth Eyes</a><span>Reentry analysis</span><span class="rule"></span><span>Planning began January 2026</span><span><b>05</b> / 05</span></footer>
+</section>
+</main>
+
+
+</body></html>
