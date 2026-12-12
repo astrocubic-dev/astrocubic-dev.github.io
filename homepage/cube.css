@@ -92,31 +92,35 @@
 .cube-visual-mark { background:transparent; }
 .cube-visual-mark img { padding:2%; }
 .face-editor .cube-visual img { object-fit:cover; object-position:50% var(--editor-y,42%); }
-.cube-network {
-  position:relative;
-  width:100%;
-  height:100%;
-  min-height:120px;
+.cube-face.face-eyes {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding: 2.2%;
+}
+.eyes-scene {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1;
   background:
-    repeating-linear-gradient(0deg,#668ac02a 0 1px,transparent 1px 18px),
-    repeating-linear-gradient(90deg,#668ac02a 0 1px,transparent 1px 18px),#101b2d;
+    linear-gradient(#8ac8ff12 1px,transparent 1px) center / 10% 10%,
+    linear-gradient(90deg,#8ac8ff12 1px,transparent 1px) center / 10% 10%,
+    linear-gradient(#8ac8ff08 1px,transparent 1px) center / 2.5% 2.5%,
+    linear-gradient(90deg,#8ac8ff08 1px,transparent 1px) center / 2.5% 2.5%,
+    #0d3266;
 }
-.cube-network i { position:absolute; width:9px; height:9px; border-radius:50%; background:#b7cfff; box-shadow:0 0 0 6px #8badf33b; }
-.cube-network i:nth-child(1) { left:16%; top:53%; --angle:-31deg; --length:9vw; }
-.cube-network i:nth-child(2) { left:40%; top:31%; --angle:26deg; --length:9vw; }
-.cube-network i:nth-child(3) { left:67%; top:46%; --angle:73deg; --length:7vw; }
-.cube-network i:nth-child(4) { left:73%; top:71%; }
-.cube-network i:not(:last-child)::after {
-  content:"";
-  position:absolute;
-  left:50%;
-  top:50%;
-  height:1px;
-  width:min(var(--length),95px);
-  background:#9abafa;
-  transform-origin:left;
-  transform:rotate(var(--angle)) scaleX(var(--network-progress,1));
+.cube-fallback-visual .eyes-scene { max-width: 310px; }
+.eyes-scene :is(canvas,img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eyes-scene span {
+  position: absolute;
+  top: 90%;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  font: 600 12px/1.2 Paperlogy, system-ui, sans-serif;
+  font-size: clamp(9px, 4.25cqw, 18px);
+  color: #cde0ff;
 }
+.eyes-scene .eyes-mesh { left: 20%; }
+.eyes-scene .eyes-link { left: 80%; color: #72f4ff; }
 .journey-panel { padding: 12px; }
 .journey-controls {
   display: grid;

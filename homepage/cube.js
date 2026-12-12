@@ -1,10 +1,12 @@
+import { createObservation } from './earth-eyes.js';
+
 (() => {
   const section = document.querySelector('.cube-journey');
   const track = section.querySelector('.journey-track');
   const stage = track.querySelector('.journey-stage');
   const view = stage.querySelector('.cube-view');
   const cube = stage.querySelector('.cube-object');
-  const assetRoot = new URL("assets/", document.currentScript.src);
+  const assetRoot = new URL("assets/", import.meta.url);
 
   const controls = stage.querySelector('.journey-controls');
   const picks = [...controls.querySelectorAll('[data-go]')];
@@ -13,10 +15,13 @@
   const moon = stage.querySelector('.today-moon');
   const summaryPanel = stage.querySelector('.journey-summary');
   const staticIntro = section.querySelector('.journey-fallback article:first-of-type > div');
+  const scene = section.querySelector('.eyes-scene');
+  const staticScene = scene.parentElement;
+  const telescopeFace = cube.querySelector('.face-eyes');
   const textPanels = [...stage.querySelectorAll('[data-copy]')];
   const faces = [...cube.querySelectorAll('[data-face]')].map(node => ({
     node,
-    canvas:node.querySelector('canvas'),
+    canvas:node.querySelector('.cube-visual canvas'),
     sheets:new Map(),
     desired:-1,
     frame:-1
@@ -64,6 +69,8 @@
     node.append(paper);
   }
   faces.forEach(inkFace);
+
+  const drawObservatories = createObservation(scene);
 
   function loadSheet(face, index) {
     if (face.sheets.has(index)) return face.sheets.get(index);
@@ -145,7 +152,7 @@
     const face = faces[index];
     if (face.canvas) drawFrame(face,progress);
     if (index===4) face.node.style.setProperty('--editor-y',`${42+progress*39}%`);
-    if (index===5) face.node.style.setProperty('--network-progress',progress.toFixed(3));
+    if (face.node===telescopeFace) drawObservatories(progress);
     if (faces[index+1]?.canvas) loadSheet(faces[index+1],0);
   }
 
@@ -230,6 +237,9 @@
     stage.hidden = !enabled;
     const moonParent = enabled ? summaryPanel : staticIntro;
     if (moon.parentElement !== moonParent) moonParent.append(moon);
+    const sceneParent = enabled ? telescopeFace : staticScene;
+    if (scene.parentElement !== sceneParent) sceneParent.prepend(scene);
+    drawObservatories(enabled ? 0 : 1);
     schedule();
   }
 
