@@ -17,6 +17,7 @@
   const resultStatus = document.querySelector("#country-results-status");
   const regionNames = new Intl.DisplayNames(["en"], { type: "region", fallback: "code" });
   const refresh = document.querySelector("#country-results-refresh");
+  const maxAiLevel = 99;
   const countryKey = "ascii-drop-country-v1";
 
   try {
@@ -50,19 +51,19 @@
     let level = 1;
     if (!matchCountry) return { country: null, level };
 
-    const key = "ascii-drop-ai-level:" + matchCountry;
+    const key = "ascii-drop-ai-level-v2:" + matchCountry;
     try {
       const cached = Number(localStorage.getItem(key));
-      if (Number.isInteger(cached) && cached >= 1 && cached <= 5) level = cached;
+      if (Number.isInteger(cached) && cached >= 1 && cached <= maxAiLevel) level = cached;
     } catch {
       // Browser storage is optional.
     }
     if (navigator.onLine) {
       try {
-        const response = await publicRpc("ascii_drop_public_results", {}, 2500);
+        const response = await publicRpc("ascii_drop_public_results_v2", {}, 2500);
         const rows = await response.json();
         const latest = rows.find(row => row.country === matchCountry)?.ai_level ?? 1;
-        if (Number.isInteger(latest) && latest >= 1 && latest <= 5) {
+        if (Number.isInteger(latest) && latest >= 1 && latest <= maxAiLevel) {
           level = latest;
           localStorage.setItem(key, String(level));
         }
@@ -101,7 +102,7 @@
     refresh.disabled = true;
     resultStatus.textContent = "LOADING RESULTS…";
     try {
-      const response = await publicRpc("ascii_drop_public_results", {});
+      const response = await publicRpc("ascii_drop_public_results_v2", {});
       const rows = await response.json();
       table.querySelector("tbody").replaceChildren(...rows.map(row => {
         const entry = document.createElement("tr");

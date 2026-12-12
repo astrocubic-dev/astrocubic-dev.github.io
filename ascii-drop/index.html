@@ -209,7 +209,7 @@
     <button type="button" id="country-results-refresh">REFRESH</button>
   </details>
 </main>
-<script src="./records.js?v=5"></script>
+<script src="./records.js?v=9"></script>
 <script>
   "use strict";
 
@@ -227,7 +227,7 @@
     Z: { color: "#ff819d", rows: ["XX.", ".XX", "..."] }
   };
   const patterns = ["====", "####", "||||", "////", "%%%%", "@@@@", "::::", "0000", "--==", "**++"];
-  const aiMistakeRates = [0.30, 0.22, 0.14, 0.07, 0];
+  const maxAiLevel = 99;
   const rowPoints = [0, 100, 300, 500, 800];
   const boardElement = document.querySelector("#board");
   const nextElement = document.querySelector("#next");
@@ -503,6 +503,7 @@
         outcome: ai ? (message === "YOU WIN" ? "win" : "loss") : null,
         ai_lines: ai?.lines ?? null,
         ai_level: ai?.level ?? null,
+        ai_level_scale: ai ? maxAiLevel : null,
         country: ai?.country ?? null
       }
     }));
@@ -606,7 +607,8 @@
       }
     }
     candidates.sort((left, right) => left.cost - right.cost);
-    ai.active = Math.random() < aiMistakeRates[ai.level - 1] ? (candidates[2] ?? candidates[0]) : candidates[0];
+    const mistakeRate = 0.30 * (maxAiLevel - ai.level) / (maxAiLevel - 1);
+    ai.active = Math.random() < mistakeRate ? (candidates[2] ?? candidates[0]) : candidates[0];
     if (!ai.active) finish("YOU WIN");
   }
 
@@ -688,6 +690,13 @@
   }
 
   const statusArt = {
+    "PAUSED": [
+      "####   ###  #   #  #### ##### #### ",
+      "#   # #   # #   # #     #     #   #",
+      "####  ##### #   #  ###  ####  #   #",
+      "#     #   # #   #     # #     #   #",
+      "#     #   #  ###  ####  ##### #### "
+    ],
     "READY": [
       "####  #####  ###  ####  #   #",
       "#   # #     #   # #   #  # # ",
