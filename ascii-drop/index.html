@@ -128,6 +128,7 @@
     .duel #rival .active::after { content: "@"; }
     .duel #rival .board-side, .duel #rival .board-edge, .duel #rival .controls { display: none; }
     .duel #rival .board-middle { grid-template-columns: auto; }
+    .duel #rival h2 { font-size: 12px; white-space: nowrap; }
     .duel #rival-lines, .duel #duel-record { font-size: 10px; }
     .duel #duel-record { overflow-wrap: anywhere; }
   }
@@ -209,7 +210,7 @@
     <button type="button" id="country-results-refresh">REFRESH</button>
   </details>
 </main>
-<script src="./records.js?v=9"></script>
+<script src="./records.js?v=10"></script>
 <script>
   "use strict";
 
@@ -227,7 +228,7 @@
     Z: { color: "#ff819d", rows: ["XX.", ".XX", "..."] }
   };
   const patterns = ["====", "####", "||||", "////", "%%%%", "@@@@", "::::", "0000", "--==", "**++"];
-  const maxAiLevel = 99;
+  const maxAiLevel = 999;
   const rowPoints = [0, 100, 300, 500, 800];
   const boardElement = document.querySelector("#board");
   const nextElement = document.querySelector("#next");
