@@ -76,6 +76,12 @@
   .controls { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
   .touch-help { display: none; }
   #offline-status { color: var(--green); }
+  #country-results { width: 100%; margin-top: 12px; font-size: 12px; }
+  #country-results summary { color: var(--green); padding: 8px 0; cursor: pointer; }
+  #country-results table { width: 100%; border-collapse: collapse; }
+  #country-results :is(th, td) { text-align: right; padding: 6px 4px; border-bottom: 1px solid #263a39; }
+  #country-results :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+  #country-results-status:empty { display: none; }
   kbd { color: var(--ink); font: inherit; }
   @media (any-pointer: coarse) {
     .key-help { display: none; }
@@ -93,8 +99,10 @@
     }
     .duel > aside { grid-column: 1 / -1; }
     .duel #rival { grid-column: 2; grid-row: 1; --cell: 7px; }
-    .duel #rival .cell { font-size: 0; border: 1px solid #090b12; background: #17222d; }
-    .duel #rival .filled { background: var(--piece); }
+    .duel #rival .cell { font-size: 0; height: var(--cell); }
+    .duel #rival .cell::after { content: "."; font-size: 7px; line-height: 1; }
+    .duel #rival .filled::after { content: "#"; }
+    .duel #rival .active::after { content: "@"; }
     .duel #rival .board-side, .duel #rival .board-edge, .duel #rival .controls { display: none; }
     .duel #rival .board-middle { grid-template-columns: auto; }
     .duel #rival-lines, .duel #duel-record { font-size: 10px; }
@@ -166,6 +174,15 @@
     Swipe DOWN: Soft drop | Double tap: Hard drop</p>
   <p class="controls" id="offline-status" role="status" hidden>OFFLINE READY</p>
   <p class="controls" id="record-status" role="status"></p>
+  <details id="country-results">
+    <summary>VS AI · RESULTS BY COUNTRY</summary>
+    <p class="controls" id="country-results-status" role="status"></p>
+    <table aria-label="AI match results by country" hidden>
+      <thead><tr><th scope="col">Country</th><th scope="col">Wins</th><th scope="col">Losses</th><th scope="col">Win rate</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button type="button" id="country-results-refresh">REFRESH</button>
+  </details>
 </main>
 <script src="./records.js"></script>
 <script>

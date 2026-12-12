@@ -10,6 +10,12 @@
   let syncing = false;
   let retry;
   let country;
+  const visitId = crypto.randomUUID();
+  let visitRequest;
+  const results = document.querySelector("#country-results");
+  const resultStatus = document.querySelector("#country-results-status");
+  const regionNames = new Intl.DisplayNames(["en"], { type: "region", fallback: "code" });
+  const refresh = document.querySelector("#country-results-refresh");
   const countryKey = "ascii-drop-country-v1";
 
   try {
@@ -22,6 +28,7 @@
     try {
       const response = await fetch("https://www.cloudflare.com/cdn-cgi/trace", {
         cache: "no-store",
+        signal: AbortSignal.timeout(4000),
         credentials: "omit",
         referrerPolicy: "no-referrer"
       });
@@ -35,6 +42,54 @@
       // Use the previously detected country when offline.
     }
   }
+
+  async function publicRpc(name, data) {
+    const response = await fetch(projectUrl + "/rest/v1/rpc/" + name, {
+      signal: AbortSignal.timeout(8000),
+      headers: { apikey: publishableKey, "Content-Type": "application/json" },
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error("Request failed");
+    return response;
+  }
+
+  function logVisit() {
+    if (!navigator.onLine || visitRequest) return;
+    visitRequest = detectCountry().then(() =>
+      publicRpc("ascii_drop_log_visit", { visit_id: visitId, country_code: country ?? null })
+    ).catch(() => {
+      visitRequest = undefined;
+    });
+  }
+
+  async function showCountryResults() {
+    if (!results.open || refresh.disabled) return;
+    const table = results.querySelector("table");
+    refresh.disabled = true;
+    resultStatus.textContent = "LOADING RESULTS…";
+    try {
+      const response = await publicRpc("ascii_drop_public_results", {});
+      const rows = await response.json();
+      table.querySelector("tbody").replaceChildren(...rows.map(row => {
+        const entry = document.createElement("tr");
+        const countryName = row.country === "ZZ" ? "Unknown" : regionNames.of(row.country);
+        for (const value of [countryName, row.wins, row.losses, row.win_rate + "%"]) {
+          entry.insertCell().textContent = value;
+        }
+        return entry;
+      }));
+      table.hidden = rows.length === 0;
+      resultStatus.textContent = rows.length ? "" : "NO AI MATCHES YET";
+    } catch {
+      resultStatus.textContent = table.hidden ? "RESULTS UNAVAILABLE" : "COULD NOT REFRESH RESULTS";
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+
+  results.addEventListener("toggle", showCountryResults);
+  refresh.addEventListener("click", showCountryResults);
 
   function pendingMatches() {
     const pending = new Map(memoryQueue);
@@ -93,6 +148,7 @@
         await upload();
       }
       status.textContent = pendingMatches().size ? "RECORD PENDING SYNC" : "RECORD SYNCED";
+      void showCountryResults();
     } catch {
       status.textContent = "RECORD PENDING SYNC";
     } finally {
@@ -112,9 +168,10 @@
     void sync();
   });
   window.addEventListener("online", () => {
-    void detectCountry();
+    logVisit();
     void sync();
+    void showCountryResults();
   });
-  if (navigator.onLine) void detectCountry();
+  logVisit();
   void sync();
 })();
