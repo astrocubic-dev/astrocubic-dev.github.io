@@ -10,6 +10,7 @@
   let syncing = false;
   let retry;
   let country;
+  let countryDetection;
   const visitId = crypto.randomUUID();
   let visitRequest;
   const results = document.querySelector("#country-results");
@@ -43,9 +44,40 @@
     }
   }
 
-  async function publicRpc(name, data) {
+  async function duelSettings() {
+    if (navigator.onLine) await (countryDetection ??= detectCountry());
+    const matchCountry = /^[A-Z]{2}$/.test(country) && country !== "ZZ" ? country : null;
+    let level = 1;
+    if (!matchCountry) return { country: null, level };
+
+    const key = "ascii-drop-ai-level:" + matchCountry;
+    try {
+      const cached = Number(localStorage.getItem(key));
+      if (Number.isInteger(cached) && cached >= 1 && cached <= 5) level = cached;
+    } catch {
+      // Browser storage is optional.
+    }
+    if (navigator.onLine) {
+      try {
+        const response = await publicRpc("ascii_drop_public_results", {}, 2500);
+        const rows = await response.json();
+        const latest = rows.find(row => row.country === matchCountry)?.ai_level ?? 1;
+        if (Number.isInteger(latest) && latest >= 1 && latest <= 5) {
+          level = latest;
+          localStorage.setItem(key, String(level));
+        }
+      } catch {
+        // Keep the most recently confirmed level for this country.
+      }
+    }
+    return { country: matchCountry, level };
+  }
+
+  window.asciiDropDuelSettings = duelSettings;
+
+  async function publicRpc(name, data, timeout = 8000) {
     const response = await fetch(projectUrl + "/rest/v1/rpc/" + name, {
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(timeout),
       headers: { apikey: publishableKey, "Content-Type": "application/json" },
       method: "POST",
       body: JSON.stringify(data)
@@ -56,7 +88,7 @@
 
   function logVisit() {
     if (!navigator.onLine || visitRequest) return;
-    visitRequest = detectCountry().then(() =>
+    visitRequest = (countryDetection ??= detectCountry()).then(() =>
       publicRpc("ascii_drop_log_visit", { visit_id: visitId, country_code: country ?? null })
     ).catch(() => {
       visitRequest = undefined;
@@ -74,7 +106,7 @@
       table.querySelector("tbody").replaceChildren(...rows.map(row => {
         const entry = document.createElement("tr");
         const countryName = row.country === "ZZ" ? "Unknown" : regionNames.of(row.country);
-        for (const value of [countryName, row.wins, row.losses, row.win_rate + "%"]) {
+        for (const value of [countryName, row.wins, row.losses, row.win_rate + "%", "Lv." + (row.ai_level ?? 1)]) {
           entry.insertCell().textContent = value;
         }
         return entry;
@@ -158,7 +190,7 @@
   }
 
   window.addEventListener("ascii-drop-finished", ({ detail: match }) => {
-    if (match.mode === "duel") match.country = country ?? null;
+    if (match.mode === "duel" && !Object.hasOwn(match, "country")) match.country = country ?? null;
     memoryQueue.set(match.id, match);
     try {
       localStorage.setItem(queuePrefix + match.id, JSON.stringify(match));
@@ -168,6 +200,7 @@
     void sync();
   });
   window.addEventListener("online", () => {
+    countryDetection = detectCountry();
     logVisit();
     void sync();
     void showCountryResults();

@@ -91,6 +91,9 @@
   #country-results table { width: 100%; border-collapse: collapse; }
   #country-results :is(th, td) { text-align: right; padding: 6px 4px; border-bottom: 1px solid #263a39; }
   #country-results :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+  @media (max-width: 420px) {
+    #country-results :is(th, td) { padding-inline: 2px; }
+  }
   #country-results-status:empty { display: none; }
   kbd { color: var(--ink); font: inherit; }
   @media (any-pointer: coarse) {
@@ -166,7 +169,8 @@
     </aside>
     <button id="mobile-pause" type="button" hidden>PAUSE</button>
     <section id="rival" hidden aria-label="AI opponent">
-      <h2>AI <span id="rival-lines"></span></h2>
+      <h2>AI <span id="rival-level"></span></h2>
+      <div id="rival-lines"></div>
       <p id="duel-record">YOU: 0 W / 0 L</p>
       <div class="board-edge" aria-hidden="true"></div>
       <div class="board-middle">
@@ -189,13 +193,13 @@
     <summary>VS AI · RESULTS BY COUNTRY</summary>
     <p class="controls" id="country-results-status" role="status"></p>
     <table aria-label="AI match results by country" hidden>
-      <thead><tr><th scope="col">Country</th><th scope="col">Wins</th><th scope="col">Losses</th><th scope="col">Win rate</th></tr></thead>
+      <thead><tr><th scope="col">Country</th><th scope="col">Wins</th><th scope="col">Losses</th><th scope="col">Win rate</th><th scope="col">AI level</th></tr></thead>
       <tbody></tbody>
     </table>
     <button type="button" id="country-results-refresh">REFRESH</button>
   </details>
 </main>
-<script src="./records.js"></script>
+<script src="./records.js?v=5"></script>
 <script>
   "use strict";
 
@@ -213,6 +217,7 @@
     Z: { color: "#ff819d", rows: ["XX.", ".XX", "..."] }
   };
   const patterns = ["====", "####", "||||", "////", "%%%%", "@@@@", "::::", "0000", "--==", "**++"];
+  const aiMistakeRates = [0.30, 0.22, 0.14, 0.07, 0];
   const rowPoints = [0, 100, 300, 500, 800];
   const boardElement = document.querySelector("#board");
   const nextElement = document.querySelector("#next");
@@ -227,6 +232,7 @@
   const root = document.documentElement;
   let playOffset = 0;
   const rival = document.querySelector("#rival");
+  const rivalLevel = document.querySelector("#rival-level");
   const rivalLines = document.querySelector("#rival-lines");
   const duelRecord = document.querySelector("#duel-record");
   const playerAttack = document.querySelector("#player-attack");
@@ -485,7 +491,9 @@
         score, lines, level,
         finished_at: new Date().toISOString(),
         outcome: ai ? (message === "YOU WIN" ? "win" : "loss") : null,
-        ai_lines: ai?.lines ?? null
+        ai_lines: ai?.lines ?? null,
+        ai_level: ai?.level ?? null,
+        country: ai?.country ?? null
       }
     }));
   }
@@ -588,7 +596,7 @@
       }
     }
     candidates.sort((left, right) => left.cost - right.cost);
-    ai.active = Math.random() < 0.3 ? (candidates[2] ?? candidates[0]) : candidates[0];
+    ai.active = Math.random() < aiMistakeRates[ai.level - 1] ? (candidates[2] ?? candidates[0]) : candidates[0];
     if (!ai.active) finish("YOU WIN");
   }
 
@@ -693,7 +701,7 @@
     }
   }
 
-  function start(duel = false) {
+  function start(duelSettings = null) {
     matchId = crypto.randomUUID();
     enableAudio();
     board = Array.from({ length: height }, emptyRow);
@@ -703,16 +711,18 @@
     lines = 0;
     level = 1;
     incoming = 0;
-    ai = duel ? {
+    ai = duelSettings ? {
+      ...duelSettings,
       board: Array.from({ length: height }, emptyRow),
       bag: [], lines: 0, incoming: 0, elapsed: -800, active: null
     } : null;
-    layout.classList.toggle("duel", duel);
-    rival.hidden = !duel;
+    layout.classList.toggle("duel", Boolean(ai));
+    rival.hidden = !ai;
     showAttacks();
     setMode("playing");
     spawn();
     if (ai) {
+      rivalLevel.textContent = `Lv.${ai.level}`;
       rivalLines.textContent = "LINES 0";
       renderDuelRecord();
       spawnAi();
@@ -749,7 +759,20 @@
     if (mode === "paused") togglePause();
     else if (!phone.matches) start();
   });
-  duelAction.addEventListener("click", () => start(true));
+  duelAction.addEventListener("click", async () => {
+    enableAudio();
+    duelAction.disabled = true;
+    action.disabled = true;
+    duelAction.textContent = "LOADING AI…";
+    try {
+      const settings = await window.asciiDropDuelSettings?.();
+      start(settings ?? { country: null, level: 1 });
+    } finally {
+      duelAction.textContent = "VS AI";
+      duelAction.disabled = false;
+      action.disabled = false;
+    }
+  });
   pauseButton.addEventListener("click", togglePause);
   mobilePause.addEventListener("click", togglePause);
   soundButton.addEventListener("click", () => {
