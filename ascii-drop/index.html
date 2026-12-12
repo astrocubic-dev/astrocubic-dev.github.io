@@ -89,7 +89,7 @@
   html.mobile-playing #pause { visibility: hidden; }
   #overlay button { text-align: center; }
   #status { margin: 0; font-size: 24px; color: var(--green); }
-  #status .win-ascii {
+  #status .status-ascii {
     display: block; white-space: pre; font-size: 6px; font-size: clamp(5px, 4cqi, 11px);
     font-weight: 700; line-height: 1; text-align: left;
   }
@@ -687,7 +687,14 @@
     }
   }
 
-  const resultArt = {
+  const statusArt = {
+    "READY": [
+      "####  #####  ###  ####  #   #",
+      "#   # #     #   # #   #  # # ",
+      "####  ####  ##### #   #   #  ",
+      "#  #  #     #   # #   #   #  ",
+      "#   # ##### #   # ####    #  "
+    ],
     "YOU WIN": [
       "#   #  ###  #   #   #   # ##### #   #",
       " # #  #   # #   #   #   #   #   ##  #",
@@ -704,17 +711,17 @@
     ]
   };
 
-  function showResult(message) {
-    if (!Object.hasOwn(resultArt, message)) {
+  function showStatus(message) {
+    if (!Object.hasOwn(statusArt, message)) {
       statusHeading.removeAttribute("aria-label");
       statusHeading.textContent = message;
       return;
     }
 
     const art = document.createElement("span");
-    art.className = "win-ascii";
+    art.className = "status-ascii";
     art.setAttribute("aria-hidden", "true");
-    art.textContent = resultArt[message].join("\n");
+    art.textContent = statusArt[message].join("\n");
     statusHeading.setAttribute("aria-label", message);
     statusHeading.replaceChildren(art);
   }
@@ -735,7 +742,7 @@
     pauseButton.textContent = mode === "paused" ? "RESUME" : "PAUSE";
     updateMobileMode();
     if (mode === "paused" || mode === "over") {
-      showResult(mode === "paused" ? "PAUSED" : result);
+      showStatus(mode === "paused" ? "PAUSED" : result);
       action.textContent = mode === "paused" ? "RESUME" : "SOLO";
       (action.hidden ? duelAction : action).focus({ preventScroll: true });
     } else if (mode === "playing" && document.activeElement instanceof HTMLButtonElement) {
@@ -795,6 +802,7 @@
     requestAnimationFrame(animate);
   }
 
+  showStatus("READY");
   updateMobileMode();
   phone.addEventListener("change", updateMobileMode);
   action.addEventListener("click", () => {
