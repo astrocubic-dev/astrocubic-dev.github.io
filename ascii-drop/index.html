@@ -86,9 +86,19 @@
     .duel > aside { grid-column: 1 / -1; grid-row: 2; }
   }
   @media (max-width: 560px) {
-    .layout.duel { grid-template-columns: 1fr; }
-    .duel > aside { grid-column: auto; }
-    #rival { justify-self: start; }
+    .layout.duel {
+      --cell: clamp(18px, min(calc((100vw - 128px) / 10), calc((100svh - 200px) / 16.2)), 32px);
+      grid-template-columns: max-content 74px;
+      gap: 8px;
+    }
+    .duel > aside { grid-column: 1 / -1; }
+    .duel #rival { grid-column: 2; grid-row: 1; --cell: 7px; }
+    .duel #rival .cell { font-size: 0; border: 1px solid #090b12; background: #17222d; }
+    .duel #rival .filled { background: var(--piece); }
+    .duel #rival .board-side, .duel #rival .board-edge, .duel #rival .controls { display: none; }
+    .duel #rival .board-middle { grid-template-columns: auto; }
+    .duel #rival-lines, .duel #duel-record { font-size: 10px; }
+    .duel #duel-record { overflow-wrap: anywhere; }
   }
   @media (max-width: 520px) {
     :root { --cell: clamp(17px, min(7.6vw, calc((100svh - 200px) / 16.2)), 32px); }
@@ -155,7 +165,9 @@
   <p class="controls touch-help">Swipe LEFT / RIGHT: Move | UP: Rotate<br>
     Swipe DOWN: Soft drop | Double tap: Hard drop</p>
   <p class="controls" id="offline-status" role="status" hidden>OFFLINE READY</p>
+  <p class="controls" id="record-status" role="status"></p>
 </main>
+<script src="./records.js"></script>
 <script>
   "use strict";
 
@@ -217,6 +229,7 @@
   let bag;
   let active;
   let next;
+  let matchId;
   let score = 0;
   let lines = 0;
   let level = 1;
@@ -432,6 +445,16 @@
       renderDuelRecord();
     }
     setMode("over");
+    window.dispatchEvent(new CustomEvent("ascii-drop-finished", {
+      detail: {
+        id: matchId,
+        mode: ai ? "duel" : "solo",
+        score, lines, level,
+        finished_at: new Date().toISOString(),
+        outcome: ai ? (message === "YOU WIN" ? "win" : "loss") : null,
+        ai_lines: ai?.lines ?? null
+      }
+    }));
   }
 
   function showAttacks() {
@@ -618,6 +641,7 @@
   }
 
   function start(duel = false) {
+    matchId = crypto.randomUUID();
     enableAudio();
     board = Array.from({ length: height }, emptyRow);
     bag = [];
