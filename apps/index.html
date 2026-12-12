@@ -3,51 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AstroCubic에서 개발 중인 앱과 연구 프로젝트 목록입니다.">
-  <title>Apps — AstroCubic</title>
-  <link rel="icon" type="image/png" href="/assets/astrocubic-mark.png">
-  <link rel="apple-touch-icon" href="/assets/astrocubic-mark.png">
-  <link rel="stylesheet" href="../styles.css?v=20260715">
+  <meta name="description" content="AstroCubic의 천문 관측 앱과 일상에서 즐기는 앱을 만나보세요.">
+  <title>전체 앱 — AstroCubic</title>
+  <link rel="icon" type="image/png" href="/homepage/assets/astrocubic-mark-ink.png">
+  <link rel="apple-touch-icon" href="/homepage/assets/astrocubic-mark-ink.png">
+  <script src="/homepage/wordmark.js"></script>
+  <link rel="stylesheet" href="/homepage/styles.css">
+  <link rel="stylesheet" href="/homepage/site.css">
+  <link rel="canonical" href="https://astrocubic.com/apps/">
+  <link rel="alternate" hreflang="ko" href="https://astrocubic.com/apps/">
+  <link rel="alternate" hreflang="en" href="https://astrocubic.com/en/apps/">
 </head>
 <body>
   <div class="space-bg" aria-hidden="true"></div>
+
   <header class="site-header">
-    <a class="brand" href="../"><img src="../assets/astrocubic-mark.png" alt="" class="brand-mark"><span>AstroCubic</span></a>
-    <nav class="nav"><a href="../#about">About</a><a href="../#apps">Apps</a><a href="../#research">Research</a><a href="../#contact">Contact</a></nav>
+    <a class="brand" href="/" aria-label="AstroCubic 홈">
+      <img src="/homepage/assets/astrocubic-mark-ink.png" alt="" class="brand-mark">
+      <img src="/homepage/assets/astro-cubed-wordmark.png" width="600" height="200" alt="" class="brand-wordmark">
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="/about.html">소개</a>
+      <a href="/apps/" aria-current="page">앱</a>
+      <a href="/#research">연구</a>
+      <a href="/#media">영상</a>
+      <a href="/support.html">지원</a>
+      <div class="lang-toggle" aria-label="언어 선택">
+        <a class="lang-button active" href="/apps/" hreflang="ko" aria-current="page">KO</a>
+        <a class="lang-button" href="/en/apps/" hreflang="en">EN</a>
+      </div>
+    </nav>
   </header>
+
   <main>
-    <section class="section">
-      <p class="eyebrow">Apps & Experiments</p>
-      <h1 style="font-size:clamp(54px,8vw,104px)">What we build.</h1>
-      <p class="lead">AstroCubic은 개인 기록, 투자 관리, 천체 관측, AI 워크플로를 위한 작고 선명한 도구를 만듭니다.</p>
-    </section>
-    <section class="section app-grid" style="padding-top:0">
-      <article class="app-card featured"><div class="app-meta">Available on the App Store</div><h3>StockSafe</h3><p>보유 주식을 고전 종이 주권처럼 기록하고 보관하는 개인용 iPhone 앱입니다.</p><a href="../stock-safe/marketing.html">Learn more →</a></article>
-      <article class="app-card"><div class="app-meta">In development</div><h3>PolarPilot</h3><p>iPhone 센서로 적도의식 마운트의 북쪽 정렬 과정을 안내하는 극축 정렬 도구입니다.</p><a href="../PolarPilot/">Learn more →</a></article>
-      <article class="app-card"><div class="app-meta">Coming soon</div><h3>PortfolioJournal</h3><p>다중 계좌, 입출금, 배당, 누적 수익을 정리하는 투자 기록 앱입니다.</p><a href="../#contact">Ask about it →</a></article>
-      <article class="app-card"><div class="app-meta">Experiment</div><h3>AI Agents</h3><p>로컬 모델, 자동화, 개인 워크플로를 연결하는 AI 도구를 실험합니다.</p><a href="../#contact">Contact →</a></article>
+    <section class="section directory">
+      <h1>전체 앱</h1>
+      <section class="app-group">
+        <h2>천문·관측</h2>
+        <div class="directory-grid">
+          <article class="directory-card">
+            <img src="/homepage/assets/icon-skywindow.png" alt="" width="60" height="60">
+            <div>
+              <h3>SkyWindow</h3>
+              <p>지금 있는 곳에서 별을 보기 좋은 방향과 시간을 찾아보세요.</p>
+              <a href="/skywindow/marketing.html" aria-label="SkyWindow 자세히 보기">자세히 보기 →</a>
+            </div>
+          </article>
+          <article class="directory-card">
+            <img src="/homepage/assets/icon-orbit-now.png" alt="" width="60" height="60">
+            <div>
+              <h3>Orbit Now</h3>
+              <p>보이저와 함께 행성의 위치와 천문 현상, 먼 우주의 천체를 살펴보세요.</p>
+              <a href="/orbitcal/marketing.html" aria-label="Orbit Now 자세히 보기">자세히 보기 →</a>
+            </div>
+          </article>
+          <article class="directory-card">
+            <img src="/homepage/assets/icon-polarpilot.png" alt="" width="60" height="60">
+            <div>
+              <h3>PolarPilot</h3>
+              <p>아이폰으로 적도의의 수평을 확인하고 극축을 맞춰보세요.</p>
+              <a href="/PolarPilot/?lang=ko" aria-label="PolarPilot 자세히 보기">자세히 보기 →</a>
+            </div>
+          </article>
+          <article class="directory-card">
+            <img src="/homepage/assets/icon-astrostudio.png" alt="" width="60" height="60">
+            <div>
+              <h3>AstroStudio</h3>
+              <p>천체사진과 FITS 파일을 열어 별빛과 성운의 색을 살려보세요.</p>
+              <a href="/astrostudio/ko.html" aria-label="AstroStudio 자세히 보기">자세히 보기 →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="app-group">
+        <h2>라이프스타일·엔터테인먼트</h2>
+        <div class="directory-grid">
+          <article class="directory-card">
+            <img src="/ritual-atlas-box/app-icon.webp" alt="" width="60" height="60">
+            <div>
+              <h3>짚몽이</h3>
+              <p>한국의 옛 풍습을 만나고 싱잉볼 소리를 들으며 잠시 쉬어 가세요.</p>
+              <a href="/ritual-atlas-box/" aria-label="짚몽이 자세히 보기">자세히 보기 →</a>
+            </div>
+          </article>
+          <article class="directory-card">
+            <img src="/paw-cursor/assets/app-icon.png" alt="" width="60" height="60">
+            <div>
+              <h3>Paw Cursor</h3>
+              <p>아이패드 화면 위에서 움직이는 친구를 고양이가 쫓고 톡톡 건드려요.</p>
+              <a href="/paw-cursor/marketing.html" aria-label="Paw Cursor 자세히 보기">자세히 보기 →</a>
+            </div>
+          </article>
+        </div>
+      </section>
     </section>
   </main>
-  <footer class="footer official-footer">
+
+  <footer id="contact" class="footer official-footer">
     <div class="footer-brand-block">
-      <p>© 2026 AstroCubic. All rights reserved.</p>
+      <p>© 2026 AstroCubic</p>
       <dl class="company-details">
-        <div><dt>Business Registration No.</dt><dd>821-14-03041</dd></div>
-        <div><dt>Location</dt><dd>Seoul, Republic of Korea</dd></div>
-        <div><dt>Email</dt><dd><a class="email-link" href="#" data-user="contact" data-domain="astrocubic.com" rel="nofollow">contact</a></dd></div>
-        <div><dt>Website</dt><dd><a href="https://astrocubic.com">https://astrocubic.com</a></dd></div>
+        <div><dt>사업자등록번호</dt><dd>821-14-03041</dd></div>
+        <div><dt>소재지</dt><dd>대한민국 서울</dd></div>
+        <div><dt>이메일</dt><dd><a class="email-link" href="#" data-user="support" data-domain="astrocubic.com" rel="nofollow">이메일 보기</a></dd></div>
+        <div><dt>웹사이트</dt><dd><a href="/">astrocubic.com</a></dd></div>
       </dl>
     </div>
     <div class="footer-links">
-      <a href="../">Home</a>
-      <a href="../about.html">About</a>
-      <a href="../apps/">Products</a>
-      <a href="../contact.html">Contact</a>
-      <a href="../privacy.html">Privacy Policy</a>
-      <a href="../terms.html">Terms of Service</a>
-      <a href="../support.html">Support</a>
+      <a href="/">홈</a>
+      <a href="/about.html">소개</a>
+      <a href="/apps/">전체 앱</a>
+      <a href="/support.html">지원</a>
+      <a href="/support.html#privacy">앱별 개인정보 처리방침</a>
+      <a href="/terms.html">이용약관</a>
+      <a href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener">유튜브</a>
     </div>
   </footer>
-  <script src="../contact.js?v=20260703"></script>
+
+  <script src="/contact.js?v=2"></script>
 </body>
 </html>

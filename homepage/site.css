@@ -1,0 +1,164 @@
+:root {
+  --masthead-height: 84px;
+  --ink: var(--text);
+  --surface: linear-gradient(145deg, #b1dfff21, #fff1de0f);
+  --card-shadow: 0 18px 50px #0002, inset 0 1px 0 #ffffff08;
+}
+html { scroll-padding-top: calc(var(--masthead-height) + 16px); }
+body { background: var(--bg); font-weight: 500; overflow-wrap: anywhere; }
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 95% 77% at 18% 3%, #14234d, transparent 83%),
+    radial-gradient(ellipse 76% 74% at 87% 19%, #2b1650cc, transparent 86%);
+}
+.space-bg { opacity: .23; }
+:lang(ko) { word-break: keep-all; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 0;
+  align-items: center;
+  width: 100%;
+  padding: 0 max(20px, (100% - var(--max)) / 2);
+  height: var(--masthead-height);
+  background: #101839b3;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid #ffffff0f;
+}
+.brand { gap: 2px; }
+.brand-mark { width: 46px; height: 46px; }
+.brand-wordmark {
+  width: 140px;
+  height: auto;
+  filter: brightness(1.75) saturate(.98) hue-rotate(-9deg);
+}
+:root[data-wordmark-color="moon"] .brand-wordmark { content:url("assets/astro-cubed-moon.png"); filter:none; }
+:root[data-wordmark-color="gold"] .brand-wordmark { content:url("assets/astro-cubed-gold.png"); filter:none; }
+:root[data-wordmark-color="blue"] .brand-wordmark { content:url("assets/astro-cubed-blue.png"); filter:none; }
+.nav { align-items: center; color: #d0d7eb; font-size: 15px; }
+.nav > a { padding-block: 9px; }
+.nav > a[aria-current] { color: var(--accent); font-weight: 700; }
+.lang-button { padding: 6px 9px; text-align: center; }
+.nav .lang-button.active { color: #101938; }
+.section { padding-block: clamp(42px, 6vw, 78px); margin-bottom: 0; }
+h1, h2, h3 { text-wrap: balance; font-weight: 700; }
+h1 { font-size: clamp(42px, 6vw, 76px); line-height: 1.1; letter-spacing: -.055em; }
+h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.18; letter-spacing: -.045em; }
+.lead { font-size: clamp(17px, 2vw, 21px); color: #d7deee; }
+.about-panel { display: flex; gap: 6%; align-items: center; justify-content: space-between; }
+.about-panel img { width: min(35%, 330px); height: auto; }
+.about-panel .lead { margin-bottom: 28px; }
+.button { gap: 8px; }
+.terms-panel { max-width: 820px; }
+.terms-panel p { color: #d7deee; font-size: 17px; }
+.app-group { margin-top: 42px; }
+.app-group h2 {
+  font-size: clamp(17px, 2vw, 21px);
+  letter-spacing: -.025em;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.app-group + .app-group h2 { color: var(--accent-2); }
+.directory-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+.directory-card, .help-note, .research, .journey-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+.directory-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 20px;
+  padding: 28px;
+}
+.directory-card:first-child, .research {
+  background: linear-gradient(135deg, #8ed9ff2b, #ffd76a17);
+}
+.directory-card img { border-radius: 23%; }
+.directory-card h3 { margin: 4px 0 8px; font-size: clamp(22px, 2.2vw, 28px); }
+.directory-card p, .help-note p { margin-bottom: 12px; color: #c6d0e5; }
+.directory-card a, .help-note a, .terms-panel a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.app-links { display: flex; gap: 0 20px; flex-wrap: wrap; font-size: 15px; }
+.app-links a + a { color: #d5def3; font-weight: 500; }
+.directory a:hover, .terms-panel a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.help-note { margin-top: 32px; padding: 28px; }
+.help-note h2 { font-size: 26px; margin-bottom: 10px; }
+.research { padding: clamp(26px, 5vw, 52px); margin-top: 44px; }
+.research p { margin: 0; font-size: clamp(16px, 2vw, 19px); }
+.media { max-width: 900px; }
+.observatory-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 200px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+}
+.observatory-channel { margin-top: 18px; }
+.official-footer .footer-links { gap: 2px 14px; }
+.footer-links a { padding-block: 5px; }
+.official-footer .company-details div { column-gap: 6px; }
+.official-footer .company-details dt { font-weight: 500; }
+@media (max-width: 760px) {
+  :root { --masthead-height: 90px; --radius: 24px; }
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 45px 44px;
+    align-items: center;
+    padding: 0 15px;
+  }
+  .brand { justify-self: center; }
+  .brand-mark { width: 42px; height: 42px; }
+  .brand-wordmark { width: 112px; }
+  .nav { justify-content: center; flex-wrap: nowrap; gap: 0; font-size: 14px; }
+  .nav > a {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 clamp(4px, 6vw - 15px, 9px);
+    white-space: nowrap;
+  }
+  .nav:lang(ko) > a { width: min(15vw, 58px); }
+  .lang-toggle { position: absolute; top: 7px; right: 14px; gap: 0; padding: 2px; }
+  .lang-button { padding: 5px 7px; font-size: 11px; }
+  .about-panel { flex-direction: column-reverse; gap: 22px; }
+  .about-panel img { width: min(58vw, 230px); }
+  .directory-grid { grid-template-columns: 1fr; gap: 14px; }
+  .directory-card { padding: 22px 20px; gap: 15px; }
+  .directory-card img { width: 50px; height: 50px; }
+  .app-links { font-size: 14px; gap: 0 16px; }
+  .app-group { margin-top: 32px; }
+  .help-note { padding: 24px; }
+  .media .section-heading { margin-bottom: 18px; }
+}
+@media (max-width: 359px) {
+  .brand-wordmark { width: 94px; }
+  .lang-toggle { right: 8px; }
+  .lang-button { padding-inline: 5px; }
+  .nav { font-size: 13px; }
+  .directory-card { padding: 18px 14px; gap: 12px; }
+  .directory-card img { width: 42px; height: 42px; }
+  .app-links { gap: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

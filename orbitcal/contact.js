@@ -7,6 +7,6 @@
     const address = `${user}@${domain}`;
     link.textContent = address;
     link.href = `mailto:${address}`;
-    link.setAttribute("aria-label", "문의 이메일 열기");
+    link.setAttribute("aria-label", document.documentElement.lang === "en" ? `Email ${address}` : "문의 이메일 열기");
   }
 })();

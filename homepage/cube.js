@@ -9,6 +9,10 @@
   const controls = stage.querySelector('.journey-controls');
   const picks = [...controls.querySelectorAll('[data-go]')];
   const steps = [...controls.querySelectorAll('[data-step]')];
+  const summaries = stage.querySelectorAll('[data-summary]');
+  const moon = stage.querySelector('.today-moon');
+  const summaryPanel = stage.querySelector('.journey-summary');
+  const staticIntro = section.querySelector('.journey-fallback article:first-of-type > div');
   const textPanels = [...stage.querySelectorAll('[data-copy]')];
   const faces = [...cube.querySelectorAll('[data-face]')].map(node => ({
     node,
@@ -18,7 +22,7 @@
     frame:-1
   }));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const shortScreen = matchMedia('(max-height: 375px)');
+  const shortScreen = matchMedia('(max-height: 540px)');
   const poses = [[0,0],[0,-90],[0,-180],[0,-270],[-90,-360],[90,-360]];
   const clamp = (value,min=0,max=1) => Math.min(max,Math.max(min,value));
   const ease = t => t*t*(3-2*t);
@@ -28,6 +32,38 @@
   let enabled = false;
   let drag;
   const chapterPosition = index => index===0 ? 0 : index+turnEnd;
+
+  // Ink each face once. Its drawing stays attached to the same plane as the app.
+  function inkFace({node}, index) {
+    const paper = document.createElement('canvas');
+    paper.className = 'cube-ink';
+    paper.width = paper.height = 1020;
+    const pen = paper.getContext('2d');
+    if (!pen) return;
+    pen.setTransform(3,0,0,3,30,30);
+    pen.lineCap = pen.lineJoin = 'round';
+    const ink = getComputedStyle(node).getPropertyValue('--face-tone');
+    // Closed brush silhouettes give each edge a slightly different pressure.
+    const edges = [
+      'M-2 2 Q-4 -1 2 -1 C68 -3 118 1 173 0 S267 -2 320 0 Q324 1 321 2 C251 1 206 3 152 3 S52 1 -2 2Z',
+      'M-3 1 Q-4 3 0 3 C52 2 90 4 151 2 S281 3 320 2 Q323 1 320 0 C269 -2 209 0 153 -1 S40 0 -3 1Z',
+      'M-1 0 C54 -2 116 2 181 0 S260 1 319 -1 Q325 -1 322 2 C258 4 229 2 179 3 S50 1 -1 3 Q-4 2 -1 0Z',
+      'M-3 1 Q-4 -1 1 -1 C79 1 97 -2 160 0 S263 -2 321 1 Q324 2 320 3 C251 1 221 5 157 3 S59 4 -3 1Z'
+    ];
+    pen.save();
+    pen.fillStyle = ink;
+    for (let side=0; side<4; side++) {
+      pen.fill(new Path2D(edges[(side+index)%4]));
+      pen.translate(320,0);
+      pen.rotate(Math.PI/2);
+    }
+    pen.restore();
+    pen.strokeStyle = ink;
+    pen.lineWidth = 1.05;
+    pen.stroke(new Path2D('M9 5 Q27 3 64 5 M315 258 Q317 285 314 304'));
+    node.append(paper);
+  }
+  faces.forEach(inkFace);
 
   function loadSheet(face, index) {
     if (face.sheets.has(index)) return face.sheets.get(index);
@@ -77,6 +113,9 @@
     active = index;
     stage.dataset.activeFace = faces[index].node.dataset.face;
     textPanels.forEach((panel,i) => { panel.hidden = i!==index; });
+    summaries.forEach(summary => {
+      summary.classList.toggle('selected', summary.dataset.summary === stage.dataset.activeFace);
+    });
     picks.forEach((pick,i) => pick.setAttribute('aria-pressed',String(i===index)));
     steps[0].disabled = index===0;
     steps[1].disabled = index===faces.length-1;
@@ -189,6 +228,8 @@
     enabled = !motion.matches && !shortScreen.matches && CSS.supports('transform-style','preserve-3d');
     document.documentElement.classList.toggle('cube-ready',enabled);
     stage.hidden = !enabled;
+    const moonParent = enabled ? summaryPanel : staticIntro;
+    if (moon.parentElement !== moonParent) moonParent.append(moon);
     schedule();
   }
 

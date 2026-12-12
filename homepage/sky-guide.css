@@ -1,0 +1,140 @@
+.today-moon .sky-open, #sky-guide :is(select, button) {
+  font: inherit;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+}
+.today-moon .sky-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 24px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.sky-open span { font: 24px/1 system-ui, sans-serif; margin-top: -2px; }
+.sky-open:hover, .sky-locate:hover { text-decoration: underline; text-underline-offset: 4px; }
+html:has(#sky-guide[open]) { overflow: hidden; }
+#sky-guide {
+  width: min(450px, 100% - 24px);
+  max-height: 90vh;
+  max-height: min(90dvh, 810px);
+  padding: 24px;
+  color: var(--text);
+  background: radial-gradient(ellipse at 0 0, #1c2d50, transparent 62%), #101423;
+  border: 1px solid #c2dfff38;
+  border-radius: 26px;
+  box-shadow: 0 22px 90px #0009;
+  color-scheme: dark;
+  overscroll-behavior: contain;
+}
+#sky-guide[open] { display: flex; flex-direction: column; }
+#sky-guide::backdrop { background: #020512bc; backdrop-filter: blur(7px); }
+#sky-guide header, .sky-place { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#sky-guide h2 { margin: 0; font-size: 28px; line-height: 1.2; }
+#sky-guide h2:lang(en) { font-size: clamp(20px, 6.5vw, 28px); }
+#sky-guide p { font-size: 13px; margin: 0; color: var(--muted); line-height: 1.5; }
+#sky-guide .sky-date { margin-top: 5px; }
+#sky-guide form { margin: 0; align-self: flex-start; }
+#sky-guide .sky-close {
+  width: 44px;
+  background: #ffffff0d;
+  color: #d5def0;
+  border-radius: 50%;
+  font: 26px/1 system-ui, sans-serif;
+}
+.sky-place { margin: 14px 0 12px; font-size: 14px; }
+#sky-guide select {
+  padding-inline: 10px;
+  min-width: 40%;
+  max-width: 55%;
+  color: var(--text);
+  background-color: #151e33;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+#sky-guide .sky-locate:disabled { opacity: .55; }
+#sky-guide .sky-status:not(:empty) { padding: 0 0 10px; color: #ffdb9f; }
+#sky-guide ol {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+  min-height: 52px;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+}
+#sky-guide li {
+  display: grid;
+  grid-template-columns: 3.3em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 5px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#sky-guide li time {
+  font-family: ui-monospace, monospace;
+  color: #cddbf3;
+  letter-spacing: -.04em;
+}
+#sky-guide li span { position: relative; padding-left: 17px; }
+#sky-guide li span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .72em;
+  width: 7px;
+  height: 7px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--event-ink, #a89adf);
+}
+#sky-guide [data-kind^="sun"] { --event-ink: #ffb884; }
+#sky-guide [data-kind^="moon"] { --event-ink: #ffedb8; }
+#sky-guide [data-kind="planet"] { --event-ink: var(--accent); }
+#sky-guide [data-kind="pair"] { --event-ink: #ffadd2; color: var(--event-ink); font-weight: 700; }
+#sky-guide small { font-size: 13px; color: var(--muted); }
+#sky-guide .sky-note { margin-top: 13px; text-wrap: pretty; }
+@media (max-width: 760px) {
+  .today-moon { gap: 9px; }
+  .today-moon > span { overflow-wrap: normal; }
+  .today-moon .sky-open { margin-left: auto; }
+  .today-moon .sky-open:lang(en) { font-size: 13px; gap: 4px; }
+  .today-moon strong:lang(en) { font-size: clamp(14px, 4vw, 17px); line-height: 1.25; }
+}
+@media (max-width: 375px) {
+  .today-moon .sky-open { font-size: 13px; gap: 3px; }
+  .today-moon strong { font-size: 16px; }
+  .today-moon time { font-size: 13px; }
+  .today-moon canvas { width: min(16vw, 9svh); }
+  .today-moon { gap: 7px; }
+  #sky-guide { padding: 17px; }
+  #sky-guide li { gap: 7px; font-size: 14px; }
+  #sky-guide li span { padding-left: 13px; }
+}
+@media (max-width: 380px) {
+  .today-moon .sky-open:lang(en) {
+    max-width: 7.2em;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    text-align: right;
+  }
+}
+@media (max-width: 359px) {
+  .today-moon time:lang(ko) { letter-spacing: -.035em; white-space: nowrap; }
+}
+@media (max-height: 540px) {
+  #sky-guide[open] { display: block; padding-block: 14px; }
+  #sky-guide header { position: sticky; top: -14px; background: #151e33; padding-block: 8px; z-index: 1; }
+  .sky-place { margin-block: 8px; }
+  #sky-guide h2 { font-size: 22px; }
+}
