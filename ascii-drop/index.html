@@ -68,6 +68,7 @@
   #overlay {
     position: absolute; inset: 14px 8px; display: grid; place-content: center;
     text-align: center; gap: 12px; background: #090e16; padding: 16px;
+    container-type: inline-size;
   }
   #overlay[hidden] { display: none; }
   #overlay button[hidden], #rival[hidden], #mobile-pause[hidden], .attack[hidden] { display: none; }
@@ -83,6 +84,10 @@
   html.mobile-playing #pause { visibility: hidden; }
   #overlay button { text-align: center; }
   #status { margin: 0; font-size: 24px; color: var(--green); }
+  #status .win-ascii {
+    display: block; white-space: pre; font-size: 6px; font-size: clamp(5px, 4cqi, 11px);
+    font-weight: 700; line-height: 1; text-align: left;
+  }
   .controls { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
   .touch-help { display: none; }
   #offline-status { color: var(--green); }
@@ -677,6 +682,27 @@
     }
   }
 
+  function showResult(message) {
+    if (message !== "YOU WIN") {
+      statusHeading.removeAttribute("aria-label");
+      statusHeading.textContent = message;
+      return;
+    }
+
+    const art = document.createElement("span");
+    art.className = "win-ascii";
+    art.setAttribute("aria-hidden", "true");
+    art.textContent = [
+      "#   #  ###  #   #   #   # ##### #   #",
+      " # #  #   # #   #   #   #   #   ##  #",
+      "  #   #   # #   #   # # #   #   # # #",
+      "  #   #   # #   #   ## ##   #   #  ##",
+      "  #    ###   ###    #   # ##### #   #"
+    ].join("\n");
+    statusHeading.setAttribute("aria-label", message);
+    statusHeading.replaceChildren(art);
+  }
+
   function setMode(value) {
     mode = value;
     layout.classList.toggle("playing", mode === "playing");
@@ -693,7 +719,7 @@
     pauseButton.textContent = mode === "paused" ? "RESUME" : "PAUSE";
     updateMobileMode();
     if (mode === "paused" || mode === "over") {
-      statusHeading.textContent = mode === "paused" ? "PAUSED" : result;
+      showResult(mode === "paused" ? "PAUSED" : result);
       action.textContent = mode === "paused" ? "RESUME" : "SOLO";
       (action.hidden ? duelAction : action).focus({ preventScroll: true });
     } else if (mode === "playing" && document.activeElement instanceof HTMLButtonElement) {
