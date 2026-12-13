@@ -1,4 +1,4 @@
-const key = "last-train-arc-v1",
+const key = "last-train-arc-v2",
   files = [
     "./",
     "./index.html",
@@ -6,10 +6,10 @@ const key = "last-train-arc-v1",
     "./icon-192.png",
     "./icon-512.png",
     "./manifest.webmanifest",
-    "../arcade/style.css",
-    "../arcade/art.js",
-    "../arcade/rules.js",
-    "../arcade/play.js",
+    "../arcade/style.css?v=2",
+    "../arcade/art.js?v=2",
+    "../arcade/rules.js?v=2",
+    "../arcade/play.js?v=2",
   ];
 self.oninstall = (e) =>
   e.waitUntil(

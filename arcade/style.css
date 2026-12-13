@@ -390,3 +390,16 @@ input {
 .live .field {
   touch-action: none;
 }
+.field s {
+  color: #ff5244;
+  text-shadow: 0 0 10px #f20;
+}
+.live button.warning {
+  background: #ff503c;
+  border-color: #ffb784;
+  color: #160700;
+  box-shadow: 0 0 15px #ff472577;
+}
+.hush.live .status {
+  letter-spacing: 0;
+}

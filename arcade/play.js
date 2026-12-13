@@ -77,7 +77,7 @@ async function api(action, data = {}) {
       Authorization: "Bearer " + session.access_token,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ game, action, country, ...data }),
+    body: JSON.stringify({ game, action, country, version: 2, ...data }),
     signal: AbortSignal.timeout(12000),
   });
   if (!r.ok) throw Error("server");
@@ -152,15 +152,15 @@ function home() {
 function guide(ko) {
   const en = [
     "",
-    "Tap to switch the next junction. Follow the arrow. Collect numbers, then reach A to bank passengers. SKIP the depot for a multiplier. B brakes for 1.5s, K toggles skip. Avoid your tail. The blue-white dots trace a recorded rival.",
-    "Swipe or use arrows. Tap for sonar, hold for a wider pulse. Sound draws X. Find two keys k and the exit E. After one key, an echo e repeats your actions eight seconds later. Escape fastest with fewer pulses.",
-    "Swipe or use arrows. Leave your territory, loop back and close the line. Cross an enemy trail to cut it. Stars * add 8, gravity stars O add 15 and attract nearby stars. A supernova worth 60 appears with 10s left. Only world matches affect rating.",
+    "Tap to steer away from red X. A broken rail ends the run instantly. Follow the arrow. Collect numbers, then reach A to bank passengers. SKIP the depot for a multiplier. B brakes for 1.5s, K toggles skip. Avoid your tail. The blue-white dots trace a recorded rival.",
+    "Swipe or use arrows. Tap for sonar, hold for a wider pulse. Hold near X to phase through it once for 2.4 seconds. Every sixth step alerts X. It speeds up after each key. Find two keys k and the exit E. After one key, an echo e repeats your actions eight seconds later. Escape fastest with fewer pulses.",
+    "Tap left or right to turn, swipe or use arrows. Leave your territory, loop back and close the line. Cross an enemy trail to cut it. Stars * add 8, gravity stars O add 15 and attract nearby stars. A supernova worth 60 appears with 10s left. Only world matches affect rating.",
   ];
   const kr = [
     "",
-    "탭으로 다음 갈림길의 화살표를 바꿉니다. 숫자 역에서 승객을 태우고 A에서 점수를 확정하세요. SKIP으로 안전역을 통과하면 배율이 오릅니다. 꼬리와 충돌하면 미확정 점수를 잃습니다. B는 1.5초 제동, K는 통과 예약입니다. 점선은 실제 기록입니다.",
-    "스와이프나 방향키로 움직이세요. 탭은 짧은 음파, 길게 누르면 넓은 음파가 퍼집니다. 소리를 들은 X가 접근합니다. 열쇠 k 두 개를 모아 E로 탈출하세요. 첫 열쇠를 얻으면 8초 전의 행동을 반복하는 잔상 e가 나타납니다. 시간이 같으면 음파를 적게 쓴 쪽이 이깁니다.",
-    "스와이프나 방향키로 이동합니다. 자기 영토로 돌아와 선을 닫으세요. 상대의 선을 가로지르면 끊을 수 있습니다. 별 *은 8점, 중력별 O는 15점과 별을 끌어당기는 효과가 있습니다. 종료 10초 전 중앙에 60점짜리 초신성이 나타납니다. 세계 대전만 레이팅에 반영됩니다.",
+    "빨간 X는 끊긴 선로입니다. 탭으로 방향을 바꾸지 않으면 즉시 탈선합니다. 숫자 역에서 승객을 태우고 A에서 점수를 확정하세요. SKIP으로 안전역을 통과하면 배율이 오릅니다. 꼬리와 충돌하면 미확정 점수를 잃습니다. B는 1.5초 제동, K는 통과 예약입니다. 점선은 실제 기록입니다.",
+    "스와이프나 방향키로 움직이세요. 탭은 짧은 음파, 길게 누르면 넓은 음파가 퍼집니다. 소리를 들은 X가 접근합니다. X와 가까울 때 한 번 길게 누르면 2.4초 동안 통과할 수 있습니다. 여섯 걸음마다 발소리가 들리고 열쇠를 얻을수록 X가 빨라집니다. 열쇠 k 두 개를 모아 E로 탈출하세요. 첫 열쇠를 얻으면 8초 전의 행동을 반복하는 잔상 e가 나타납니다. 시간이 같으면 음파를 적게 쓴 쪽이 이깁니다.",
+    "화면 왼쪽과 오른쪽을 탭해 회전하거나 스와이프와 방향키로 이동합니다. 자기 영토로 돌아와 선을 닫으세요. 상대의 선을 가로지르면 끊을 수 있습니다. 별 *은 8점, 중력별 O는 15점과 별을 끌어당기는 효과가 있습니다. 종료 10초 전 중앙에 60점짜리 초신성이 나타납니다. 세계 대전만 레이팅에 반영됩니다.",
   ];
   main.innerHTML =
     topbar +
@@ -273,7 +273,8 @@ function render() {
     Math.ceil((a.limit - a.t) / 10) +
     "s";
   if (train) {
-    const [j, dirs] = a.choices();
+    const [j, dirs, blocked] = a.choices();
+    const danger = dirs[a.turn] === blocked;
     for (let i = 0; i < 625; i++) {
       let c = a.track[i],
         cl = "i";
@@ -307,15 +308,22 @@ function render() {
         c = i === a.body[0] ? "@" : a.body.indexOf(i) % 2 ? "#" : "=";
         cl = i === a.body[0] ? "q" : "";
       }
+      if (blocked >= 0 && i === j + Arcade.D[blocked]) {
+        c = "X";
+        cl = "s";
+      }
       if (j === i && j !== a.body[0]) {
         c = "^>v<"[dirs[a.turn]];
-        cl = "u";
+        cl = danger ? "s" : "u";
       }
       cells.push(wrap(c, cl));
     }
     $("#stats").textContent =
       "PTS " + a.score + "  /  ON BOARD " + a.load + "  ×" + a.multi;
+    $("[data-id=S]").classList.toggle("warning", danger);
+    $("[data-id=S]").textContent = danger ? "! SWITCH" : "SWITCH";
     $("#hint").textContent =
+      (danger ? "X TAP " : "OK ") +
       "^>v<"[dirs[a.turn]] +
       " " +
       (a.skip ? "SKIP" : "BANK") +
@@ -393,7 +401,12 @@ function render() {
       cells.push(wrap(c, cl));
     }
     $("#stats").textContent =
-      "KEYS " + (2 - a.keys.length) + "/2   PULSES " + a.pulses;
+      "KEY " +
+      (2 - a.keys.length) +
+      "/2 · STEP " +
+      (a.steps % 6) +
+      "/6 · PULSE " +
+      a.pulses;
     const target = a.keys[0] ?? a.exit,
       dx = (target % 25) - (a.p % 25),
       dy = Math.floor(target / 25) - Math.floor(a.p / 25);
@@ -409,13 +422,17 @@ function render() {
         ],
     ).join("");
     $("#hint").innerHTML =
-      a.danger < 6
-        ? "<em>!!! " + trace + " !!!</em>"
-        : trace +
-          " / " +
-          (a.target != null
-            ? "HUNTING"
-            : (a.keys.length ? "KEY " : "EXIT ") + heading);
+      a.phase > a.t
+        ? "PHASE " + ((a.phase - a.t) / 10).toFixed(1)
+        : a.danger < 6
+          ? "<em>" +
+            (a.shield ? "HOLD TO PHASE" : "!!! " + trace + " !!!") +
+            "</em>"
+          : trace +
+            " / " +
+            (a.target != null
+              ? "HUNTING"
+              : (a.keys.length ? "KEY " : "EXIT ") + heading);
   } else {
     const me = a.players[side],
       other = a.players[1 - side];
@@ -474,7 +491,7 @@ function render() {
 }
 async function start(daily) {
   const n = ++serial,
-    ai = Number($("select")?.value || 2);
+    ai = Number($("select")?.value || a?.ai || 2);
   mode = daily ? "daily" : "practice";
   side = 0;
   ticket = null;
@@ -542,9 +559,16 @@ function finish() {
         ? "MATCH COMPLETE"
         : "PRACTICE") +
     '</p><div class="stack">' +
-    btn("home", "MENU", "primary") +
+    (mode === "live" ? "" : btn("retry", "▶ RETRY", "primary")) +
+    btn("home", "MENU") +
     btn("board", "RANKING") +
+    btn("share", "COPY CHALLENGE") +
     "</div>";
+  if (train && a.reason)
+    $("#result").insertAdjacentHTML(
+      "beforebegin",
+      "<em>" + a.reason + " · " + a.crossed + " SWITCHES</em>",
+    );
   if (!sky && localStorage.getItem(key))
     $("#result").insertAdjacentHTML(
       "afterend",
@@ -767,6 +791,34 @@ document.addEventListener("click", (e) => {
   if (id === "practice" && socket) home();
   const actions = {
     home,
+    share: async () => {
+      const text =
+        names[index] +
+        " · " +
+        (sky
+          ? a.scores[side] + " : " + a.scores[1 - side]
+          : hush && !a.won
+            ? "NO ESCAPE"
+            : score(a.score)) +
+        " · " +
+        (a.t / 10).toFixed(1) +
+        "s · " +
+        (mode === "practice"
+          ? "Practice"
+          : mode === "daily"
+            ? a.seed
+            : "Live") +
+        "\n" +
+        location.origin +
+        location.pathname;
+      try {
+        await navigator.clipboard.writeText(text);
+        e.target.textContent = "COPIED";
+      } catch {
+        prompt("Copy challenge", text);
+      }
+    },
+    retry: () => start(mode === "daily"),
     practice: () => start(false),
     daily: () => start(true),
     board,
@@ -815,6 +867,8 @@ document.addEventListener("pointerup", (e) => {
       Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U",
     );
   else if (hush) move(Date.now() - t > 430 ? "F" : "P");
+  else if (sky)
+    move("URDL"[(a.players[side].d + (x < innerWidth / 2 ? 3 : 1)) % 4]);
 });
 document.onpointercancel = () => (down = null);
 document.onkeydown = (e) => {
