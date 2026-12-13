@@ -88,6 +88,18 @@
   html.mobile-playing .phone #rival { padding-top: 44px; }
   html.mobile-playing #pause { visibility: hidden; }
   #overlay button { text-align: center; }
+  #duel-action {
+    display: grid; justify-items: center; gap: 5px; min-height: 56px;
+    padding: 8px; border: 1px dashed currentColor; border-radius: 3px;
+    color: var(--green); background: #10201d;
+  }
+  #duel-action:hover, #duel-action:focus-visible { background: #1a332a; }
+  #duel-action:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  #duel-action::before, #duel-action::after { content: none; }
+  .start-ascii {
+    white-space: pre; font-size: 6px; font-size: clamp(5px, 3.7cqi, 10px);
+    line-height: 1; font-weight: 700; text-align: left;
+  }
   #status { margin: 0; font-size: 24px; color: var(--green); }
   #status .status-ascii {
     display: block; white-space: pre; font-size: 6px; font-size: clamp(5px, 4cqi, 11px);
@@ -160,8 +172,15 @@
       <div class="board-edge" aria-hidden="true"></div>
       <div id="overlay">
         <h2 id="status">READY</h2>
-        <button id="action" type="button">SOLO</button>
-        <button id="duel-action" type="button">VS AI</button>
+        <button id="action" type="button">START SOLO</button>
+        <button id="duel-action" type="button" aria-label="Start VS AI">
+          <span class="start-ascii" aria-hidden="true"> #### #####  ###  ####  #####
+#       #   #   # #   #   #
+ ###    #   ##### ####    #
+    #   #   #   # #  #    #
+####    #   #   # #   #   #</span>
+          <span id="duel-label">VS AI</span>
+        </button>
       </div>
     </div>
     <aside aria-label="Game information">
@@ -236,6 +255,7 @@
   const statusHeading = document.querySelector("#status");
   const action = document.querySelector("#action");
   const duelAction = document.querySelector("#duel-action");
+  const duelLabel = document.querySelector("#duel-label");
   const layout = document.querySelector(".layout");
   const playerField = boardElement.closest(".field");
   const phone = matchMedia("(any-pointer: coarse) and (max-width: 600px), (any-pointer: coarse) and (max-height: 600px) and (max-width: 1000px)");
@@ -753,7 +773,7 @@
     updateMobileMode();
     if (mode === "paused" || mode === "over") {
       showStatus(mode === "paused" ? "PAUSED" : result);
-      action.textContent = mode === "paused" ? "RESUME" : "SOLO";
+      action.textContent = mode === "paused" ? "RESUME" : "START SOLO";
       (action.hidden ? duelAction : action).focus({ preventScroll: true });
     } else if (mode === "playing" && document.activeElement instanceof HTMLButtonElement) {
       document.activeElement.blur();
@@ -823,12 +843,14 @@
     enableAudio();
     duelAction.disabled = true;
     action.disabled = true;
-    duelAction.textContent = "LOADING AI…";
+    duelLabel.textContent = "LOADING AI…";
+    duelAction.setAttribute("aria-busy", "true");
     try {
       const settings = await window.asciiDropDuelSettings?.();
       start(settings ?? { country: null, level: 1 });
     } finally {
-      duelAction.textContent = "VS AI";
+      duelLabel.textContent = "VS AI";
+      duelAction.removeAttribute("aria-busy");
       duelAction.disabled = false;
       action.disabled = false;
     }
