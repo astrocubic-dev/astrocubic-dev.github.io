@@ -344,6 +344,8 @@ function render() {
           (a.score - ghost.score)
         : "");
   } else if (hush) {
+    // Only shade already-visible cells. Keep the simulation's visibility and timing.
+    const reach = pulse?.r ?? 6;
     for (let i = 0; i < 625; i++) {
       const dist = Arcade.near(a.p, i),
         seen = a.seen[i] - a.t;
@@ -406,8 +408,14 @@ function render() {
         c = "!";
         cl = "em";
       }
-      if (Display.enabled) tiles.push([c, cl]);
-      else cells.push(wrap(c, cl));
+      const distance = Math.hypot(i % 25 - a.p % 25, Math.floor(i / 25) - Math.floor(a.p / 25));
+      const u = Math.min(1, Math.max(0, (distance - 1) / (reach - 1)));
+      const falloff = 1 - 0.81 * u * u * (3 - 2 * u);
+      const fade = seen >= 0 && dist > 1 ? Math.min(1, (seen + 3) / 12) : 1;
+      const alpha = c === "!" ? 1 : Math.max("kEXe".includes(c) ? 0.46 : 0.09, falloff * fade);
+      if (Display.enabled) tiles.push([c, cl, alpha]);
+      else if (c === " " || alpha === 1) cells.push(wrap(c, cl));
+      else cells.push('<b style="font-weight:inherit;opacity:' + alpha.toFixed(2) + '">' + wrap(c, cl) + '</b>');
     }
     $("#stats").textContent =
       "KEY " +

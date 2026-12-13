@@ -902,7 +902,7 @@ window.Display = (() => {
         }
       }
     }
-    function tile(i, x, y, ch, cl) {
+    function tile(i, x, y, ch, cl, alpha) {
       function icon(name, col, shade = gold, r = 0, s = 1) {
         sprite(c, name, x, y, size * s, col, shade, r);
       }
@@ -921,16 +921,16 @@ window.Display = (() => {
           return;
         }
         if (ny > 1 && nx > 1) {
-          c.globalAlpha = 0.72;
+          c.globalAlpha = alpha * 0.72;
           c.fillRect(x0, y0, width, height);
-          c.globalAlpha = 1;
+          c.globalAlpha = alpha;
         }
         nx = Math.max(nx, Math.round(width / 1.8));
         ny = Math.max(ny, Math.round(height / 1.8));
         for (let j = 0; j < ny; j++)
           for (let k = 0; k < nx; k++) {
             c.fillStyle = color;
-            c.globalAlpha = ny === 1 ? 1 : 1 - (0.4 * j) / ny - (0.24 * k) / nx;
+            c.globalAlpha = alpha * (ny === 1 ? 1 : 1 - (0.4 * j) / ny - (0.24 * k) / nx);
             point(
               c,
               x0 + ((k + 0.5) * width) / nx,
@@ -938,7 +938,7 @@ window.Display = (() => {
               Math.min(width / nx, height / ny),
             );
           }
-        c.globalAlpha = 1;
+        c.globalAlpha = alpha;
       }
       function mark(color, z = 0.26) {
         c.fillStyle = color;
@@ -1153,15 +1153,18 @@ window.Display = (() => {
       else if (cl === "strong") mark(gold, 0.6);
     }
     for (let i = 0; i < tiles.length; i++) {
-      const [ch, cl] = tiles[i];
+      const [ch, cl, alpha = 1] = tiles[i];
+      if (hush) c.globalAlpha = alpha;
       tile(
         i,
         ((i % cols) + 0.5) * dx,
         base + (Math.floor(i / cols) + 0.5) * dy,
         String(ch),
         cl,
+        alpha,
       );
     }
+    c.globalAlpha = 1;
     if (run && !train && !hush) {
       for (const [j, player] of run.players.entries()) {
         const [x, y] = center(player.p),
