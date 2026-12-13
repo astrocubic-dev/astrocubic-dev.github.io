@@ -440,6 +440,7 @@ html[data-graphics="led"] .live .dot-layer {
 }
 
 body > canvas.world-motion {
+  background: transparent;
   position: fixed;
   inset: 0;
   width: 100vw;

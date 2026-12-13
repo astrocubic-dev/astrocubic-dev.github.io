@@ -1,8 +1,8 @@
-const key = "last-train-arc-v8",
+const key = "last-train-arc-v9",
   files = [
     "./",
     "../arcade/worlds.webp", "../arcade/display.js?v=8",
-    "../arcade/display.css?v=8",
+    "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
     "./icon-192.png",
