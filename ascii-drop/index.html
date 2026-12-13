@@ -632,7 +632,7 @@
       }
     }
     candidates.sort((left, right) => left.cost - right.cost);
-    const mistakeRate = 0.30 * (maxAiLevel - ai.level) / (maxAiLevel - 1);
+    const mistakeRate = 0.05 * (maxAiLevel - ai.level) / (maxAiLevel - 1);
     ai.active = Math.random() < mistakeRate ? (candidates[2] ?? candidates[0]) : candidates[0];
     if (!ai.active) finish("YOU WIN");
   }
