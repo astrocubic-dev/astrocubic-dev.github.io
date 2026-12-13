@@ -1,16 +1,18 @@
-const key = "last-train-arc-v5",
+const key = "last-train-arc-v6",
   files = [
     "./",
+    "../arcade/display.js?v=6",
+    "../arcade/display.css?v=6",
     "./index.html",
     "./icon.svg",
     "./icon-192.png",
     "./icon-512.png",
     "./manifest.webmanifest",
-    "../arcade/style.css?v=5",
-    "../arcade/art.js?v=5",
-    "../arcade/rules.js?v=5",
-    "../arcade/lesson.js?v=5",
-    "../arcade/play.js?v=5",
+    "../arcade/style.css?v=6",
+    "../arcade/art.js?v=6",
+    "../arcade/rules.js?v=6",
+    "../arcade/lesson.js?v=6",
+    "../arcade/play.js?v=6",
   ];
 self.oninstall = (e) =>
   e.waitUntil(

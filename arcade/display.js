@@ -1,0 +1,932 @@
+// The simulation owns all state. This layer consumes only visible tiles.
+window.Display = (() => {
+  const key = "astrocubic-arcade-display",
+    root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const modes = ["ascii", "pixel", "led"];
+  let mode = "ascii";
+  try {
+    const saved = localStorage.getItem(key);
+    if (modes.includes(saved)) mode = saved;
+  } catch {}
+  root.dataset.graphics = mode;
+  const strip = document.createElement("div");
+  strip.className = "display-switch";
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", "Graphics");
+  for (const name of modes) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.view = name;
+    button.textContent = name.toUpperCase();
+    button.onclick = () => {
+      if (mode === name) return;
+      mode = name;
+      root.dataset.graphics = mode;
+      try {
+        localStorage.setItem(key, mode);
+      } catch {}
+      refresh();
+      transition();
+      window.dispatchEvent(new Event("displaychange"));
+      window.dispatchEvent(new Event("resize"));
+    };
+    strip.append(button);
+  }
+  function mount(anchor) {
+    anchor.after(strip);
+    refresh();
+  }
+  function transition() {
+    if (reduced.matches) return;
+    const fx = document.createElement("canvas");
+    fx.className = "display-flash";
+    fx.width = innerWidth;
+    fx.height = innerHeight;
+    document.body.append(fx);
+    const c = fx.getContext("2d"),
+      start = performance.now();
+    document
+      .querySelector("main")
+      .animate([{ opacity: 0.9 }, { opacity: 0.3 }, { opacity: 1 }], 450);
+    function frame(now) {
+      const t = (now - start) / 450;
+      if (t >= 1) {
+        fx.remove();
+        return;
+      }
+      const k = Math.sin(Math.max(0, t) * Math.PI);
+      c.clearRect(0, 0, fx.width, fx.height);
+      c.globalAlpha = k * 0.86;
+      for (let i = 0; i < 580; i++) {
+        const x = ((i * 73.123) % 1) * fx.width,
+          y = ((i * 23.7521) % 1) * fx.height;
+        c.fillStyle = ["#75fff0", "#fffaba", "#fc65cc", "#7595ff"][i % 4];
+        point(
+          c,
+          x + Math.cos(i) * k * 99,
+          y + Math.sin(i) * k * 128,
+          2 + (i % 5),
+        );
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function point(c, x, y, size) {
+    if (mode === "led") {
+      c.beginPath();
+      c.arc(x, y, size * 0.43, 0, Math.PI * 2);
+      c.fill();
+    } else
+      c.fillRect(
+        Math.round(x - size / 2),
+        Math.round(y - size / 2),
+        Math.ceil(size),
+        Math.ceil(size),
+      );
+  }
+  function dust(c, s, x, y) {
+    if (mode === "ascii") {
+      c.fillText(s, x, y);
+      return;
+    }
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === " ") continue;
+      const r = ".*:+#@".indexOf(ch);
+      point(c, x + i * 6, y, r === -1 ? 4 : r * 0.6 + 1.4);
+      if (ch === "*" || ch === "@") {
+        for (const [dx, dy] of [
+          [-3, 0],
+          [3, 0],
+          [0, 3],
+          [0, -3],
+        ])
+          point(c, x + i * 6 + dx, y + dy, 1.45);
+      }
+    }
+  }
+  const sprites = {
+    pilot: [
+      "..111..",
+      ".12221.",
+      "1222221",
+      "1333331",
+      "1111111",
+      ".1.1.1.",
+      "11...11",
+    ],
+    hunter: [
+      "1.....1",
+      ".11111.",
+      "1121211",
+      "1111111",
+      ".13331.",
+      "1.1.1.1",
+      "1.....1",
+    ],
+    key: [
+      ".111...",
+      "12.21..",
+      "11.11..",
+      ".1111..",
+      "....1.1",
+      ".....11",
+      "....1.1",
+    ],
+    exit: [
+      "111111.",
+      "13..11.",
+      "13..11.",
+      "13.211.",
+      "13..11.",
+      "13..11.",
+      "1111111",
+    ],
+    ship: [
+      "...2...",
+      "..121..",
+      "1.121.1",
+      "1112111",
+      "1131311",
+      "1.333.1",
+      "..3.3..",
+    ],
+    engine: [
+      ".222.11",
+      "..1..11",
+      ".111111",
+      "1211331",
+      "1111111",
+      "3333333",
+      ".2..2..",
+    ],
+    car: ["1111111", "1221221", "1221221", "1111111", "3333333", ".2...2."],
+    star: [
+      "...2...",
+      "..121..",
+      "1112111",
+      ".12221.",
+      "..121..",
+      ".11.11.",
+      ".1...1.",
+    ],
+    cross: [
+      "11...11",
+      "111.111",
+      ".11111.",
+      "..121..",
+      ".11111.",
+      "111.111",
+      "11...11",
+    ],
+    arrow: ["..1..", ".111.", "11111", "..1..", "..1.."],
+  };
+  const gold = "#ffb343",
+    ice = "#4cedff",
+    mint = "#5dffba",
+    pink = "#ff58bc",
+    hot = "#ff473d",
+    white = "#fffeda";
+  function sprite(c, name, x, y, size, color, shade, rotation = 0) {
+    const s = sprites[name],
+      px = size / Math.max(s.length, s[0].length);
+    const ramp =
+      color === mint
+        ? ramps.jade
+        : color === ice
+          ? ramps.blue
+          : color === pink
+            ? ramps.rose
+            : ramps.amber;
+    const light = c.createRadialGradient(x, y, 0, x, y, size * 0.91);
+    light.addColorStop(0, color + "60");
+    light.addColorStop(1, color + "00");
+    c.fillStyle = light;
+    c.fillRect(x - size, y - size, 2 * size, 2 * size);
+    c.save();
+    c.translate(x, y);
+    c.rotate((rotation * Math.PI) / 2);
+    for (let j = 0; j < s.length; j++)
+      for (let i = 0; i < s[j].length; i++) {
+        const bit = s[j][i];
+        if (bit === ".") continue;
+        const top = s[j - 1]?.[i] ?? ".",
+          left = s[j][i - 1] ?? ".";
+        const lit = top === "." || left === ".";
+        const inShade =
+          (s[j + 1]?.[i] ?? ".") === "." || (s[j][i + 1] ?? ".") === ".";
+        c.fillStyle =
+          bit === "1"
+            ? color === white
+              ? white
+              : color === hot
+                ? lit
+                  ? "#ff6b55"
+                  : "#ed2441"
+                : color === "#8ebaff" || color === "#43808b"
+                  ? color
+                  : lit
+                    ? ramp[5]
+                    : inShade
+                      ? ramp[3]
+                      : color
+            : bit === "2"
+              ? white
+              : shade;
+        point(
+          c,
+          (i - (s[j].length - 1) / 2) * px,
+          (j - (s.length - 1) / 2) * px,
+          px,
+        );
+      }
+    c.restore();
+  }
+  // Each host keeps its original text and size for accessibility and input.
+  function surface(el) {
+    let canvas = el.querySelector(":scope > .dot-layer");
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.className = "dot-layer";
+      canvas.setAttribute("aria-hidden", "true");
+      el.append(canvas);
+    }
+    el.classList.add("dot-host");
+    const w = el.clientWidth,
+      h = el.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(3, Math.max(2, devicePixelRatio));
+    if (
+      canvas.width !== Math.round(w * scale) ||
+      canvas.height !== Math.round(h * scale)
+    ) {
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+    }
+    const c = canvas.getContext("2d");
+    c.setTransform(scale, 0, 0, scale, 0, 0);
+    c.clearRect(0, 0, w, h);
+    return { c, w, h };
+  }
+  function bitmap(el) {
+    const rows = el.textContent.split("\n"),
+      box = surface(el);
+    if (!box) return;
+    const { c, w, h } = box;
+    const cols = Math.max(...rows.map((s) => s.length));
+    const pitch = Math.min(w / cols, h / rows.length),
+      color = getComputedStyle(el).color;
+    const gradient = c.createLinearGradient(0, 0, 0, h);
+    gradient.addColorStop(0, white);
+    gradient.addColorStop(0.34, color);
+    gradient.addColorStop(1, mode === "led" ? color : "#7883ff");
+    for (let j = 0; j < rows.length; j++)
+      for (let i = 0; i < rows[j].length; i++) {
+        if (rows[j][i] === " ") continue;
+        c.fillStyle = gradient;
+        point(
+          c,
+          w / 2 + (i - (cols - 1) / 2) * pitch,
+          h / 2 + (j - (rows.length - 1) / 2) * pitch,
+          pitch * 0.94,
+        );
+      }
+  }
+  // Paint into a logical pixel lattice first. Back-to-front occlusion keeps
+  // dark borders and cast shadows opaque even under the LED bloom pass.
+  const ramps = {
+    iron: [
+      "#080d22",
+      "#181b35",
+      "#303455",
+      "#505b80",
+      "#818fae",
+      "#bfcee8",
+      "#f6fcff",
+    ],
+    amber: [
+      "#240f24",
+      "#571c31",
+      "#963131",
+      "#db4f26",
+      "#ff8b25",
+      "#ffc453",
+      "#fff3b1",
+    ],
+    blue: [
+      "#060d28",
+      "#101c50",
+      "#163980",
+      "#186ec3",
+      "#28baff",
+      "#75edff",
+      "#edffff",
+    ],
+    jade: [
+      "#041828",
+      "#063341",
+      "#09535a",
+      "#169887",
+      "#3ddab3",
+      "#91ffdb",
+      "#f5ffdf",
+    ],
+    rose: [
+      "#1c0a31",
+      "#400e4e",
+      "#791564",
+      "#bd2586",
+      "#ff4eae",
+      "#ff98d5",
+      "#ffe8fb",
+    ],
+  };
+  function illustration(el, id, t) {
+    const box = surface(el);
+    if (!box) return;
+    const { c, w, h } = box;
+    const W = id > 3 ? 48 : 112,
+      H = 44,
+      scale = Math.min(w / W, h / H);
+    const layer = Array(W * H);
+    const { iron: I, amber: A, blue: B, jade: J, rose: R } = ramps;
+    function px(x, y, color) {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (x >= 0 && y >= 0 && x < W && y < H) layer[x + y * W] = color;
+    }
+    function rect(x, y, a, b, color) {
+      for (let j = 0; j < b; j++)
+        for (let i = 0; i < a; i++) px(x + i, y + j, color);
+    }
+    function bevel(x, y, a, b, p) {
+      rect(x - 1, y - 1, a + 2, b + 2, I[0]);
+      for (let j = 0; j < b; j++)
+        for (let i = 0; i < a; i++) {
+          const l =
+            i === 0 || j === 0
+              ? 6
+              : i === a - 1 || j === b - 1
+                ? 1
+                : i === 1 || j === 1
+                  ? 5
+                  : i === a - 2 || j === b - 2
+                    ? 2
+                    : i + j < (a + b) * 0.46
+                      ? 4
+                      : 3;
+          px(x + i, y + j, p[l]);
+        }
+    }
+    function globe(x, y, r, p, squash = 1) {
+      for (let j = -r; j <= r; j++)
+        for (let i = -r; i <= r; i++) {
+          const u = i / r,
+            v = j / (r * squash),
+            d = u * u + v * v;
+          if (d > 1) continue;
+          const light = -0.51 * u - 0.65 * v + 0.56 * Math.sqrt(1 - d);
+          const tone =
+            d > 0.93
+              ? 0
+              : light > 0.94
+                ? 6
+                : light > 0.77
+                  ? 5
+                  : light > 0.52
+                    ? 4
+                    : light > 0.23
+                      ? 3
+                      : light > -0.15
+                        ? 2
+                        : d > 0.74
+                          ? 2
+                          : 1;
+          px(x + i, y + j, p[tone]);
+        }
+    }
+    function ring(x, y, r, ry, p, offset = 0) {
+      for (let i = 0; i < r * 8; i++) {
+        const a = (i * Math.PI) / (r * 4);
+        px(
+          x + r * Math.cos(a),
+          y + ry * Math.sin(a) + offset * Math.cos(a),
+          p[Math.round(3 - 2 * Math.cos(a) - Math.sin(a))],
+        );
+      }
+    }
+    function ship(cx, cy, p, dir) {
+      const paint = (x, y, val) =>
+        dir === 0 ? px(cx + y, cy - x, val) : px(cx + x * dir, cy + y, val);
+      for (const sign of [-1, 1]) {
+        for (let j = 0; j < 10; j++) {
+          const width = 9 - j + Math.floor(Math.sin(t * 0.8 + j) * 2);
+          for (let i = 0; i < width; i++)
+            paint(-11 - i, sign * (6 + (j % 3)), p[i < 3 ? 6 : i < 6 ? 4 : 2]);
+        }
+        for (let y = 3; y < 16; y++) {
+          const start = -13 + Math.floor((16 - y) * 0.52),
+            end = 12 - y * 1.38;
+          for (let x = start; x <= end; x++)
+            paint(
+              x,
+              sign * y,
+              p[
+                x === start
+                  ? 0
+                  : x > end - 1
+                    ? 6
+                    : x > end - 3
+                      ? 4
+                      : y === 9 || y === 10
+                        ? 5
+                        : sign < 0
+                          ? 3
+                          : 2
+              ],
+            );
+        }
+        for (let x = -12; x < 4; x++)
+          for (let j = 0; j < 4; j++)
+            paint(
+              x,
+              sign * (6 + j),
+              j === 0 || j === 3
+                ? p[2]
+                : x === -12
+                  ? p[6]
+                  : j === 1
+                    ? p[5]
+                    : p[3],
+            );
+      }
+      for (let x = -12; x <= 17; x++) {
+        const half = Math.max(0, Math.floor((18 - x) * 0.22));
+        for (let j = -half; j <= half; j++)
+          paint(
+            x,
+            j,
+            j === -half
+              ? I[6]
+              : j === half
+                ? I[1]
+                : j < 0
+                  ? I[5]
+                  : j === 0
+                    ? p[5]
+                    : p[3],
+          );
+      }
+      for (let x = -5; x <= 8; x++) {
+        const v = Math.round(
+          3 * Math.sqrt(Math.max(0, 1 - ((x - 1) / 7) ** 2)),
+        );
+        for (let j = -v; j <= v; j++)
+          paint(
+            x,
+            j,
+            j === -v || j === v
+              ? I[0]
+              : j < 0 && x < 4
+                ? p[6]
+                : j === 0
+                  ? p[4]
+                  : p[1],
+          );
+      }
+    }
+    if (id === 1) {
+      // Passenger cars, sunlit boiler, running gear and a moving coupling rod.
+      for (let x = 0; x < W; x++) {
+        px(x, 36, A[6]);
+        px(x, 37, I[2]);
+        px(x, 39, A[2]);
+        if ((x + t * 2) % 7 < 3) rect(x, 38, 1, 3, I[3]);
+      }
+      for (let i = 0; i < 8; i++) {
+        const x = 76 - i * 5 - (t % 5),
+          y = 9 - Math.round(i * 0.68 + Math.sin(t * 0.35 + i));
+        globe(x, y, 2 + Math.floor(i / 3), i < 3 ? I : A, 0.68);
+      }
+      for (const x of [2, 26]) {
+        bevel(x, 18, 22, 13, A);
+        bevel(x, 16, 22, 3, I);
+        for (let i = 0; i < 4; i++) {
+          const col = x + 2 + i * 5;
+          rect(col, 20, 4, 6, A[1]);
+          rect(col, 21, 3, 4, A[5]);
+          rect(col, 21, 2, 3, A[6]);
+          px(col + 2, 24, A[4]);
+        }
+        rect(x, 27, 22, 1, A[6]);
+        rect(x, 30, 23, 2, I[2]);
+      }
+      bevel(51, 12, 16, 18, A);
+      bevel(49, 10, 20, 3, I);
+      bevel(54, 15, 10, 8, B);
+      rect(58, 15, 1, 8, I[0]);
+      bevel(77, 10, 5, 11, I);
+      bevel(75, 9, 9, 3, A);
+      for (let i = 0; i < 25; i++)
+        for (let j = 0; j < 12; j++)
+          px(
+            66 + i,
+            18 + j,
+            (i % 9 === 0 ? A : I)[[2, 5, 6, 5, 4, 4, 3, 3, 2, 1, 1, 0][j]],
+          );
+      globe(90, 24, 6, I);
+      globe(93, 23, 3, A);
+      rect(93, 22, 3, 2, A[6]);
+      for (let x = 0; x < 16; x++)
+        for (let y = -x * 0.32; y <= x * 0.32; y++)
+          if ((x + Math.round(y) + t) % 3 !== 0)
+            px(96 + x, 23 + y, A[x < 4 ? 6 : x < 10 ? 4 : 2]);
+      rect(49, 29, 44, 3, A[2]);
+      rect(49, 29, 44, 1, A[5]);
+      for (let j = 0; j < 5; j++) rect(91, 30 + j, 3 + j, 1, A[5 - j]);
+      for (const x of [7, 19, 31, 43, 56, 68, 80, 89]) {
+        const r = x >= 50 && x < 88 ? 5 : 3;
+        globe(x, 35 - r, r, I);
+        ring(x, 35 - r, r - 1, r - 1, A);
+        px(x, 35 - r, A[6]);
+      }
+      const angle = t * 0.85;
+      rect(56 + 2 * Math.cos(angle), 30 + 2 * Math.sin(angle), 25, 1, I[6]);
+      for (let i = 0; i < 9; i++)
+        px((t * 3 + i * 17) % 100, 41 + (i % 3), A[3 + (i % 3)]);
+    } else if (id === 2) {
+      for (let n = 0; n < 5; n++) {
+        const r = 17 + ((t + 9 * n) % 45);
+        ring(55, 21, r, r * 0.43, J);
+      }
+      // An explorer with a tinted glass visor, a backpack and a signal lamp.
+      const cy = 17 + Math.round(Math.sin(t * 0.4));
+      bevel(41, cy + 4, 9, 13, I);
+      bevel(47, cy + 8, 17, 11, J);
+      for (const x of [47, 57]) bevel(x, cy + 17, 7, 5, I);
+      bevel(44, cy + 11, 6, 6, J);
+      bevel(64, cy + 9, 6, 6, J);
+      bevel(53, cy + 11, 8, 4, I);
+      rect(54, cy + 12, 4, 1, J[6]);
+      globe(55, cy, 14, J, 0.9);
+      globe(58, cy, 12, I, 0.7);
+      globe(59, cy, 11, B, 0.65);
+      rect(53, cy - 4, 5, 1, J[6]);
+      rect(52, cy - 3, 2, 2, J[6]);
+      for (let i = 0; i < 6; i++)
+        rect(
+          54 + i * 2,
+          cy + 1,
+          2,
+          1 + Math.round(1 + Math.sin(t * 0.6 + i)),
+          B[2],
+        );
+      globe(43, cy + 1, 4, I);
+      globe(43, cy + 1, 2, J);
+      rect(44, cy - 14, 1, 9, I[4]);
+      globe(44, cy - 14, 2, R);
+      globe(19, 22, 5, A);
+      globe(19, 22, 2, I);
+      rect(23, 21, 11, 3, A[4]);
+      rect(23, 21, 11, 1, A[6]);
+      rect(32, 23, 2, 4, A[4]);
+      rect(28, 23, 2, 3, A[3]);
+      globe(92, 20, 8, R, 0.9);
+      rect(85, 18, 15, 5, R[0]);
+      for (const x of [87, 95]) rect(x, 19, 3, 2, R[6]);
+      for (let j = 0; j < 4; j++)
+        rect(
+          86 + j * 4,
+          25,
+          2,
+          4 + Math.round(Math.sin(t * 0.6 + j) * 2),
+          R[2],
+        );
+    } else if (id === 3) {
+      for (let i = 0; i < 67; i++)
+        px((i * 31 + t) % 112, (i * 17) % 43, I[i % 5]);
+      ring(56, 21, 17, 5, I, -6);
+      for (let j = -12; j <= 12; j++)
+        for (let i = -12; i <= 12; i++)
+          if (Math.abs(i * j) < 9 && Math.abs(i) + Math.abs(j) < 13)
+            px(56 + i, 21 + j, A[4]);
+      globe(56, 21, 6, A);
+      rect(55, 19, 2, 5, A[6]);
+      rect(54, 20, 4, 2, A[6]);
+      ship(22, 17 + Math.round(2 * Math.sin(t * 0.32)), B, 1);
+      ship(90, 26 - Math.round(2 * Math.sin(t * 0.32)), R, -1);
+      for (const i of [0, 8]) {
+        rect(39 + ((t + i) % 12), 15, 3, 1, B[6]);
+        rect(69 - ((t + i) % 12), 27, 3, 1, R[6]);
+      }
+    } else if (id === 4) {
+      ring(24, 22, 23, 5, R, -10);
+      globe(24, 22, 15, A);
+      for (let x = -22; x <= 22; x++) {
+        const y = Math.round(22 - x * 0.45 + Math.sqrt(1 - (x / 23) ** 2) * 5);
+        rect(x + 24, y, 1, 3, R[2]);
+        rect(x + 24, y, 1, 1, R[6]);
+      }
+    } else if (id === 5) ship(24, 21, J, 0);
+    else {
+      for (const [x, y, p] of [
+        [0, 0, B],
+        [1, 0, B],
+        [2, 0, B],
+        [1, 1, B],
+        [3, 1, R],
+        [4, 1, R],
+        [3, 0, R],
+        [0, 2, A],
+        [1, 2, A],
+        [2, 2, A],
+        [2, 1, A],
+      ])
+        bevel(21 + x * 14, 1 + y * 14, 13, 13, p);
+    }
+    const step = scale;
+    c.save();
+    c.translate((w - W * scale) / 2, (h - H * scale) / 2);
+    for (let i = 0; i < layer.length; i++) {
+      const color = layer[i];
+      if (!color) continue;
+      const x = ((i % W) + 0.5) * step,
+        y = (Math.floor(i / W) + 0.5) * step;
+      c.fillStyle = color;
+      if (mode === "led") {
+        point(c, x, y, step * 0.94);
+        if (step >= 2.5 && ![I[0], R[0], A[0], J[0], B[0]].includes(color)) {
+          c.fillStyle = "#ffffff42";
+          point(c, x - step * 0.11, y - step * 0.12, step * 0.34);
+        }
+      } else c.fillRect(x - step / 2, y - step / 2, step + 0.18, step + 0.18);
+    }
+    c.restore();
+  }
+  function poster(el, id, t) {
+    illustration(el, id, t);
+  }
+  function grid(el, game, tiles, cols, rows, run, side = 0, t = 0) {
+    if (mode === "ascii") return;
+    const box = surface(el);
+    if (!box) return;
+    const { c, w, h } = box;
+    const demo = rows !== 25,
+      dx = w / cols,
+      dy = demo ? h / 13 : h / rows,
+      base = demo ? dy : 0;
+    const size = Math.min(dx, dy);
+    const train = game === "last-train",
+      hush = game === "hush";
+    const tick = reduced.matches ? 0 : t;
+    function tile(i, x, y, ch, cl) {
+      function icon(name, col, shade = gold, r = 0, s = 1) {
+        sprite(c, name, x, y, size * s, col, shade, r);
+      }
+      function dots(color, x0, y0, nx, ny, width = dx, height = dy) {
+        c.fillStyle = color;
+        if (mode === "pixel") {
+          c.fillRect(x0, y0, width, height);
+          if (width > 6 && height > 6) {
+            c.fillStyle = "#03082065";
+            c.fillRect(x0 + width - 2, y0, 2, height);
+            c.fillRect(x0, y0 + height - 2, width, 2);
+            c.fillStyle = "#ecffff36";
+            c.fillRect(x0, y0, width, 1.6);
+            c.fillRect(x0, y0, 1.4, height);
+          }
+          return;
+        }
+        for (let j = 0; j < ny; j++)
+          for (let k = 0; k < nx; k++) {
+            c.fillStyle = color;
+            c.globalAlpha = ny === 1 ? 1 : 1 - (0.4 * j) / ny - (0.24 * k) / nx;
+            point(
+              c,
+              x0 + ((k + 0.5) * width) / nx,
+              y0 + ((j + 0.5) * height) / ny,
+              Math.min(width / nx, height / ny),
+            );
+          }
+        c.globalAlpha = 1;
+      }
+      function mark(color, z = 0.26) {
+        c.fillStyle = color;
+        point(c, x, y, z * size);
+      }
+      function label(text, color) {
+        c.fillStyle = color;
+        c.font = "bold " + Math.floor(size * 1.04) + "px monospace";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(text, x, y);
+      }
+      if (!train && !hush) {
+        const owner = run?.land[i] ?? (ch === "#" ? 1 : ch === "%" ? 2 : 0);
+        if (owner) {
+          const mine = owner === side + 1;
+          dots(
+            mine ? "#0b647f" : "#80216c",
+            x - dx / 2,
+            y - dy / 2,
+            4,
+            6,
+            dx - 0.5,
+            dy - 0.5,
+          );
+          if ((i + Math.floor(tick / 3)) % 5 === 0)
+            mark(mine ? ice : pink, 0.25);
+        }
+        if (ch === "X" && !reduced.matches) {
+          for (let j = 0; j < 18; j++) {
+            const r = size * (0.6 + ((tick + j * 7) % 13) * 0.11);
+            c.fillStyle = j % 2 ? gold : hot;
+            point(c, x + r * Math.sin(j * 2.4), y + r * Math.cos(j * 2.4), 1.6);
+          }
+        }
+        if (ch === "@" || ch === "&") {
+          const mine = ch === "@",
+            p = run?.players[mine ? side : 1 - side];
+          c.fillStyle = "#050b25";
+          c.fillRect(
+            x - size * 0.58,
+            y - size * 0.58,
+            size * 1.16,
+            size * 1.16,
+          );
+          icon(
+            "ship",
+            mine ? ice : pink,
+            mine ? "#3470ff" : "#bb34ff",
+            p?.d ?? (mine ? 1 : 3),
+            1.13,
+          );
+        } else if ("O*X".includes(ch))
+          icon(
+            "star",
+            ch === "X" ? hot : ch === "O" ? pink : gold,
+            white,
+            0,
+            ch === "X" ? 1.4 : 0.85 + 0.12 * Math.sin(tick * 0.5),
+          );
+        else if (ch === "+" && !["span", "mark"].includes(cl))
+          mark(cl === "em" ? pink : ice, 0.65);
+        else if (cl === "strong") mark(white, 0.65);
+        else if (ch === "·") mark("#568aaa", 0.15);
+        return;
+      }
+      if (ch === " ") return;
+      if (hush) {
+        if (ch === "#") {
+          const dark = cl === "i";
+          dots(
+            dark ? "#13433d" : "#157661",
+            x - dx * 0.47,
+            y - dy * 0.47,
+            4,
+            6,
+            dx * 0.94,
+            dy * 0.94,
+          );
+          dots(
+            dark ? "#397964" : mint,
+            x - dx * 0.47,
+            y - dy * 0.47,
+            4,
+            1,
+            dx * 0.94,
+            dy * 0.15,
+          );
+        } else if (ch === "@" || ch === "e")
+          icon("pilot", ch === "e" ? "#43808b" : mint, ice, 0, 1.12);
+        else if (ch === "X") icon("hunter", hot, "#700828", 0, 1.1);
+        else if (ch === "k") icon("key", gold, white);
+        else if (ch === "E") icon("exit", mint, ice);
+        else
+          mark(
+            ch === "!" ? hot : cl === "ins" ? "#226452" : ice,
+            ch === "*" ? 0.65 : 0.24,
+          );
+        return;
+      }
+      if (cl === "ins") {
+        mark("#975034", 0.17);
+        return;
+      }
+      const track = run?.track[i] ?? ch;
+      if ("=+".includes(track))
+        for (const v of [-1, 1])
+          dots("#ab663e", x - dx / 2, y + v * dy * 0.14, 5, 1, dx, 2);
+      if ("|+".includes(track))
+        for (const v of [-1, 1])
+          dots("#ab663e", x + v * dx * 0.19, y - dy / 2, 1, 7, 2, dy);
+      if (ch === "@") {
+        const dir = run?.dir ?? 1;
+        c.save();
+        c.translate(x, y);
+        if (dir === 3) c.scale(-1, 1);
+        else if (dir === 0 || dir === 2) c.rotate(((dir - 1) * Math.PI) / 2);
+        sprite(c, "engine", 0, 0, size * 1.12, gold, hot);
+        c.fillStyle = white;
+        point(c, size * 0.54, 0, 2.4);
+        c.fillStyle = gold;
+        point(c, -size * 0.35, -size * (0.69 + (tick % 4) * 0.07), 2);
+        c.restore();
+      } else if (ch === "#" || (ch === "=" && cl === "car"))
+        icon("car", gold, hot);
+      else if (ch === "X") icon("cross", hot, white, 0, 0.82);
+      else if ("^>v<".includes(ch)) {
+        dots(
+          cl === "s" ? "#8d1525" : "#08503a",
+          x - dx * 0.47,
+          y - dy * 0.38,
+          4,
+          5,
+          dx * 0.94,
+          dy * 0.76,
+        );
+        icon("arrow", white, white, "^>v<".indexOf(ch), 0.79);
+      } else if (/[0-9A]/.test(ch)) {
+        dots(
+          ch === "A" ? "#0b725c" : "#59341a",
+          x - dx * 0.48,
+          y - dy * 0.42,
+          4,
+          5,
+          dx * 0.96,
+          dy * 0.84,
+        );
+        label(ch, ch === "A" ? mint : white);
+      } else if (cl === "del") icon("car", "#8ebaff", "#557bee");
+      else if (cl === "strong") mark(gold, 0.6);
+    }
+    for (let i = 0; i < tiles.length; i++) {
+      const [ch, cl] = tiles[i];
+      tile(
+        i,
+        ((i % cols) + 0.5) * dx,
+        base + (Math.floor(i / cols) + 0.5) * dy,
+        String(ch),
+        cl,
+      );
+    }
+    if (demo) {
+      c.font = "bold 13px monospace";
+      c.textAlign = "center";
+      c.fillStyle = white;
+      c.fillText(el.textContent.split("\n").at(-1), w / 2, h - dy * 0.85);
+    }
+  }
+  function lesson(el, game) {
+    if (mode === "ascii") return;
+    const tiles = el.textContent
+      .split("\n")
+      .slice(0, 9)
+      .join("")
+      .split("")
+      .map((ch) => [ch, ""]);
+    grid(el, game, tiles, 27, 9);
+  }
+  function refresh() {
+    for (const b of strip.children)
+      b.setAttribute("aria-pressed", String(mode === b.dataset.view));
+    if (mode === "ascii") {
+      for (const el of document.querySelectorAll(".dot-host")) {
+        el.querySelector(".dot-layer")?.remove();
+        el.classList.remove("dot-host");
+      }
+      return;
+    }
+    for (const el of document.querySelectorAll(
+      ".title,.ascii-title,.mode-art,.status-ascii,.start-ascii",
+    ))
+      bitmap(el);
+    document.querySelectorAll(".card pre").forEach((el, i) => poster(el, i, 0));
+    document
+      .querySelectorAll(".mission-start .ship")
+      .forEach((el, i) => poster(el, i ? 4 : 5, 0));
+    const art = document.querySelector(".art[aria-hidden]");
+    if (art)
+      poster(
+        art,
+        ["", "last-train", "hush", "cut-the-sky"].indexOf(
+          document.body.className,
+        ),
+        0,
+      );
+  }
+  window.addEventListener("resize", refresh);
+  return {
+    mount,
+    refresh,
+    dust,
+    grid,
+    lesson,
+    poster,
+    get enabled() {
+      return mode !== "ascii";
+    },
+  };
+})();

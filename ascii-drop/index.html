@@ -158,6 +158,7 @@
   }
 </style>
 <link rel="stylesheet" href="./arena.css?v=21">
+<link rel="stylesheet" href="../arcade/display.css?v=6">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -331,7 +332,9 @@
 <button id="launch">START DAILY</button><button id="back">BACK</button>
 </dialog>
 <script src="./orbit.js?v=17"></script>
-<script src="./sky.js"></script>
+<script src="../arcade/display.js?v=6"></script>
+<script>Display.mount(document.querySelector('h1'))</script>
+<script src="./sky.js?v=22"></script>
 <script src="./records.js?v=19"></script>
 <script>
   "use strict";
@@ -952,6 +955,7 @@
     const preview = new Map(shapeCells(next).map(cell => [cell.y * 4 + cell.x, cell.glyph]));
     nextElement.replaceChildren(...Array.from({ length: 8 }, (_, index) => {
       const element = document.createElement("span");
+      element.classList.toggle("preview-block",preview.has(index));
       element.textContent = preview.get(index) ?? "  ";
       return element;
     }));
@@ -1027,6 +1031,7 @@
     art.textContent = statusArt[message].join("\n");
     statusHeading.setAttribute("aria-label", message);
     statusHeading.replaceChildren(art);
+    Display.refresh();
   }
 
   function setMode(value) {

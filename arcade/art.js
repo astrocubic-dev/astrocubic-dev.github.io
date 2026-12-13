@@ -162,7 +162,7 @@ function artwork(n, t) {
     if (x < -90 || x > w + 5 || y < 0 || y > h + 10) return;
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.fillStyle = color;
-    ctx.fillText(c, x, y);
+    Display.dust(ctx, c, x, y);
   }
   function halo(x, y, r, color, alpha) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -361,7 +361,8 @@ function artwork(n, t) {
     const art = document.querySelector(".art[aria-hidden]");
     const frame = Math.floor(t * 9);
     if (art && frame !== previousArt) {
-      art.innerHTML = artwork(index, frame);
+      if (Display.enabled) Display.poster(art, index, frame);
+      else art.innerHTML = artwork(index, frame);
       previousArt = frame;
     }
     const live = document.body.classList.contains("live");

@@ -1,0 +1,243 @@
+.display-switch {
+  display: flex;
+  align-items: center;
+  width: min(100%, 328px);
+  margin: 13px auto 8px;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid #56688799;
+  background: #030717eb;
+  border-radius: 7px;
+}
+.display-switch button {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: bold 12px/1 monospace;
+  letter-spacing: 1px;
+  color: #b2bed1;
+  background: none;
+  min-height: 35px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  box-shadow: none;
+  text-align: center;
+}
+.display-switch button::after {
+  content: none !important;
+}
+.display-switch button::before {
+  content: "#" !important;
+  font-size: 15px;
+}
+.display-switch button[data-view="pixel"]::before,
+.display-switch button[data-view="led"]::before {
+  content: "" !important;
+  width: 5px;
+  height: 5px;
+  box-shadow:
+    6px 0,
+    0 6px,
+    6px 6px;
+  background: currentColor;
+  margin: 0 6px 6px 0;
+}
+.display-switch button[data-view="led"]::before {
+  border-radius: 50%;
+}
+.display-switch button[aria-pressed="true"] {
+  background: var(--c, #7cffc7);
+  color: #061223;
+}
+.display-switch button:focus-visible {
+  outline: 2px solid white;
+}
+.display-switch button:hover {
+  border-color: #e2fbff;
+}
+body[data-mode]:not([data-mode="ready"]) .display-switch {
+  display: none;
+}
+canvas.dot-layer,
+canvas.display-flash {
+  pointer-events: none !important;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  z-index: 1;
+}
+canvas.display-flash {
+  position: fixed;
+  z-index: 9999;
+}
+.dot-host {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+}
+.dot-host * {
+  text-shadow: none !important;
+}
+.dot-host strong,
+.dot-host em {
+  background: none !important;
+}
+html[data-graphics="led"] .dot-layer {
+  filter: drop-shadow(0 0 3px #57ffdb55);
+}
+html[data-graphics="led"] .dot-host {
+  background-image: radial-gradient(#a3f7ff10 1px, transparent 1.3px);
+  background-size: 5px 5px;
+}
+html[data-graphics="led"]
+  :is(
+    .primary,
+    .card,
+    .mission-start,
+    button[aria-pressed="true"],
+    .status,
+    dd,
+    td
+  ) {
+  background-image: radial-gradient(#02071445 1px, transparent 1.4px);
+  background-size: 4px 4px;
+  text-shadow: 0 0 8px currentColor;
+}
+html[data-graphics="pixel"]
+  :is(
+    .card,
+    button:not(.display-switch button),
+    .lesson pre,
+    article,
+    table,
+    .status
+  ) {
+  border-radius: 0;
+  box-shadow:
+    inset 0 -3px #0004,
+    inset 0 2px #d9ffff18;
+}
+html[data-graphics="pixel"] :is(.status, dd, td, .gestures) {
+  font-weight: bold;
+  color: #dbfcff;
+}
+html:not([data-graphics="ascii"]) :is(.card, .mission-start, .lesson pre) {
+  border-color: var(--c, var(--ink-mode, #66efa5));
+}
+html:not([data-graphics="ascii"]) .cell:not(.echo-target),
+html:not([data-graphics="ascii"]) #next span {
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+}
+html:not([data-graphics="ascii"]) #rival-board .cell:after {
+  content: none !important;
+}
+html:not([data-graphics="ascii"]) .cell {
+  background: radial-gradient(#b2c3ff3b 1px, transparent 1.4px);
+}
+html[data-graphics="pixel"] :is(.cell.filled, #next .preview-block) {
+  background:
+    linear-gradient(135deg, #ffffff60, transparent 40%, #0004),
+    var(--piece, currentColor);
+  box-shadow:
+    inset 0 0 0 1px #010518,
+    inset 3px 3px #fff6,
+    inset -3px -3px #0005;
+}
+html[data-graphics="led"] :is(.cell.filled, #next .preview-block) {
+  background: radial-gradient(
+      circle,
+      var(--piece, currentColor) 43%,
+      transparent 55%
+    )
+    0 0/20% 25%;
+  filter: drop-shadow(0 0 2px var(--piece, currentColor));
+}
+html[data-graphics="led"] #rival-board .cell.filled {
+  background-size: 50% 50%;
+}
+html:not([data-graphics="ascii"]) .cell.ghost {
+  background-color: #add8ff1c;
+  outline: 1px dashed #85caff;
+}
+html:not([data-graphics="ascii"]) .cell.echo-target {
+  background-color: #ffbb273a;
+  box-shadow: inset 0 0 5px #ffbb27;
+}
+html:not([data-graphics="ascii"]) .cell.active {
+  outline: 1px solid #fffd;
+  outline-offset: -1px;
+}
+html:not([data-graphics="ascii"]) #effects i {
+  font-size: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--spark);
+}
+html[data-graphics="led"] #effects i {
+  border-radius: 50%;
+  box-shadow: 0 0 7px var(--spark);
+}
+@media (max-height: 700px) {
+  .display-switch {
+    margin: 5px auto;
+  }
+  .display-switch + .title {
+    margin-top: 14px;
+  }
+}
+body[data-mode] main {
+  overflow-x: clip;
+}
+html:not([data-graphics="ascii"]) .art[aria-hidden] {
+  min-height: clamp(112px, 37vw, 200px);
+}
+html:not([data-graphics="ascii"]) .card pre {
+  min-height: 54px;
+}
+html[data-graphics="led"] .art .dot-layer,
+html[data-graphics="led"] .ship .dot-layer {
+  filter: drop-shadow(0 0 5px #68a5ff44) drop-shadow(0 0 12px #fd884c28);
+}
+html[data-graphics="led"] .primary,
+html[data-graphics="led"] button[aria-pressed="true"] {
+  text-shadow: none;
+  background-image: radial-gradient(#05071422 1px, transparent 1.2px);
+}
+html:not([data-graphics="ascii"]) .lesson .dot-host {
+  background-color: #030812;
+}
+html[data-graphics="led"] :is(.cell.filled, #next .preview-block) {
+  background:
+    radial-gradient(circle at 41% 37%, #ffffffaa 0 9%, transparent 17%),
+    radial-gradient(
+      circle at 50% 50%,
+      var(--piece, currentColor) 39%,
+      transparent 56%
+    ),
+    linear-gradient(145deg, #ffffff27, transparent 35%, #07091688);
+  background-size:
+    20% 25%,
+    20% 25%,
+    100% 100%;
+  box-shadow: inset 0 0 0 1px #070916;
+}
+html[data-graphics="led"] #rival-board .cell.filled {
+  background-size:
+    50% 50%,
+    50% 50%,
+    100% 100%;
+}
+html:not([data-graphics="ascii"]) #guide pre,
+html:not([data-graphics="ascii"]) #briefing {
+  border: 1px solid #518189;
+  padding: 12px;
+  background: radial-gradient(#9de3ff18 1px, transparent 1px) #061026;
+  background-size: 5px 5px;
+}

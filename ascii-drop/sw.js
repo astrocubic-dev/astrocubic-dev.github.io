@@ -1,9 +1,9 @@
 "use strict";
 
 const prefix = "ascii-drop-offline-";
-const cacheName = prefix + "v21";
+const cacheName = prefix + "v22";
 const shell = new URL("./index.html", self.registration.scope).href;
-const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=19", "./sky.js", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
+const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=19", "./sky.js?v=22", "../arcade/display.js?v=6", "../arcade/display.css?v=6", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {
@@ -24,7 +24,7 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const { request } = event;
-  if (request.method !== "GET" || !request.url.startsWith(self.registration.scope)) return;
+  if (request.method !== "GET" || (!request.url.startsWith(self.registration.scope) && !files.includes(request.url))) return;
 
   if (request.mode === "navigate") {
     const url = new URL(request.url);

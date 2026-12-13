@@ -68,6 +68,35 @@ const lessons = {
     ],
   ],
 };
+function graphicsText(text) {
+  if (!Display.enabled) return text;
+  return text
+    .replace("열차 @는", "열차는")
+    .replace("train @", "train")
+    .replace("열쇠 k", "열쇠")
+    .replace("keys k", "keys")
+    .replace("두 개의 k", "두 개의 열쇠")
+    .replace("내 위치는 @입니다.", "초록색 탐색자가 나입니다.")
+    .replace("벽 #", "벽")
+    .replace("You are @.", "You are the green explorer.")
+    .replace("walls #", "walls")
+    .replace("X를 피해 E로", "추적자를 피해 출구로")
+    .replace("X를 불러요", "추적자를 불러요")
+    .replace("출구 E에", "출구에")
+    .replace("attract X.", "attract the pink hunter.")
+    .replace("exit E", "green door")
+    .replace("ESCAPE · E", "ESCAPE")
+    .replace("E로 탈출", "출구로 탈출")
+    .replace("escape at E", "reach the exit")
+    .replace("@가 나, #이 내 땅입니다.", "하늘색 우주선과 땅이 내 것입니다.")
+    .replace("자리에 +가", "자리에 선이")
+    .replace("You are @ on your land #.", "You fly the cyan ship.")
+    .replace("a trail of + marks", "a light trail")
+    .replace("다시 #에", "다시 내 땅에")
+    .replace("상대 &가", "상대가")
+    .replace("Return to #", "Return to your land")
+    .replace("rival &", "rival");
+}
 function scene(game, step, t) {
   const grid = Array.from({ length: 9 }, () => Array(27).fill(" "));
   const put = (x, y, s) => {
@@ -208,14 +237,19 @@ function showLesson(game, begin, back) {
         ? "Ⅱ PAUSE"
         : "▶ PLAY";
     $("#begin").textContent = korean ? "게임 시작 ▶" : "START ▶";
-    el.querySelector("h2").textContent = copy[0][korean ? 0 : 1];
-    el.querySelector("h3").textContent = copy[step + 1][korean ? 0 : 2];
-    el.querySelector("p").textContent = copy[step + 1][korean ? 1 : 3];
+    el.querySelector("h2").textContent = graphicsText(copy[0][korean ? 0 : 1]);
+    el.querySelector("h3").textContent = graphicsText(
+      copy[step + 1][korean ? 0 : 2],
+    );
+    el.querySelector("p").textContent = graphicsText(
+      copy[step + 1][korean ? 1 : 3],
+    );
     el.querySelector("pre").innerHTML = scene(
       game,
       step,
       reduced && !auto ? 24 : t,
     );
+    Display.lesson(el.querySelector("pre"), game);
     el.querySelectorAll(".steps button").forEach((b, i) =>
       b.setAttribute("aria-pressed", String(i === step)),
     );
@@ -252,7 +286,10 @@ function showLesson(game, begin, back) {
       t = 0;
       step = (step + 1) % 3;
       draw();
-    } else el.querySelector("pre").innerHTML = scene(game, step, t);
+    } else {
+      el.querySelector("pre").innerHTML = scene(game, step, t);
+      Display.lesson(el.querySelector("pre"), game);
+    }
   }, 100);
   stopLesson = () => clearInterval(timer);
   draw();

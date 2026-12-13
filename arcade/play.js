@@ -120,6 +120,7 @@ function home() {
         )
         .join("") +
       "</div><footer>ASTROCUBIC.COM <span>DAILY RESET · 00 UTC</span></footer>";
+    Display.mount(main.querySelector("header"));
     return;
   }
   main.innerHTML =
@@ -130,7 +131,7 @@ function home() {
     '</small><pre aria-hidden="true" class="art">' +
     artwork(index, 0) +
     "</pre><b>" +
-    lessons[game][0][korean ? 0 : 1] +
+    graphicsText(lessons[game][0][korean ? 0 : 1]) +
     '</b><div class="stack">' +
     (sky
       ? btn("match", "▶ WORLD MATCH", "primary") +
@@ -144,7 +145,14 @@ function home() {
     '</div><footer><a href="../arcade/">← ALL GAMES</a><span>' +
     day() +
     " UTC</span></footer>";
+  Display.mount(main.querySelector("header"));
+  main.querySelector("b").dataset.goal = "";
 }
+
+window.addEventListener("displaychange", () => {
+  const goal = main.querySelector("[data-goal]");
+  if (goal) goal.textContent = graphicsText(lessons[game][0][korean ? 0 : 1]);
+});
 function preview(next) {
   serial++;
   showLesson(game, next, home);
@@ -258,7 +266,8 @@ function flash(i) {
   return "+*:.".charAt((i + r) % 4);
 }
 function render() {
-  const cells = [],
+  const tiles = [],
+    cells = [],
     wrap = (v, c) => (c ? "<" + c + ">" + v + "</" + c + ">" : v);
   $("#time").textContent =
     (mode === "daily"
@@ -315,7 +324,8 @@ function render() {
         c = "^>v<"[dirs[a.turn]];
         cl = danger ? "s" : "u";
       }
-      cells.push(wrap(c, cl));
+      if (Display.enabled) tiles.push([c, cl]);
+      else cells.push(wrap(c, cl));
     }
     $("#stats").textContent =
       "PTS " + a.score + "  /  ON BOARD " + a.load + "  ×" + a.multi;
@@ -396,7 +406,8 @@ function render() {
         c = "!";
         cl = "em";
       }
-      cells.push(wrap(c, cl));
+      if (Display.enabled) tiles.push([c, cl]);
+      else cells.push(wrap(c, cl));
     }
     $("#stats").textContent =
       "KEY " +
@@ -472,7 +483,8 @@ function render() {
         c = "@";
         cl = "u";
       }
-      cells.push(wrap(c, cl));
+      if (Display.enabled) tiles.push([c, cl]);
+      else cells.push(wrap(c, cl));
     }
     $("#stats").innerHTML =
       "YOU " + a.scores[side] + " / <em>" + a.scores[1 - side] + " RIVAL</em>";
@@ -482,6 +494,21 @@ function render() {
         : a.t >= 500
           ? "SUPERNOVA +60"
           : "@ YOU  /  & RIVAL";
+  }
+  if (Display.enabled) {
+    const el = $(".field");
+    if (!el.querySelector("canvas"))
+      el.textContent = Array(25).fill(" ").join("\n");
+    if (train)
+      for (const i of a.body.slice(1))
+        if (tiles[i][0] === "=") tiles[i][1] = "car";
+    Display.grid(el, game, tiles, 25, 25, a, side, a.t);
+    if (sky)
+      $("#hint").textContent = $("#hint").textContent.replace(
+        "@ YOU  /  & RIVAL",
+        "CYAN YOU  /  PINK RIVAL",
+      );
+    return;
   }
   $(".field").innerHTML = Array.from({ length: 25 }, (_, i) =>
     cells.slice(i * 25, i * 25 + 25).join(""),
@@ -518,6 +545,7 @@ async function start(daily, level) {
   clock = performance.now() + 850;
   modal.innerHTML = title("READY");
   modal.showModal();
+  Display.refresh();
   setTimeout(() => {
     if (n === serial && !paused) modal.close();
   }, 820);
@@ -563,6 +591,7 @@ function finish() {
     btn("board", "RANKING") +
     btn("share", "COPY CHALLENGE") +
     "</div>";
+  Display.refresh();
   if (train && a.reason)
     $("#result").insertAdjacentHTML(
       "beforebegin",
@@ -767,6 +796,7 @@ function pause() {
   if (paused) {
     modal.innerHTML = title("PAUSED") + btn("pause", "RESUME");
     modal.showModal();
+    Display.refresh();
   } else {
     modal.close();
     clock = performance.now() + 100;
@@ -836,6 +866,7 @@ document.addEventListener("click", (e) => {
     },
   };
   actions[id]?.();
+  if (["help", "ko", "board"].includes(id)) Display.refresh();
 });
 // Capture on a stable element. The board replaces its glyph nodes every tick.
 let gesture;

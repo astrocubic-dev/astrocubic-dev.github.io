@@ -50,14 +50,14 @@
       const dust=i%5===0;
       brush.fillStyle=dust ? '#bedbff' : palette[Math.floor((1-s.r)*4.99)];
       brush.globalAlpha=(ready?1:.42)*(.38+.22*Math.sin(time*1.6+i))*(dust?.65:1);
-      brush.fillText(s.glyph,dust?s.x*width:width/2+x*.93+y*.36,dust?s.y*height:center+y*.93-x*.36);
+      Display.dust(brush,s.glyph,dust?s.x*width:width/2+x*.93+y*.36,dust?s.y*height:center+y*.93-x*.36);
     }
     if (!motion.matches) {
       const phase=(time%6)/1.2;
       if (phase<1) {
         brush.globalAlpha=1-phase;
         brush.fillStyle='#c3eeff';
-        brush.fillText('..--*',width*phase,height*(.08+phase*.23));
+        Display.dust(brush,'..--*',width*phase,height*(.08+phase*.23));
       }
     }
   }
