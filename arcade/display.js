@@ -95,7 +95,7 @@ window.Display = (() => {
       const ch = s[i];
       if (ch === " ") continue;
       const r = ".*:+#@".indexOf(ch);
-      point(c, x + i * 6, y, r === -1 ? 4 : r * 0.6 + 1.4);
+      point(c, x + i * 6, y, r === -1 ? 2 : r * 0.26 + 0.7);
       if (ch === "*" || ch === "@") {
         for (const [dx, dy] of [
           [-3, 0],
@@ -109,13 +109,19 @@ window.Display = (() => {
   }
   const sprites = {
     pilot: [
-      "..111..",
-      ".12221.",
-      "1222221",
-      "1333331",
-      "1111111",
-      ".1.1.1.",
-      "11...11",
+      "....1111....",
+      "..12222111..",
+      ".1221111111.",
+      ".1112222231.",
+      "111222333331",
+      "111333333331",
+      ".1113333311.",
+      "..11111111..",
+      ".1111221111.",
+      ".1311331131.",
+      ".1.111111.1.",
+      "...11..11...",
+      "..113..311..",
     ],
     hunter: [
       "1.....1",
@@ -145,22 +151,31 @@ window.Display = (() => {
       "1111111",
     ],
     ship: [
-      "...2...",
-      "..121..",
-      "1.121.1",
-      "1112111",
-      "1131311",
-      "1.333.1",
-      "..3.3..",
+      "......2......",
+      ".....121.....",
+      ".....121.....",
+      "....11211....",
+      "....12231....",
+      "...1222331...",
+      "1..1211331..1",
+      "2111113311112",
+      "1211133311121",
+      "1312333332131",
+      "1113..3..3111",
+      "1..2.....2..1",
+      "...3.....3...",
     ],
     engine: [
-      ".222.11",
-      "..1..11",
-      ".111111",
-      "1211331",
-      "1111111",
-      "3333333",
-      ".2..2..",
+      "222222..1221.",
+      "111111...11..",
+      "112221...11..",
+      "112221222222.",
+      "1133311111122",
+      "1111113333112",
+      "122221111111.",
+      "3333333333331",
+      ".212..212.21.",
+      ".131..131.11.",
     ],
     car: ["1111111", "1221221", "1221221", "1111111", "3333333", ".2...2."],
     star: [
@@ -286,12 +301,18 @@ window.Display = (() => {
       for (let i = 0; i < rows[j].length; i++) {
         if (rows[j][i] === " ") continue;
         c.fillStyle = gradient;
-        point(
-          c,
-          w / 2 + (i - (cols - 1) / 2) * pitch,
-          h / 2 + (j - (rows.length - 1) / 2) * pitch,
-          pitch * 0.94,
-        );
+        const n = Math.max(2, Math.round(pitch / 1.55)),
+          step = pitch / n;
+        for (let v = 0; v < n; v++)
+          for (let u = 0; u < n; u++) {
+            const x = w / 2 + (i - cols / 2) * pitch + (u + 0.5) * step;
+            const y = h / 2 + (j - rows.length / 2) * pitch + (v + 0.5) * step;
+            c.globalAlpha = 1 - (0.18 * (v + u)) / (n - 1);
+            if (mode === "led") point(c, x, y, step);
+            else
+              c.fillRect(x - step / 2, y - step / 2, step * 0.92, step * 0.92);
+          }
+        c.globalAlpha = 1;
       }
   }
   // Paint into a logical pixel lattice first. Back-to-front occlusion keeps
@@ -646,29 +667,62 @@ window.Display = (() => {
       ])
         bevel(21 + x * 14, 1 + y * 14, 13, 13, p);
     }
-    const step = scale;
+    // Refine diagonal silhouettes using their neighbours and shade individual dots.
+    const divisions = Math.max(1, Math.round(scale / 1.45));
+    const pitch = scale / divisions;
     c.save();
     c.translate((w - W * scale) / 2, (h - H * scale) / 2);
-    for (let i = 0; i < layer.length; i++) {
-      const color = layer[i];
-      if (!color) continue;
-      const x = ((i % W) + 0.5) * step,
-        y = (Math.floor(i / W) + 0.5) * step;
-      c.fillStyle = color;
-      if (mode === "led") {
-        point(c, x, y, step * 0.94);
-        if (step >= 2.5 && ![I[0], R[0], A[0], J[0], B[0]].includes(color)) {
-          c.fillStyle = "#ffffff42";
-          point(c, x - step * 0.11, y - step * 0.12, step * 0.34);
-        }
-      } else c.fillRect(x - step / 2, y - step / 2, step + 0.18, step + 0.18);
-    }
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x,
+          center = layer[i];
+        const above = layer[i - W],
+          below = layer[i + W],
+          left = x ? layer[i - 1] : null,
+          right = x < W - 1 ? layer[i + 1] : null;
+        if (!center && !above && !below) continue;
+        for (let v = 0; v < divisions; v++)
+          for (let u = 0; u < divisions; u++) {
+            const a = 2 * u + 1 - divisions,
+              b = 2 * v + 1 - divisions;
+            const hSide = a < 0 ? left : right,
+              vSide = b < 0 ? above : below;
+            let color = center;
+            if (
+              a &&
+              b &&
+              left !== right &&
+              above !== below &&
+              hSide === vSide &&
+              Math.abs(a) + Math.abs(b) >= divisions
+            )
+              color = hSide;
+            if (!color) continue;
+            const xx = x * scale + u * pitch,
+              yy = y * scale + v * pitch;
+            c.fillStyle = color;
+            c.globalAlpha = 1 - ((a + b + 2 * divisions) * 0.042) / divisions;
+            if (mode === "led")
+              point(c, xx + pitch * 0.5, yy + pitch * 0.5, pitch);
+            else c.fillRect(xx, yy, pitch + 0.07, pitch + 0.07);
+          }
+      }
     c.restore();
   }
   function poster(el, id, t) {
     illustration(el, id, t);
   }
-  function grid(el, game, tiles, cols, rows, run, side = 0, t = 0) {
+  function grid(
+    el,
+    game,
+    tiles,
+    cols,
+    rows,
+    run,
+    side = 0,
+    t = 0,
+    effect = null,
+  ) {
     if (mode === "ascii") return;
     const box = surface(el);
     if (!box) return;
@@ -681,6 +735,57 @@ window.Display = (() => {
     const train = game === "last-train",
       hush = game === "hush";
     const tick = reduced.matches ? 0 : t;
+    const center = (i) => [
+      ((i % cols) + 0.5) * dx,
+      base + (Math.floor(i / cols) + 0.5) * dy,
+    ];
+    function glow(x, y, r, color, strength) {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, color);
+      g.addColorStop(1, color + "00");
+      c.globalAlpha = strength;
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, r * 2, r * 2);
+      c.globalAlpha = 1;
+    }
+    if (run) {
+      if (hush) {
+        const [x, y] = center(run.p);
+        glow(x, y, size * 4, mint, 0.23);
+        if (run.danger < 6) glow(x, y, size * 7, hot, 0.19);
+      } else if (train) {
+        const [x, y] = center(run.body[0]);
+        glow(x, y, size * 2.6, gold, 0.36);
+        for (let i = 0; i < 14; i++) {
+          const u = ((run.t * 2 + i * 29) % 100) / 100;
+          c.fillStyle = i % 3 ? "#ffae4b99" : "#ffdecaaa";
+          point(
+            c,
+            x + Math.sin(i * 17 + tick * 0.17) * u * size * 1.25,
+            y - u * size * 2,
+            1.35,
+          );
+        }
+      } else {
+        for (const [j, player] of run.players.entries()) {
+          const [x, y] = center(player.p),
+            tint = j === side ? ice : pink;
+          glow(x, y, size * 3, tint, 0.37);
+          const line = player.line;
+          if (line.length) {
+            c.save();
+            c.beginPath();
+            c.moveTo(...center(player.home));
+            for (const k of line) c.lineTo(...center(k));
+            c.lineWidth = 2;
+            c.shadowBlur = 9;
+            c.strokeStyle = c.shadowColor = tint;
+            c.stroke();
+            c.restore();
+          }
+        }
+      }
+    }
     function tile(i, x, y, ch, cl) {
       function icon(name, col, shade = gold, r = 0, s = 1) {
         sprite(c, name, x, y, size * s, col, shade, r);
@@ -699,6 +804,13 @@ window.Display = (() => {
           }
           return;
         }
+        if (ny > 1 && nx > 1) {
+          c.globalAlpha = 0.72;
+          c.fillRect(x0, y0, width, height);
+          c.globalAlpha = 1;
+        }
+        nx = Math.max(nx, Math.round(width / 1.8));
+        ny = Math.max(ny, Math.round(height / 1.8));
         for (let j = 0; j < ny; j++)
           for (let k = 0; k < nx; k++) {
             c.fillStyle = color;
@@ -739,6 +851,19 @@ window.Display = (() => {
           if ((i + Math.floor(tick / 3)) % 5 === 0)
             mark(mine ? ice : pink, 0.25);
         }
+        if (ch === "O" || ch === "X") {
+          const r = size * (ch === "O" ? 0.77 : 1.25);
+          for (let n = 0; n < 22; n++) {
+            const theta = n * 0.29 + tick * 0.12;
+            c.fillStyle = n % 3 ? pink : white;
+            point(
+              c,
+              x + Math.cos(theta) * r,
+              y + Math.sin(theta) * r * 0.45 - Math.cos(theta) * r * 0.4,
+              1.25,
+            );
+          }
+        }
         if (ch === "X" && !reduced.matches) {
           for (let j = 0; j < 18; j++) {
             const r = size * (0.6 + ((tick + j * 7) % 13) * 0.11);
@@ -761,7 +886,7 @@ window.Display = (() => {
             mine ? ice : pink,
             mine ? "#3470ff" : "#bb34ff",
             p?.d ?? (mine ? 1 : 3),
-            1.13,
+            1.39,
           );
         } else if ("O*X".includes(ch))
           icon(
@@ -781,8 +906,11 @@ window.Display = (() => {
       if (hush) {
         if (ch === "#") {
           const dark = cl === "i";
+          const light = (i * 41) % 5;
           dots(
-            dark ? "#13433d" : "#157661",
+            dark
+              ? "#13433d"
+              : ["#156354", "#107462", "#116456", "#276957", "#178073"][light],
             x - dx * 0.47,
             y - dy * 0.47,
             4,
@@ -799,8 +927,25 @@ window.Display = (() => {
             dx * 0.94,
             dy * 0.15,
           );
+          c.fillStyle = dark ? "#102828" : "#0d4542";
+          c.fillRect(x - dx * 0.44, y - dy * 0.07, dx * 0.88, 1);
+          c.fillRect(
+            x + dx * (i % 2 ? 0.17 : -0.17),
+            y - dy * 0.33,
+            1,
+            dy * 0.27,
+          );
+          c.fillRect(x - dx * (i % 2 ? 0.17 : -0.17), y, 1, dy * 0.31);
+          c.fillStyle = dark ? "#206453" : "#81f8bd";
+          for (let m = 0; m <= light; m++)
+            point(
+              c,
+              x - dx * 0.36 + m * 1.7,
+              y - dy * 0.24 + Math.sin(i + m) * 1.5,
+              1.3,
+            );
         } else if (ch === "@" || ch === "e")
-          icon("pilot", ch === "e" ? "#43808b" : mint, ice, 0, 1.12);
+          icon("pilot", ch === "e" ? "#43808b" : mint, "#2489c6", 0, 1.36);
         else if (ch === "X") icon("hunter", hot, "#700828", 0, 1.1);
         else if (ch === "k") icon("key", gold, white);
         else if (ch === "E") icon("exit", mint, ice);
@@ -816,19 +961,44 @@ window.Display = (() => {
         return;
       }
       const track = run?.track[i] ?? ch;
+      c.fillStyle = "#926453";
+      if ("=+".includes(track))
+        for (let k = -1; k <= 1; k++)
+          c.fillRect(x + k * dx * 0.34, y - dy * 0.21, 1.4, dy * 0.45);
+      if ("|+".includes(track))
+        for (let k = -1; k <= 1; k++)
+          c.fillRect(x - dx * 0.31, y + k * dy * 0.34, dx * 0.63, 1.6);
       if ("=+".includes(track))
         for (const v of [-1, 1])
-          dots("#ab663e", x - dx / 2, y + v * dy * 0.14, 5, 1, dx, 2);
+          dots(
+            v < 0 ? "#ffcc7d" : "#d98954",
+            x - dx / 2,
+            y + v * dy * 0.14,
+            5,
+            1,
+            dx,
+            2,
+          );
       if ("|+".includes(track))
         for (const v of [-1, 1])
-          dots("#ab663e", x + v * dx * 0.19, y - dy / 2, 1, 7, 2, dy);
+          dots(
+            v < 0 ? "#ffcc7d" : "#d98954",
+            x + v * dx * 0.19,
+            y - dy / 2,
+            1,
+            7,
+            2,
+            dy,
+          );
       if (ch === "@") {
         const dir = run?.dir ?? 1;
         c.save();
         c.translate(x, y);
         if (dir === 3) c.scale(-1, 1);
         else if (dir === 0 || dir === 2) c.rotate(((dir - 1) * Math.PI) / 2);
-        sprite(c, "engine", 0, 0, size * 1.12, gold, hot);
+        c.fillStyle = "#1d0e1a";
+        c.fillRect(-size * 0.65, -size * 0.56, size * 1.3, size * 1.12);
+        sprite(c, "engine", 0, 0, size * 1.34, gold, hot);
         c.fillStyle = white;
         point(c, size * 0.54, 0, 2.4);
         c.fillStyle = gold;
@@ -849,6 +1019,10 @@ window.Display = (() => {
         );
         icon("arrow", white, white, "^>v<".indexOf(ch), 0.79);
       } else if (/[0-9A]/.test(ch)) {
+        c.fillStyle = "#10091d";
+        c.fillRect(x - dx * 0.48, y - dy * 0.46, dx * 0.96, dy * 0.92);
+        c.fillStyle = ch === "A" ? mint : gold;
+        c.fillRect(x - dx * 0.48, y - dy * 0.45, dx * 0.96, 1.4);
         dots(
           ch === "A" ? "#0b725c" : "#59341a",
           x - dx * 0.48,
@@ -871,6 +1045,49 @@ window.Display = (() => {
         String(ch),
         cl,
       );
+    }
+    if (run && !train && !hush) {
+      for (const [j, player] of run.players.entries()) {
+        const [x, y] = center(player.p),
+          tint = j === side ? ice : pink;
+        c.save();
+        c.translate(x, y);
+        c.rotate((player.d * Math.PI) / 2);
+        for (let m = 0; m < 12; m++) {
+          const z = (tick + m * 3) % 13;
+          c.fillStyle = z < 4 ? white : tint;
+          c.globalAlpha = 1 - z / 14;
+          point(
+            c,
+            (m % 2 ? 1 : -1) * size * 0.27,
+            size * (0.45 + z * 0.058),
+            1.6 - z * 0.08,
+          );
+        }
+        c.restore();
+      }
+    }
+    if (effect && !reduced.matches) {
+      const age = t - effect.t;
+      if (age >= 0 && age < 12) {
+        const cx = (effect.x + 0.5) * dx,
+          cy = (effect.y + 0.5) * dy;
+        const tint = hush ? mint : train ? gold : ice;
+        const r = hush
+          ? Math.min(effect.r, age * 1.2) * dx
+          : dx * (age * 0.58 + 0.7);
+        c.save();
+        c.globalAlpha = (12 - age) / 12;
+        c.shadowColor = tint;
+        c.shadowBlur = 4;
+        for (let n = 0; n < 96; n++) {
+          const a = (n * Math.PI) / 48,
+            dist = r * (hush ? 1 : 0.4 + (0.6 * ((n * 41) % 73)) / 73);
+          c.fillStyle = n % 4 ? tint : white;
+          point(c, cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 1.6);
+        }
+        c.restore();
+      }
     }
     if (demo) {
       c.font = "bold 13px monospace";

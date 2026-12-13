@@ -1,18 +1,18 @@
-const key = "cut-the-sky-arc-v6",
+const key = "cut-the-sky-arc-v7",
   files = [
     "./",
-    "../arcade/display.js?v=6",
-    "../arcade/display.css?v=6",
+    "../arcade/worlds.webp", "../arcade/display.js?v=7",
+    "../arcade/display.css?v=7",
     "./index.html",
     "./icon.svg",
     "./icon-192.png",
     "./icon-512.png",
     "./manifest.webmanifest",
-    "../arcade/style.css?v=6",
-    "../arcade/art.js?v=6",
-    "../arcade/rules.js?v=6",
-    "../arcade/lesson.js?v=6",
-    "../arcade/play.js?v=6",
+    "../arcade/style.css?v=7",
+    "../arcade/art.js?v=7",
+    "../arcade/rules.js?v=7",
+    "../arcade/lesson.js?v=7",
+    "../arcade/play.js?v=7",
   ];
 self.oninstall = (e) =>
   e.waitUntil(

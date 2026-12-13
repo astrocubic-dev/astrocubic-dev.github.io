@@ -502,7 +502,7 @@ function render() {
     if (train)
       for (const i of a.body.slice(1))
         if (tiles[i][0] === "=") tiles[i][1] = "car";
-    Display.grid(el, game, tiles, 25, 25, a, side, a.t);
+    Display.grid(el, game, tiles, 25, 25, a, side, a.t, hush ? pulse : burst);
     if (sky)
       $("#hint").textContent = $("#hint").textContent.replace(
         "@ YOU  /  & RIVAL",

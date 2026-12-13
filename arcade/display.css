@@ -241,3 +241,200 @@ html:not([data-graphics="ascii"]) #briefing {
   background: radial-gradient(#9de3ff18 1px, transparent 1px) #061026;
   background-size: 5px 5px;
 }
+/* Each quarter is an independent 543x724 portrait. The overscan trims the seams. */
+html:not([data-graphics="ascii"]) body::before {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, 75dvh);
+  height: max(100dvh, 133.334vw);
+  background: url("./worlds.webp") no-repeat var(--world, 0% 0%) / 201% 201%;
+}
+body.last-train {
+  --world: 100% 0%;
+}
+body.hush {
+  --world: 0% 100%;
+}
+body.cut-the-sky {
+  --world: 100% 100%;
+}
+html:not([data-graphics="ascii"]) body > canvas:not(.display-flash) {
+  opacity: 0.23 !important;
+  mix-blend-mode: screen;
+}
+html:not([data-graphics="ascii"]) body {
+  background: transparent;
+}
+html:not([data-graphics="ascii"]) {
+  background: #050818;
+}
+html:not([data-graphics="ascii"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    #020615b5,
+    rgba(4, 6, 19, 0.34) 24%,
+    #0204111c 49%,
+    #03041266 77%,
+    #01030b15
+  );
+}
+html[data-graphics="led"] body::after {
+  background:
+    radial-gradient(circle, #04061405 42%, #03041780 62%) 0 0/2px 2px,
+    linear-gradient(#050519a8, #02071844 70%, #05081809);
+}
+html:not([data-graphics="ascii"])
+  :is(body.live, body[data-mode="playing"])::after {
+  background: #02051636;
+}
+html:not([data-graphics="ascii"]) .live .field {
+  background: linear-gradient(#030b19a6, #06081784, #020716bb);
+  box-shadow:
+    inset 0 0 36px #010611,
+    0 0 14px #0302118c;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+}
+html:not([data-graphics="ascii"]) .hush.live .field {
+  background: #001511a8;
+}
+html:not([data-graphics="ascii"]) .live :is(header, .status, .gestures),
+html:not([data-graphics="ascii"])
+  :is(
+    main > header,
+    main > small,
+    main > b,
+    .lesson header,
+    .lesson p,
+    .lesson h2,
+    .lesson h3,
+    .steps,
+    main > p,
+    main > h2,
+    main > section,
+    main > table,
+    .season-links,
+    #season-bar,
+    .game-footer,
+    .controls
+  ) {
+  background: #050919d1;
+  text-shadow:
+    0 1px 2px #010111,
+    0 0 6px #000;
+  box-decoration-break: clone;
+}
+html:not([data-graphics="ascii"]) :is(main > b, main > small) {
+  padding: 4px 6px;
+  line-height: 1.6;
+}
+html:not([data-graphics="ascii"])
+  :is(.dot-host.title, .ascii-title, .art[aria-hidden]) {
+  background: radial-gradient(
+    ellipse closest-side,
+    #020216c4,
+    #02031362 83%,
+    transparent 140%
+  );
+  filter: drop-shadow(0 2px 3px #02021a);
+}
+html:not([data-graphics="ascii"]) .lesson .dot-host {
+  background-color: #020818bf;
+}
+html:not([data-graphics="ascii"]) .layout.playing .field {
+  background: #04061b8f;
+  box-shadow: inset 0 0 25px #030328;
+}
+html:not([data-graphics="ascii"]) .layout.playing #board {
+  background: linear-gradient(#09092755, #01051b88);
+  border-inline: 1px solid #9af4ff88;
+}
+html:not([data-graphics="ascii"])
+  .layout.playing
+  .cell:not(.filled):not(.ghost):not(.echo-target) {
+  box-shadow: inset 0 0 0 0.45px #bdcfff27;
+}
+html[data-graphics="led"] :is(.cell.filled, #next .preview-block) {
+  background-size:
+    8.333% 10%,
+    8.333% 10%,
+    100% 100%;
+}
+html[data-graphics="led"] #rival-board .cell.filled {
+  background-size:
+    25% 25%,
+    25% 25%,
+    100% 100%;
+}
+html[data-graphics="pixel"] :is(.cell.filled, #next .preview-block) {
+  background:
+    linear-gradient(135deg, #fffe, transparent 20%, transparent 65%, #07002480),
+    linear-gradient(
+      155deg,
+      #ffffff62 12%,
+      transparent 13% 30%,
+      #ffffff52 31% 44%,
+      transparent 45% 65%,
+      #19114245 66%
+    ),
+    repeating-linear-gradient(90deg, #ffffff23 0 1px, transparent 1px 2px),
+    var(--piece, currentColor);
+  box-shadow:
+    inset 0 0 0 1px #0d093a,
+    inset 2px 2px #ffffffbc,
+    inset -3px -3px #18063d69,
+    inset 0 0 0 4px #050a3544;
+}
+html:not([data-graphics="ascii"]) #rival-board .cell.filled {
+  box-shadow:
+    inset 1px 1px #ffffff93,
+    inset -1px -1px #060119ab;
+}
+html:not([data-graphics="ascii"]) .cell.active {
+  filter: drop-shadow(0 0 4px var(--piece));
+}
+html:not([data-graphics="ascii"]) .cell.ghost {
+  background-color: #80d5ff42;
+  outline: 1px dashed #e3faff;
+}
+html:not([data-graphics="ascii"]) #effects i {
+  width: 2px;
+  height: 2px;
+  box-shadow: 0 0 6px var(--spark);
+}
+html:not([data-graphics="ascii"])
+  body[data-mode]
+  :is(
+    #guide-open,
+    #action,
+    #country-results,
+    #impact,
+    #guide,
+    #briefing,
+    #ranking,
+    #missions
+  ) {
+  background-color: #050922df;
+  text-shadow: 0 1px 3px #060813;
+}
+html:not([data-graphics="ascii"]) .lesson .steps {
+  background: #030612c9;
+}
+html:not([data-graphics="ascii"]) .lesson p {
+  padding: 4px;
+}
+html:not([data-graphics="ascii"]) .live #hint.warning {
+  color: #ff9c87;
+  background: #300d1bea;
+}
+html[data-graphics="led"] .live .dot-layer {
+  filter: drop-shadow(0 0 1px #70fff33f);
+}
