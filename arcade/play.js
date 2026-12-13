@@ -1,0 +1,852 @@
+const $ = (q) => document.querySelector(q),
+  main = $("main"),
+  modal = $("dialog"),
+  game = document.body.className,
+  index = games.indexOf(game),
+  train = index === 1,
+  hush = index === 2,
+  sky = index === 3;
+const base = "https://dcphmqytvwtqxktprjcy.supabase.co",
+  key = "sb_publishable_l08alVxv8qv75Z4tldYynQ_VxRRD_DD";
+const btn = (id, s, cl = "") =>
+    '<button class="' + cl + '" data-id="' + id + '">' + s + "</button>",
+  row = (s) => '<div class="row">' + s + "</div>";
+const storage = game + ":best:",
+  day = () => new Date().toISOString().slice(0, 10);
+let a,
+  session,
+  auth,
+  country = "ZZ",
+  socket,
+  ticket,
+  ghost,
+  inputs,
+  queue,
+  paused,
+  active,
+  clock,
+  sound,
+  muted = false,
+  side = 0,
+  mode,
+  serial = 0,
+  retries,
+  room,
+  code;
+const flag = (c) =>
+  c === "ZZ"
+    ? "--"
+    : String.fromCodePoint(...[...c].map((ch) => 127397 + ch.charCodeAt(0)));
+function beep(hz, d = 0.08) {
+  if (muted || !sound) return;
+  const o = sound.createOscillator(),
+    v = sound.createGain();
+  o.type = hush ? "sine" : "triangle";
+  o.frequency.value = hz;
+  v.gain.value = 0.09;
+  v.gain.exponentialRampToValueAtTime(0.001, sound.currentTime + d);
+  o.connect(v).connect(sound.destination);
+  o.start();
+  o.stop(sound.currentTime + d);
+}
+async function login() {
+  if (!auth)
+    auth = (async () => {
+      const { createClient } =
+        await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm");
+      const client = createClient(base, key, {
+        auth: { storageKey: "ascii-drop-auth-v1", detectSessionInUrl: false },
+      });
+      let result = await client.auth.getSession();
+      if (!result.data.session) result = await client.auth.signInAnonymously();
+      if (!result.data.session) throw Error("session");
+      client.auth.onAuthStateChange((_, s) => (session = s));
+      session = result.data.session;
+    })().catch((e) => {
+      auth = null;
+      throw e;
+    });
+  return auth;
+}
+async function api(action, data = {}) {
+  await login();
+  const r = await fetch(base + "/functions/v1/arcade", {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + session.access_token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ game, action, country, ...data }),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!r.ok) throw Error("server");
+  return r.json();
+}
+const topbar =
+  '<header><a href="../arcade/">[ AC ] ASTROCUBIC</a><span>ARCADE / 0' +
+  (index + 1) +
+  "</span></header>";
+function home() {
+  serial++;
+  active = false;
+  paused = false;
+  socket?.close();
+  socket = null;
+  modal.close();
+  document.body.classList.remove("live");
+  if (index < 0) {
+    main.innerHTML =
+      "<header><span>ASTROCUBIC</span><span>VOL. 01 / 04 GAMES</span></header>" +
+      title("ASCII ARCADE") +
+      '<small>SELECT YOUR GAME</small><div class="stack">' +
+      games
+        .map(
+          (g, i) =>
+            '<a class="card" style="--c:' +
+            colors[i] +
+            '" href="../' +
+            g +
+            '/"><pre>' +
+            mini[i] +
+            "</pre><div>0" +
+            (i + 1) +
+            " / " +
+            names[i] +
+            "<small>" +
+            tag[i] +
+            "</small></div></a>",
+        )
+        .join("") +
+      "</div><footer>ASTROCUBIC.COM <span>DAILY RESET · 00 UTC</span></footer>";
+    return;
+  }
+  main.innerHTML =
+    topbar +
+    title(names[index]) +
+    "<small>" +
+    tag[index] +
+    '</small><pre aria-hidden="true" class="art">' +
+    artwork(index, 0) +
+    "</pre><b>" +
+    [
+      "",
+      "ONE MORE STOP. RISK IT ALL.",
+      "TO SEE IS TO BE HEARD.",
+      "DRAW THE LINE. STEAL THE SKY.",
+    ][index] +
+    '</b><div class="stack">' +
+    (sky
+      ? btn("match", "▶ WORLD MATCH", "primary") +
+        btn("friend", "+ FRIEND ROOM") +
+        row(
+          '<select aria-label="AI level"><option value="1">EASY</option><option value="2" selected>NORMAL</option><option value="3">HARD</option></select>' +
+            btn("practice", "VS AI"),
+        )
+      : btn("daily", "▶ DAILY RUN", "primary") + btn("practice", "PRACTICE")) +
+    row(btn("board", "RANKING") + btn("help", "HOW TO PLAY")) +
+    '</div><footer><a href="../arcade/">← ALL GAMES</a><span>' +
+    day() +
+    " UTC</span></footer>";
+}
+function guide(ko) {
+  const en = [
+    "",
+    "Tap to switch the next junction. Follow the arrow. Collect numbers, then reach A to bank passengers. SKIP the depot for a multiplier. B brakes for 1.5s, K toggles skip. Avoid your tail. The blue-white dots trace a recorded rival.",
+    "Swipe or use arrows. Tap for sonar, hold for a wider pulse. Sound draws X. Find two keys k and the exit E. After one key, an echo e repeats your actions eight seconds later. Escape fastest with fewer pulses.",
+    "Swipe or use arrows. Leave your territory, loop back and close the line. Cross an enemy trail to cut it. Stars * add 8, gravity stars O add 15 and attract nearby stars. A supernova worth 60 appears with 10s left. Only world matches affect rating.",
+  ];
+  const kr = [
+    "",
+    "탭으로 다음 갈림길의 화살표를 바꿉니다. 숫자 역에서 승객을 태우고 A에서 점수를 확정하세요. SKIP으로 안전역을 통과하면 배율이 오릅니다. 꼬리와 충돌하면 미확정 점수를 잃습니다. B는 1.5초 제동, K는 통과 예약입니다. 점선은 실제 기록입니다.",
+    "스와이프나 방향키로 움직이세요. 탭은 짧은 음파, 길게 누르면 넓은 음파가 퍼집니다. 소리를 들은 X가 접근합니다. 열쇠 k 두 개를 모아 E로 탈출하세요. 첫 열쇠를 얻으면 8초 전의 행동을 반복하는 잔상 e가 나타납니다. 시간이 같으면 음파를 적게 쓴 쪽이 이깁니다.",
+    "스와이프나 방향키로 이동합니다. 자기 영토로 돌아와 선을 닫으세요. 상대의 선을 가로지르면 끊을 수 있습니다. 별 *은 8점, 중력별 O는 15점과 별을 끌어당기는 효과가 있습니다. 종료 10초 전 중앙에 60점짜리 초신성이 나타납니다. 세계 대전만 레이팅에 반영됩니다.",
+  ];
+  main.innerHTML =
+    topbar +
+    title("GUIDE") +
+    "<article>" +
+    (ko ? kr : en)[index] +
+    '</article><div class="stack">' +
+    btn(ko ? "help" : "ko", ko ? "ENGLISH" : "한국어") +
+    btn("home", "BACK") +
+    "</div>";
+}
+const score = (v) =>
+  hush
+    ? (1801 - Math.floor(v / 10000)) / 10 + "s · " + (9999 - (v % 10000))
+    : v;
+async function board() {
+  const n = ++serial;
+  main.innerHTML =
+    topbar +
+    title("RANKING") +
+    "<section>CONNECTING...</section>" +
+    btn("home", "BACK");
+  try {
+    const b = await api("board");
+    if (n !== serial) return;
+    $("section").innerHTML =
+      "<h3>" +
+      (sky ? "MONTHLY RATING" : "DAILY BEST") +
+      "</h3><table>" +
+      (b.rows || [])
+        .map(
+          (r, i) =>
+            "<tr><td>#" +
+            (r.pos || i + 1) +
+            "</td><td>" +
+            flag(r.country) +
+            " " +
+            (r.mine ? "YOU" : r.tag) +
+            "</td><td>" +
+            score(r.score) +
+            "</td></tr>",
+        )
+        .join("") +
+      "</table>" +
+      (!b.rows ? "NO RECORDS YET" : "") +
+      "<h3>COUNTRIES / MONTH</h3>" +
+      (b.countries || [])
+        .map((r) => flag(r.country) + " " + r.country + " " + r.points)
+        .join(" · ") +
+      "<p></p>";
+  } catch {
+    if (n === serial)
+      $("section").textContent = "OFFLINE · RANKING UNAVAILABLE";
+  }
+}
+function message(s) {
+  main.innerHTML =
+    topbar +
+    "<p>" +
+    s +
+    '</p><div class="stack">' +
+    btn("home", "BACK") +
+    btn("practice", sky ? "VS AI" : "PRACTICE") +
+    "</div>";
+}
+function field() {
+  burst = pulse = null;
+  document.body.classList.add("live");
+  main.innerHTML =
+    "<header>" +
+    btn("home", "EXIT") +
+    '<b id="time"></b>' +
+    btn("audio", muted ? "OFF" : "SFX") +
+    (mode === "live" ? "" : btn("pause", "II")) +
+    '</header><div class="status" id="stats"></div><pre class="field"></pre><div class="status" id="hint"></div>' +
+    row(
+      train
+        ? btn("S", "SWITCH", "primary") + btn("K", "SKIP") + btn("B", "BRAKE")
+        : btn("L", "◀") +
+            btn("U", "▲") +
+            (hush ? btn("P", "PULSE", "primary") : "") +
+            btn("D", "▼") +
+            btn("R", "▶"),
+    );
+  render();
+}
+let burst = null,
+  pulse = null;
+function flash(i) {
+  if (!burst) return "";
+  const dx = (i % 25) - burst.x,
+    dy = Math.floor(i / 25) - burst.y,
+    r = a.t - burst.t;
+  if (r < 0 || r > 9 || Math.abs(Math.hypot(dx, dy * 1.55) - r * 1.1) > 0.78)
+    return "";
+  return "+*:.".charAt((i + r) % 4);
+}
+function render() {
+  const cells = [],
+    wrap = (v, c) => (c ? "<" + c + ">" + v + "</" + c + ">" : v);
+  $("#time").textContent =
+    (mode === "daily"
+      ? "DAILY"
+      : mode === "live"
+        ? "LIVE"
+        : sky
+          ? "AI " + a.ai
+          : "PRACTICE") +
+    " / " +
+    Math.ceil((a.limit - a.t) / 10) +
+    "s";
+  if (train) {
+    const [j, dirs] = a.choices();
+    for (let i = 0; i < 625; i++) {
+      let c = a.track[i],
+        cl = "i";
+      if (a.stops[i] >= 0) {
+        c = a.stops[i] || "A";
+        cl = "strong";
+      }
+      const x = i % 25,
+        y = Math.floor(i / 25);
+      if (!y || y === 24) {
+        c = "---/--=---->"[(x + Math.floor(a.t / 2)) % 12];
+        cl = "ins";
+      }
+      if ((x === 0 || x === 24) && y > 0 && y < 24) {
+        c = ":.|:  "[(y + a.t) % 6];
+        cl = "ins";
+      }
+      if (c === " " && flash(i)) {
+        c = flash(i);
+        cl = "strong";
+      }
+      if (c === "+" && a.stops[i] < 0) {
+        c = "·";
+        cl = "i";
+      }
+      if (ghost?.body.includes(i) && a.stops[i] === undefined) {
+        c = ":";
+        cl = "del";
+      }
+      if (a.body.includes(i)) {
+        c = i === a.body[0] ? "@" : a.body.indexOf(i) % 2 ? "#" : "=";
+        cl = i === a.body[0] ? "q" : "";
+      }
+      if (j === i && j !== a.body[0]) {
+        c = "^>v<"[dirs[a.turn]];
+        cl = "u";
+      }
+      cells.push(wrap(c, cl));
+    }
+    $("#stats").textContent =
+      "PTS " + a.score + "  /  ON BOARD " + a.load + "  ×" + a.multi;
+    $("#hint").textContent =
+      "^>v<"[dirs[a.turn]] +
+      " " +
+      (a.skip ? "SKIP" : "BANK") +
+      " · BRAKE " +
+      a.brakes +
+      (ghost
+        ? " · " +
+          (ticket.ghost.mine ? "BEST" : "GHOST") +
+          " Δ" +
+          (a.score - ghost.score)
+        : "");
+  } else if (hush) {
+    for (let i = 0; i < 625; i++) {
+      const dist = Arcade.near(a.p, i),
+        seen = a.seen[i] - a.t;
+      let c = seen >= 0 || dist < 2 ? a.map[i] : " ",
+        cl = seen < 17 ? "i" : "";
+      if (seen >= 0 || dist < 2) {
+        if (a.keys.includes(i)) {
+          c = "k";
+          cl = "strong";
+        }
+        if (a.exit === i) {
+          c = "E";
+          cl = "strong";
+        }
+        if (seen >= 20 && dist === 32 - seen && c === " ") c = ":";
+      }
+      if (c === " " && seen < 0) {
+        const x = i % 25,
+          y = Math.floor(i / 25);
+        if (x === 0 || x === 24 || y === 0 || y === 24) {
+          c = x === 0 || x === 24 ? "|" : "-";
+          cl = "ins";
+        } else if ((i * 71 + Math.floor(a.t / 7)) % 53 === 0) {
+          c = ".";
+          cl = "ins";
+        }
+        if (a.seen[i] >= 0 && a.map[i] === "#") {
+          c = "·";
+          cl = "ins";
+        }
+      }
+      if (pulse && c !== "k" && c !== "E") {
+        const d = Math.hypot(
+          (i % 25) - pulse.x,
+          1.6 * (Math.floor(i / 25) - pulse.y),
+        );
+        const z = Math.round((a.t - pulse.t) * 1.2 - d);
+        if (d <= pulse.r + 6 && z >= 0 && z < 6) {
+          if (c !== "#") c = "*+::.."[z];
+          cl = z < 2 ? "strong" : c === "#" ? "" : "ins";
+        }
+      }
+      if (i === a.echo) {
+        c = "e";
+        cl = "strong";
+      }
+      if (i === a.hunter && (dist <= 4 || seen >= 0)) {
+        c = "X";
+        cl = "em";
+      }
+      if (i === a.p) {
+        c = "@";
+        cl = "strong";
+      }
+      if (
+        a.danger < 6 &&
+        (i % 25 === 0 || i % 25 === 24) &&
+        Math.random() < 0.4
+      ) {
+        c = "!";
+        cl = "em";
+      }
+      cells.push(wrap(c, cl));
+    }
+    $("#stats").textContent =
+      "KEYS " + (2 - a.keys.length) + "/2   PULSES " + a.pulses;
+    const target = a.keys[0] ?? a.exit,
+      dx = (target % 25) - (a.p % 25),
+      dy = Math.floor(target / 25) - Math.floor(a.p / 25);
+    const heading =
+      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "E" : "W") : dy > 0 ? "S" : "N";
+    const trace = Array.from(
+      { length: 15 },
+      (_, i) =>
+        "._-=+#"[
+          Math.round(
+            (Math.sin(i * 3 + a.t * 0.7) + 1) * (a.danger < 7 ? 2.5 : 1.5),
+          )
+        ],
+    ).join("");
+    $("#hint").innerHTML =
+      a.danger < 6
+        ? "<em>!!! " + trace + " !!!</em>"
+        : trace +
+          " / " +
+          (a.target != null
+            ? "HUNTING"
+            : (a.keys.length ? "KEY " : "EXIT ") + heading);
+  } else {
+    const me = a.players[side],
+      other = a.players[1 - side];
+    for (let i = 0; i < 625; i++) {
+      let c =
+          a.land[i] === side + 1
+            ? "#"
+            : a.land[i]
+              ? "%"
+              : (i * 37) % 29 === 0
+                ? "·"
+                : " ",
+        cl = a.land[i] === side + 1 ? "span" : a.land[i] ? "mark" : "i";
+      if (a.land[i])
+        c = (a.land[i] === side + 1 ? "#=+#" : "%:+%")[
+          (i + Math.floor(a.t / 4)) % 4
+        ];
+      if (flash(i)) {
+        c = flash(i);
+        cl = "strong";
+      }
+      if (a.stars[i]) {
+        c = a.stars[i] === 60 ? "X" : a.stars[i] === 15 ? "O" : "*";
+        cl = (i + Math.floor(a.t / 4)) % 4 ? "strong" : "s";
+      }
+      if (me.line.includes(i)) {
+        c = "+";
+        cl = "";
+      }
+      if (other.line.includes(i)) {
+        c = "+";
+        cl = "em";
+      }
+      if (i === other.p) {
+        c = "&";
+        cl = "em";
+      }
+      if (i === me.p) {
+        c = "@";
+        cl = "u";
+      }
+      cells.push(wrap(c, cl));
+    }
+    $("#stats").innerHTML =
+      "YOU " + a.scores[side] + " / <em>" + a.scores[1 - side] + " RIVAL</em>";
+    $("#hint").textContent =
+      me.gravity > a.t
+        ? "<<< GRAVITY >>>"
+        : a.t >= 500
+          ? "SUPERNOVA +60"
+          : "@ YOU  /  & RIVAL";
+  }
+  $(".field").innerHTML = Array.from({ length: 25 }, (_, i) =>
+    cells.slice(i * 25, i * 25 + 25).join(""),
+  ).join("\n");
+}
+async function start(daily) {
+  const n = ++serial,
+    ai = Number($("select")?.value || 2);
+  mode = daily ? "daily" : "practice";
+  side = 0;
+  ticket = null;
+  ghost = null;
+  queue = [];
+  inputs = [];
+  if (daily) {
+    message("SYNCING DAILY MAP...");
+    try {
+      const r = await api("start");
+      if (n !== serial) return;
+      ticket = r;
+    } catch {
+      if (n === serial) message("OFFLINE · DAILY UNAVAILABLE");
+      return;
+    }
+  }
+  a = new Arcade.Run(game, ticket?.seed || day(), ai);
+  if (ticket?.ghost && train) {
+    ghost = new Arcade.Run(game, ticket.seed);
+    ghost.keys = new Map(ticket.ghost.inputs);
+  }
+  active = true;
+  paused = false;
+  field();
+  clock = performance.now() + 850;
+  modal.innerHTML = title("READY");
+  modal.showModal();
+  setTimeout(() => {
+    if (n === serial && !paused) modal.close();
+  }, 820);
+}
+function finish() {
+  active = false;
+  document.body.classList.remove("live");
+  const n = serial,
+    v = a.score,
+    key = storage + a.seed + ":" + mode;
+  if (!sky && v > Number(localStorage.getItem(key) || 0))
+    localStorage.setItem(key, v);
+  beep(160, 0.5);
+  main.innerHTML =
+    topbar +
+    title(
+      sky
+        ? a.scores[side] === a.scores[1 - side]
+          ? "DRAW"
+          : a.scores[side] > a.scores[1 - side]
+            ? "YOU WIN"
+            : "DEFEAT"
+        : hush && a.won
+          ? "ESCAPED"
+          : "GAME OVER",
+    ) +
+    "<h2>" +
+    (sky
+      ? a.scores[side] + " : " + a.scores[1 - side]
+      : hush && !v
+        ? "NO ESCAPE"
+        : score(v)) +
+    '</h2><p id="result">' +
+    (ticket
+      ? "VERIFYING..."
+      : mode === "live"
+        ? "MATCH COMPLETE"
+        : "PRACTICE") +
+    '</p><div class="stack">' +
+    btn("home", "MENU", "primary") +
+    btn("board", "RANKING") +
+    "</div>";
+  if (!sky && localStorage.getItem(key))
+    $("#result").insertAdjacentHTML(
+      "afterend",
+      "<small>PERSONAL BEST · " +
+        score(+localStorage.getItem(key)) +
+        "</small>",
+    );
+  if (ticket)
+    api("finish", { id: ticket.id, inputs })
+      .then((b) => {
+        if (serial !== n) return;
+        $("#result").textContent =
+          "VERIFIED · " +
+          (b.rows?.find((r) => r.mine)?.pos
+            ? "BEST #" + b.rows.find((r) => r.mine).pos
+            : "NO RANK");
+        if (hush && b.ghost) {
+          const rival = new Arcade.Run(game, ticket.seed),
+            moves = new Map(b.ghost.inputs);
+          while (!rival.done) rival.step(moves.get(rival.t + 1));
+          const path = new Set(a.trail.map((v) => v[0])),
+            best = new Set(rival.trail.map((v) => v[0]));
+          main.insertAdjacentHTML(
+            "beforeend",
+            'YOU + / RIVAL x / BOTH *<pre class="art">' +
+              a.map
+                .map(
+                  (c, i) =>
+                    (path.has(i)
+                      ? best.has(i)
+                        ? "*"
+                        : "+"
+                      : best.has(i)
+                        ? "x"
+                        : c) + (i % 25 === 24 ? "\n" : ""),
+                )
+                .join("") +
+              "</pre>",
+          );
+        }
+      })
+      .catch(() => {
+        if (n === serial) $("#result").textContent = "UNVERIFIED · LOCAL ONLY";
+      });
+}
+setInterval(() => {
+  if (!active || paused || mode === "live") return;
+  let changed = false;
+  while (performance.now() >= clock && !a.done) {
+    const k = queue.shift();
+    if (k) inputs.push([a.t + 1, k]);
+    const prev = a.load,
+      old = a.score;
+    a.step(k);
+    ghost?.step(ghost.keys.get(ghost.t + 1));
+    if (hush && (k === "P" || k === "F" || a.t === 1))
+      pulse = {
+        x: a.p % 25,
+        y: Math.floor(a.p / 25),
+        t: a.t,
+        r: k === "F" ? 13 : 7,
+      };
+    if (prev !== a.load || old !== a.score) {
+      const cp = train ? a.body[0] : sky ? a.players[side].p : a.p;
+      burst = { x: cp % 25, y: Math.floor(cp / 25), t: a.t };
+      beep(660, 0.13);
+    }
+    if (train && a.next === a.t + 1) beep(108, 0.04);
+    if (hush && a.danger < 6 && a.t % 5 === 0) beep(82, 0.24);
+    if (ticket && a.t % 200 === 0 && !a.done)
+      api("ping", { id: ticket.id }).catch(() => {});
+    clock += 100;
+    changed = true;
+  }
+  if (changed) render();
+  if (a.done) finish();
+}, 32);
+async function match(invite = "", retry = false) {
+  const n = ++serial;
+  if (!retry) {
+    code = invite;
+    retries = 0;
+    room = null;
+    mode = "live";
+    ticket = null;
+    message(
+      invite
+        ? 'FRIEND ROOM · SHARE LINK<input readonly aria-label="Invite" value="' +
+            location.origin +
+            location.pathname +
+            "?room=" +
+            code +
+            '">' +
+            btn("copy", "COPY LINK")
+        : "FINDING A RIVAL...",
+    );
+  }
+  try {
+    await login();
+  } catch {
+    if (serial === n) message("SIGN IN UNAVAILABLE");
+    return;
+  }
+  if (serial !== n) return;
+  const s = (socket = new WebSocket(
+    base.replace("https", "wss") + "/functions/v1/arcade",
+  ));
+  let ended = false,
+    previous = {},
+    stamp = 0;
+  s.onopen = () =>
+    s.send(JSON.stringify({ token: session.access_token, country, code }));
+  s.onmessage = (e) => {
+    if (n !== serial) return;
+    const m = JSON.parse(e.data);
+    if (m.state === "void" || (room && room !== m.id)) {
+      ended = true;
+      home();
+      message("MATCH VOID · NO RATING CHANGE");
+      return;
+    }
+    room = m.id;
+    if (m.state === "waiting") return;
+    side = m.side;
+    if (
+      !active ||
+      Object.keys(m.moves).some(
+        (k) => previous[k] !== m.moves[k] && +k < 2 * (a.t + 1),
+      )
+    ) {
+      a = new Arcade.Run(game, m.id);
+      active = true;
+      paused = false;
+      field();
+    }
+    previous = m.moves;
+    stamp = m.tick >= 0 ? performance.now() : 0;
+    const prev = a.scores[side];
+    while (a.t < m.tick && !a.done)
+      a.step(previous[2 * a.t + 2], previous[2 * a.t + 3]);
+    render();
+    if (prev !== a.scores[side])
+      burst = {
+        x: a.players[side].p % 25,
+        y: Math.floor(a.players[side].p / 25),
+        t: a.t,
+      };
+    if (m.tick < 0)
+      $("#hint").textContent = "READY · " + Math.ceil(-m.tick / 10);
+    if (m.state === "done") {
+      ended = true;
+      finish();
+    }
+  };
+  const timer = setInterval(() => {
+    if (n !== serial || ended || s.readyState > 1) {
+      clearInterval(timer);
+      return;
+    }
+    if (
+      active &&
+      stamp &&
+      performance.now() - stamp > 100 &&
+      !a.done &&
+      performance.now() - stamp < 300
+    ) {
+      a.step(previous[2 * a.t + 2], previous[2 * a.t + 3]);
+      render();
+    }
+  }, 100);
+  s.onclose = () => {
+    if (ended || serial !== n) return;
+    if (retries++ < 6)
+      setTimeout(() => {
+        if (serial === n) match(code, true);
+      }, 950);
+    else {
+      home();
+      message("CONNECTION LOST");
+    }
+  };
+}
+function move(k) {
+  if (!active || paused || modal.open) return;
+  if (mode === "live") {
+    if (socket?.readyState === 1) {
+      socket.send(k);
+      $("#hint").textContent = "TURN " + k + " · SYNC";
+    }
+  } else if (queue.length < 5) queue.push(k);
+  beep(k === "P" || k === "F" ? 500 : 290, k === "F" ? 0.45 : 0.06);
+}
+function pause() {
+  if (!active || mode === "live") return;
+  paused = !paused;
+  if (paused) {
+    modal.innerHTML = title("PAUSED") + btn("pause", "RESUME");
+    modal.showModal();
+  } else {
+    modal.close();
+    clock = performance.now() + 100;
+  }
+}
+modal.oncancel = (e) => {
+  e.preventDefault();
+  if (paused) pause();
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && !paused) pause();
+});
+document.addEventListener("click", (e) => {
+  const id = e.target.closest("button")?.dataset.id;
+  if (!id) return;
+  if (!sound && window.AudioContext) sound = new AudioContext();
+  sound?.resume();
+  if (id.length === 1) {
+    move(id);
+    return;
+  }
+  if (id === "practice" && socket) home();
+  const actions = {
+    home,
+    practice: () => start(false),
+    daily: () => start(true),
+    board,
+    help: () => guide(false),
+    ko: () => guide(true),
+    pause,
+    match: () => match(),
+    friend: () => match(crypto.randomUUID()),
+    copy: async () => {
+      await navigator.clipboard.writeText($("input").value);
+      e.target.textContent = "COPIED";
+    },
+    audio: () => {
+      muted = !muted;
+      e.target.textContent = muted ? "OFF" : "SFX";
+    },
+  };
+  actions[id]?.();
+});
+let down;
+document.addEventListener("pointermove", (e) => {
+  if (!down || !hush || e.pointerId !== down[3]) return;
+  const dx = e.clientX - down[0],
+    dy = e.clientY - down[1];
+  if (Math.max(Math.abs(dx), Math.abs(dy)) >= 23) {
+    move(
+      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U",
+    );
+    down = [e.clientX, e.clientY, down[2], e.pointerId, true];
+  }
+});
+document.addEventListener("pointerdown", (e) => {
+  if (active && !e.target.closest("button,dialog"))
+    down = [e.clientX, e.clientY, Date.now(), e.pointerId];
+});
+document.addEventListener("pointerup", (e) => {
+  if (!down || e.pointerId !== down[3]) return;
+  const [x, y, t, , dragged] = down;
+  down = null;
+  if (dragged) return;
+  const dx = e.clientX - x,
+    dy = e.clientY - y;
+  if (train) move("S");
+  else if (Math.max(Math.abs(dx), Math.abs(dy)) > 14)
+    move(
+      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U",
+    );
+  else if (hush) move(Date.now() - t > 430 ? "F" : "P");
+});
+document.onpointercancel = () => (down = null);
+document.onkeydown = (e) => {
+  if (!active) return;
+  let k = e.key.toUpperCase();
+  if (k === "P" || k === "ESCAPE") {
+    if (!e.repeat) pause();
+    return;
+  }
+  if (paused) return;
+  k = train
+    ? { B: "B", K: "K", " ": "S", ARROWRIGHT: "S", ARROWLEFT: "S" }[k]
+    : {
+        ARROWUP: "U",
+        ARROWDOWN: "D",
+        ARROWLEFT: "L",
+        ARROWRIGHT: "R",
+        " ": hush ? "P" : null,
+        F: hush ? "F" : null,
+      }[k];
+  if (k) {
+    e.preventDefault();
+    move(k);
+  }
+};
+home();
+if (index > 0)
+  fetch("https://www.cloudflare.com/cdn-cgi/trace")
+    .then((r) => r.text())
+    .then((t) => (country = t.match(/^loc=([A-Z]{2})/m)?.[1] || "ZZ"))
+    .catch(() => {});
+const invite = new URLSearchParams(location.search).get("room");
+if (sky && /^[a-f0-9-]{36}$/.test(invite)) match(invite);
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
