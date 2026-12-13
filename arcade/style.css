@@ -406,3 +406,104 @@ input {
 .hush.live .status {
   letter-spacing: 0;
 }
+.lesson {
+  margin: auto;
+  width: min(100%, 440px);
+  word-break: keep-all;
+}
+.lesson header button {
+  font-size: 12px;
+  min-height: 36px;
+}
+.lesson h2 {
+  font: 700 clamp(16px, 4.5vw, 21px)/1.4 system-ui;
+  margin: 18px 0;
+}
+.lesson pre {
+  font-size: min(5vw, 22px, 2.65dvh);
+  line-height: 1.12;
+  padding: 14px 0;
+  border-block: 1px dashed #475265;
+  background: #04080ee6;
+}
+.lesson pre strong {
+  color: white;
+  background: #ffffff19;
+}
+.lesson pre em {
+  color: var(--b);
+}
+.lesson .steps {
+  display: flex;
+  gap: 8px;
+  margin: 10px auto;
+}
+.lesson .steps button {
+  flex: 1;
+  padding: 5px;
+  min-height: 36px;
+  color: #a2aebf;
+  border: 0;
+  border-bottom: 2px solid #344555;
+  background: transparent;
+}
+.lesson .steps [aria-pressed="true"] {
+  color: var(--c);
+  border-color: var(--c);
+}
+.lesson h3 {
+  color: var(--c);
+  margin: 14px 0 6px;
+  font-size: 16px;
+}
+.lesson p {
+  margin: 0 auto 12px;
+  font: 15px/1.55 system-ui;
+  min-height: 4.65em;
+  text-wrap: pretty;
+}
+.lesson .primary {
+  flex: 2;
+}
+@media (max-height: 660px) {
+  main:has(.lesson) {
+    padding: 6px 0;
+  }
+  .lesson h2,
+  .lesson h3 {
+    margin: 8px 0;
+  }
+  .lesson p {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .lesson .steps {
+    margin: 4px 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  main:has(.lesson) {
+    max-width: 850px;
+    width: 96%;
+  }
+  .lesson {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 49% 49%;
+    column-gap: 2%;
+    align-items: center;
+  }
+  .lesson pre {
+    grid-area: 1/1/7/2;
+    font-size: min(2.5vw, 5dvh);
+  }
+  .lesson h2,
+  .lesson h3 {
+    font-size: 14px;
+    margin: 4px 0;
+  }
+  .lesson p {
+    min-height: 0;
+    font-size: 12px;
+  }
+}

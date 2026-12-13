@@ -130,12 +130,7 @@ function home() {
     '</small><pre aria-hidden="true" class="art">' +
     artwork(index, 0) +
     "</pre><b>" +
-    [
-      "",
-      "ONE MORE STOP. RISK IT ALL.",
-      "TO SEE IS TO BE HEARD.",
-      "DRAW THE LINE. STEAL THE SKY.",
-    ][index] +
+    lessons[game][0][korean ? 0 : 1] +
     '</b><div class="stack">' +
     (sky
       ? btn("match", "▶ WORLD MATCH", "primary") +
@@ -149,6 +144,10 @@ function home() {
     '</div><footer><a href="../arcade/">← ALL GAMES</a><span>' +
     day() +
     " UTC</span></footer>";
+}
+function preview(next) {
+  serial++;
+  showLesson(game, next, home);
 }
 function guide(ko) {
   const en = [
@@ -488,9 +487,9 @@ function render() {
     cells.slice(i * 25, i * 25 + 25).join(""),
   ).join("\n");
 }
-async function start(daily) {
+async function start(daily, level) {
   const n = ++serial,
-    ai = Number($("select")?.value || a?.ai || 2);
+    ai = Number(level || a?.ai || 2);
   mode = daily ? "daily" : "practice";
   side = 0;
   ticket = null;
@@ -816,14 +815,17 @@ document.addEventListener("click", (e) => {
       }
     },
     retry: () => start(mode === "daily"),
-    practice: () => start(false),
-    daily: () => start(true),
+    practice: () => {
+      const level = $("select")?.value;
+      preview(() => start(false, level));
+    },
+    daily: () => preview(() => start(true)),
     board,
     help: () => guide(false),
     ko: () => guide(true),
     pause,
-    match: () => match(),
-    friend: () => match(crypto.randomUUID()),
+    match: () => preview(() => match()),
+    friend: () => preview(() => match(crypto.randomUUID())),
     copy: async () => {
       await navigator.clipboard.writeText($("input").value);
       e.target.textContent = "COPIED";
@@ -932,6 +934,6 @@ if (index > 0)
     .then((t) => (country = t.match(/^loc=([A-Z]{2})/m)?.[1] || "ZZ"))
     .catch(() => {});
 const invite = new URLSearchParams(location.search).get("room");
-if (sky && /^[a-f0-9-]{36}$/.test(invite)) match(invite);
+if (sky && /^[a-f0-9-]{36}$/.test(invite)) preview(() => match(invite));
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("./sw.js").catch(() => {});

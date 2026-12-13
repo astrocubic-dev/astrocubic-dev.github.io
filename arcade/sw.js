@@ -1,4 +1,4 @@
-const key = "arcade-arc-v3",
+const key = "arcade-arc-v4",
   files = [
     "./",
     "./index.html",
@@ -6,10 +6,11 @@ const key = "arcade-arc-v3",
     "./icon-192.png",
     "./icon-512.png",
     "./manifest.webmanifest",
-    "../arcade/style.css?v=3",
-    "../arcade/art.js?v=3",
-    "../arcade/rules.js?v=3",
-    "../arcade/play.js?v=3",
+    "../arcade/style.css?v=4",
+    "../arcade/art.js?v=4",
+    "../arcade/rules.js?v=4",
+    "../arcade/lesson.js?v=4",
+    "../arcade/play.js?v=4",
   ];
 self.oninstall = (e) =>
   e.waitUntil(
