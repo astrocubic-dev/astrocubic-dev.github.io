@@ -157,6 +157,9 @@
     aside button { grid-column: 1 / -1; }
   }
 </style>
+<link rel="stylesheet" href="./arena.css">
+<body data-mode="ready">
+<div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
 <main>
   <h1 aria-label="ASCII DROP"><span class="ascii-title" aria-hidden="true"> ###   ####  #### ##### #####    ####  ####   ###  ####
@@ -164,6 +167,7 @@
 #####  ###  ##      #     #      ## ## ####  ## ## ####
 ## ##    ## ##      #     #      ## ## ## ## ## ## ##
 ## ## ####   #### ##### #####    ####  ##  #  ###  ##</span></h1>
+  <div id="season-bar"><strong id="home-country">GLOBAL ARENA</strong><span id="season-clock"></span></div>
   <div class="layout">
     <div class="field">
       <div class="board-edge" aria-hidden="true"></div>
@@ -175,6 +179,7 @@
       <div class="board-edge" aria-hidden="true"></div>
       <div id="overlay">
         <h2 id="status">READY</h2>
+        <div id="impact" role="status"></div>
         <button id="action" type="button">START SOLO</button>
         <button id="duel-action" type="button" aria-label="Start VS AI">
           <span class="start-ascii" aria-hidden="true"> #### #####  ###  ####  #####
@@ -184,6 +189,8 @@
 ####    #   #   # #   #   #</span>
           <span id="duel-label">VS AI</span>
         </button>
+        <button id="echo-action" type="button">ORBIT ECHO · LAB</button>
+        <button id="guide-open" type="button">HOW TO PLAY</button>
         <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
     </div>
@@ -197,6 +204,7 @@
         <div><dt>LINES</dt><dd id="lines">0</dd></div>
         <div><dt>LEVEL</dt><dd id="level">1</dd></div>
       </dl>
+      <div id="echo-info" hidden></div>
       <p id="player-attack" class="attack" hidden></p>
       <button id="pause" type="button" disabled>PAUSE</button>
       <button id="sound" type="button" aria-pressed="true">SOUND ON</button>
@@ -204,6 +212,7 @@
     <button id="mobile-pause" type="button" hidden>PAUSE</button>
     <section id="rival" hidden aria-label="AI opponent">
       <h2>AI <span id="rival-level"></span></h2>
+      <div id="evolution"></div>
       <div id="rival-lines"></div>
       <p id="duel-record">YOU: 0 W / 0 L</p>
       <div class="board-edge" aria-hidden="true"></div>
@@ -217,6 +226,15 @@
       <p class="controls">1 line cleared = 1 line sent</p>
     </section>
   </div>
+  <nav class="season-links">
+    <button aria-expanded="false" aria-controls="ranking">GLOBAL RANKING</button>
+    <button aria-expanded="false" aria-controls="missions">MY SEASON</button>
+  </nav>
+  <section id="ranking" class="season-panel" hidden>
+    <p>10 duels to qualify · Adjusted rate adds 10 wins and 10 losses.</p>
+    <div id="rank-list"></div>
+  </section>
+  <section id="missions" class="season-panel" hidden></section>
   <p class="controls key-help"><kbd>LEFT / RIGHT</kbd> Move | <kbd>UP</kbd> Rotate | <kbd>DOWN</kbd> Soft drop<br>
     <kbd>SPACE</kbd> Hard drop | <kbd>P</kbd> Pause</p>
   <p class="controls touch-help">Swipe LEFT / RIGHT: Move | UP: Rotate<br>
@@ -233,7 +251,45 @@
     <button type="button" id="country-results-refresh">REFRESH</button>
   </details>
 </main>
-<script src="./records.js?v=10"></script>
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button autofocus>CLOSE</button></form>
+  <h2 id="guide-title">HOW TO PLAY</h2>
+  <button id="language" type="button"></button>
+  <article lang="ko">
+    <h3>블록을 쌓아 가로줄을 완성하세요</h3>
+    <p>빈칸 없이 채운 줄은 사라집니다. 점선은 블록이 떨어질 자리입니다. 새 블록이 들어올 공간이 없으면 경기가 끝납니다.</p>
+    <h3>조작</h3>
+    <p>게임판이나 점수 영역에서 좌우로 밀어 이동하고, 위로 밀어 회전하세요. 아래로 밀면 빠르게 내려갑니다. 두 번 탭하면 즉시 떨어집니다.</p>
+    <p>키보드 ← → 이동 · ↑ 회전 · ↓ 내리기 · Space 즉시 낙하 · P 일시정지. RESUME으로 계속하고 EXIT로 기록 없이 나갑니다.</p>
+    <h3>VS AI · 상대에게 줄 보내기</h3>
+    <p>한 줄을 지우면 상대에게 방해 줄 하나를 보냅니다. INCOMING은 다음 블록이 고정될 때 아래에서 올라올 줄 수입니다. AI가 먼저 막히면 승리합니다. 데스크톱에서는 SOLO로 혼자 연습할 수 있습니다.</p>
+    <h3>ORBIT ECHO · 궤도 공명</h3>
+    <pre>##......@@  →  ##......##  →  ##........</pre>
+    <p>왼쪽에 블록을 놓으면 반대편에 금색 @가 나타납니다. 바로 다음 블록을 @에 겹쳐 놓으세요. 주변 블록과 같은 색으로 연결된 블록이 사라지고 위쪽 블록이 내려옵니다. 연속으로 맞히면 보너스가 늘어납니다. 실험 모드 점수는 시즌에 포함되지 않습니다.</p>
+    <h3>국가별 시즌</h3>
+    <p>매월 UTC 기준으로 접수된 AI 대전 10판부터 국가 순위에 진입합니다. 보정 승률은 승패에 각각 10판을 더해 계산합니다. AI는 누적 25판에 Lv.2, 10,000판에 Lv.999가 됩니다.</p>
+    <p>MY SEASON에서 목표와 배지를 확인하세요. 개인 기록은 이 브라우저의 익명 계정에 연결됩니다. 브라우저 데이터를 삭제하면 접근할 수 없습니다.</p>
+  </article>
+  <article lang="en">
+    <h3>Fill a row to clear it</h3>
+    <p>The dotted outline shows where your piece will land. Keep space at the top for the next piece.</p>
+    <h3>Controls</h3>
+    <p>Swipe on the board or stats. Left and right move, up rotates, down lowers the piece. Double tap to drop instantly.</p>
+    <p>Keyboard: ← → move · ↑ rotate · ↓ lower · Space drop · P pause. RESUME continues play. EXIT leaves without a result.</p>
+    <h3>VS AI · Send lines</h3>
+    <p>Each cleared row sends one obstacle row to your opponent. INCOMING rows rise when you lock your next piece. Win by outlasting the AI. On desktop, choose SOLO to practice.</p>
+    <h3>ORBIT ECHO · Lab</h3>
+    <pre>##......@@  →  ##......##  →  ##........</pre>
+    <p>Land on the left and gold @ marks appear opposite. Cover a mark with your very next piece to erase nearby blocks and connected groups of the same color. The stacks settle. Chain hits for a bigger bonus. Echo runs stay outside the season.</p>
+    <h3>Global seasons</h3>
+    <p>Countries qualify after 10 duels each UTC month. Adjusted rates add 10 wins and 10 losses. Lifetime AI growth carries over from Lv.2 at 25 games to Lv.999 at 10,000.</p>
+    <p>MY SEASON tracks your goals and badges. Clearing browser data loses access to your anonymous profile.</p>
+  </article>
+  <form method="dialog"><button>OK</button></form>
+</dialog>
+
+<script src="./sky.js"></script>
+<script src="./records.js?v=16"></script>
 <script>
   "use strict";
 
@@ -311,6 +367,29 @@
   let level = 1;
   let mode = "ready";
   let ai = null;
+  const guide = document.querySelector("#guide");
+  const guideOpen = document.querySelector("#guide-open");
+  const language = document.querySelector("#language");
+  function setGuideLanguage(korean) {
+    guide.querySelector('[lang="ko"]').hidden = !korean;
+    guide.querySelector('[lang="en"]').hidden = korean;
+    language.textContent = korean ? "English" : "한국어";
+    guide.scrollTop = 0;
+  }
+  setGuideLanguage(navigator.language.startsWith("ko"));
+  language.onclick = () => setGuideLanguage(guide.querySelector('[lang="ko"]').hidden);
+  guideOpen.onclick = () => {
+    guide.showModal();
+    guide.scrollTop = 0;
+  };
+  const echoAction = document.querySelector("#echo-action");
+  const echoInfo = document.querySelector("#echo-info");
+  const impact = document.querySelector("#impact");
+  const rivalGrid = document.querySelector("#rival-board");
+  let echo = false;
+  let targets = new Set();
+  let chain = 0;
+  let streak = 0;
   let incoming = 0;
   let result = "GAME OVER";
   let gravityElapsed = 0;
@@ -337,7 +416,7 @@
   }
 
   function renderDuelRecord() {
-    duelRecord.textContent = `YOU: ${record.wins} W / ${record.losses} L`;
+    duelRecord.textContent = `${record.wins}W / ${record.losses}L`;
   }
 
   function enableAudio() {
@@ -378,6 +457,8 @@
     let beat = 0;
     const playBeat = () => {
       if (audio.context.state !== "running") return;
+      if (layout.classList.contains("danger")) tone(147, 0.12, 0.09, "sawtooth", 0.1);
+      if (beat % 4 === 3) tone(melody[beat] * 1.5, 0.13, 0.025, "sine", 0.11);
       tone(melody[beat], 0.21, 0.065, "triangle");
       if (beat % 2 === 0) tone(bass[Math.floor(beat / 4)], 0.27, 0.105, "sine");
       if (beat % 4 === 0) tone(58, 0.13, 0.09, "sine");
@@ -463,6 +544,7 @@
     const x = active.x + dx;
     const y = active.y + dy;
     if (!fits(active.shape, x, y)) return false;
+    if (dx) tone(290, 0.04, 0.025, "sine");
     active.x = x;
     active.y = y;
     advanceGlyphs();
@@ -488,7 +570,17 @@
     for (const cell of piece.shape) {
       grid[piece.y + cell.y][piece.x + cell.x] = { type: cell.type, glyph: cell.glyph };
     }
-    const remaining = grid.filter(row => row.some(cell => cell === null));
+    const live = grid === board || grid === ai?.board;
+    const removed = [];
+    const remaining = grid.filter((row, index) => {
+      if (row.includes(null)) return true;
+      if (live && index >= hiddenRows) removed.push(index - hiddenRows);
+      return false;
+    });
+    if (live && removed.length) {
+      if (grid === board) arenaFX.clear(boardElement, ai ? rivalGrid : scoreElement, removed);
+      else arenaFX.clear(rivalGrid, boardElement, removed);
+    }
     const cleared = height - remaining.length;
     grid.splice(0, height, ...Array.from({ length: cleared }, emptyRow), ...remaining);
     return cleared;
@@ -521,6 +613,11 @@
       renderDuelRecord();
     }
     setMode("over");
+    if (message === "YOU WIN") arenaFX.victory();
+    if (echo) {
+      impact.textContent = "ECHO · " + score + " PTS";
+      return;
+    }
     window.dispatchEvent(new CustomEvent("ascii-drop-finished", {
       detail: {
         id: matchId,
@@ -543,8 +640,58 @@
     if (ai) rivalAttack.textContent = `INCOMING +${ai.incoming}`;
   }
 
+  // Resonance spreads through adjacent blocks of the same color, then columns settle.
+  function resonate() {
+    const landed = active.shape.map(cell => (active.y + cell.y) * width + active.x + cell.x);
+    const hits = landed.filter(index => targets.has(index));
+    chain = hits.length ? chain + 1 : 0;
+    for (const cell of active.shape) {
+      board[active.y + cell.y][active.x + cell.x] = { type: cell.type, glyph: cell.glyph };
+    }
+    if (hits.length) {
+      const blast = new Set();
+      for (const hit of hits) {
+        for (const delta of [-width, width, -1, 0, 1]) {
+          if (Math.abs(hit % width - (hit + delta) % width) <= 1) blast.add(hit + delta);
+        }
+      }
+      for (const index of blast) {
+        const row = Math.floor(index / width);
+        const col = index % width;
+        const type = board[row]?.[col]?.type;
+        if (!type) continue;
+        for (const neighbor of [index-1, index+1, index-width, index+width]) {
+          const x = neighbor % width;
+          if (Math.abs(x-col) <= 1 && board[Math.floor(neighbor/width)]?.[x]?.type === type) blast.add(neighbor);
+        }
+        board[row][col] = null;
+      }
+      for (let x=0; x<width; x++) {
+        const stack = board.map(row=>row[x]).filter(Boolean);
+        for (let y=height-1; y>=0; y--) board[y][x] = stack.pop() ?? null;
+      }
+      arenaFX.clear(boardElement, echoInfo, [...new Set(hits.map(i=>Math.floor(i/width)-hiddenRows))]);
+    }
+    if (hits.length) {
+      score += hits.length * 150 * chain;
+      tone(740, .24, .11, "sine");
+    }
+    const cleared = place(board, {shape: []});
+    targets.clear();
+    for (const index of landed) {
+      const col = width - 1 - index % width;
+      const top = board.findIndex(row => row[col]);
+      const row = (top < 0 ? height : top) - 1;
+      if (row >= hiddenRows) targets.add(row * width + col);
+    }
+    echoInfo.textContent = "ECHO ×" + chain + " · HIT @ NEXT";
+    return cleared;
+  }
+
   function lock() {
-    const cleared = place(board, active);
+    const cleared = echo ? resonate() : place(board, active);
+    streak = cleared ? streak + 1 : 0;
+    if (streak > 1) tone(440 * 2 ** (Math.min(streak,8)/12), .22, .12, "sine");
     score += rowPoints[cleared] * level;
     lines += cleared;
     level = 1 + Math.floor(lines / 10);
@@ -582,7 +729,9 @@
   }
 
   function hardDrop() {
+    const from = cells[Math.max(0,active.y-hiddenRows)*width+active.x+active.shape[0].x];
     while (move(0, 1)) score += 2;
+    arenaFX.fall(from, cells[(active.y+active.shape[0].y-hiddenRows)*width+active.x+active.shape[0].x]);
     lock();
   }
 
@@ -607,6 +756,21 @@
 
   function renderBoard() {
     renderGrid(board, active, cells);
+    layout.classList.toggle("danger", mode === "playing" && board.slice(0,7).some(row => row.some(Boolean)));
+    if (!active || mode !== "playing") return;
+    let landing = active.y;
+    while (fits(active.shape, active.x, landing+1)) landing++;
+    for (const cell of active.shape) {
+      const tile = cells[(landing+cell.y-hiddenRows)*width+active.x+cell.x];
+      if (tile && !tile.classList.contains("filled")) tile.classList.add("ghost");
+    }
+    for (const index of targets) {
+      const tile = cells[index-hiddenRows*width];
+      if (tile && !tile.classList.contains("filled")) {
+        tile.classList.add("echo-target");
+        tile.textContent = "@";
+      }
+    }
   }
 
   function spawnAi() {
@@ -764,6 +928,11 @@
 
   function setMode(value) {
     mode = value;
+    document.body.dataset.mode = mode;
+    guideOpen.hidden = mode === "playing" || mode === "over";
+    echoAction.hidden = mode === "playing" || mode === "paused";
+    if (mode !== "playing") layout.classList.remove("danger");
+    if (mode === "playing" && active) renderBoard();
     layout.classList.toggle("playing", mode === "playing");
     swipe = null;
     lastTap = null;
@@ -799,7 +968,15 @@
     incoming = 0;
   }
 
-  function start(duelSettings = null) {
+  function start(duelSettings = null, orbit = false) {
+    echo = orbit;
+    chain = streak = 0;
+    targets.clear();
+    echoInfo.hidden = !echo;
+    echoInfo.textContent = "ECHO · Land on @ next turn to clear linked colors";
+    impact.textContent = "";
+    impact.classList.remove("award");
+    arenaFX.jump();
     matchId = crypto.randomUUID();
     enableAudio();
     resetPlayer();
@@ -815,6 +992,7 @@
     setMode("playing");
     spawn();
     if (ai) {
+      window.showEvolution?.(ai);
       rivalLevel.textContent = `Lv.${ai.level}`;
       rivalLines.textContent = "LINES 0";
       renderDuelRecord();
@@ -855,6 +1033,8 @@
   });
   duelAction.addEventListener("click", async () => {
     enableAudio();
+    guideOpen.disabled = true;
+    echoAction.disabled = true;
     duelAction.disabled = true;
     action.disabled = true;
     duelLabel.textContent = "LOADING AI…";
@@ -865,13 +1045,20 @@
     } finally {
       duelLabel.textContent = "VS AI";
       duelAction.removeAttribute("aria-busy");
+      guideOpen.disabled = false;
+      echoAction.disabled = false;
       duelAction.disabled = false;
       action.disabled = false;
     }
   });
+  echoAction.addEventListener("click", () => start(null, true));
   exitAction.addEventListener("click", () => {
     if (mode !== "paused") return;
     matchId = null;
+    echo = false;
+    targets.clear();
+    echoInfo.hidden = true;
+    impact.textContent = "";
     ai = null;
     resetPlayer();
     layout.classList.remove("duel");
@@ -898,6 +1085,7 @@
     if (document.hidden && mode === "playing") setMode("paused");
   });
   document.addEventListener("keydown", event => {
+    if (guide.open) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === "KeyP" && !event.repeat) {
       togglePause();
@@ -1016,78 +1204,6 @@
   board = Array.from({ length: height }, emptyRow);
   renderBoard();
   requestAnimationFrame(animate);
-
-  const texture = document.querySelector("#texture");
-  const brush = texture.getContext("2d");
-  const field = document.querySelector(".field");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const textureStyles = [
-    { color: "#9bdc70", marks: "|/\\|:'", run: 1, speed: 3.6 },
-    { color: "#6baaf2", marks: "~~~---..:", run: 7, speed: 2.1 },
-    { color: "#edb362", marks: "..::++==", run: 3, speed: 1.4 },
-    { color: "#b6c0da", marks: "..:#=|", run: 2, speed: 2.8 }
-  ];
-
-  function paintTexture(seconds) {
-    const { clientWidth, clientHeight } = texture;
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    const pixelWidth = Math.round(clientWidth * scale);
-    const pixelHeight = Math.round(clientHeight * scale);
-    if (texture.width !== pixelWidth || texture.height !== pixelHeight) {
-      texture.width = pixelWidth;
-      texture.height = pixelHeight;
-    }
-    brush.setTransform(scale, 0, 0, scale, 0, 0);
-    brush.clearRect(0, 0, clientWidth, clientHeight);
-    brush.font = "11px Consolas, monospace";
-    const bounds = field.getBoundingClientRect();
-    for (let y = 0; y < clientHeight / 13; y++) {
-      const top = y * 13 + 10;
-      for (let x = 0; x < clientWidth / 8; x++) {
-        const left = x * 8;
-        const band = Math.floor(x / 15 + y / 17 + Math.sin(x * 0.17));
-        const style = textureStyles[band % textureStyles.length];
-        const row = y - seconds * style.speed;
-        const wave = Math.sin(x * 0.11 + row * 0.17) + Math.cos(x * 0.043 - row * 0.21);
-        if (Math.abs(wave) < 0.55) continue;
-        const seed = Math.abs(Math.floor(x / style.run) * 13 + Math.floor(row / 2) * 17);
-        const underBoard = left >= bounds.left && left < bounds.right &&
-          top >= bounds.top && top < bounds.bottom;
-        brush.fillStyle = style.color;
-        brush.globalAlpha = Math.min(0.5, Math.abs(wave) * 0.27) * (underBoard ? 0.14 : 1);
-        brush.fillText(style.marks[seed % style.marks.length], left, top);
-      }
-    }
-  }
-
-  if (brush) {
-    let textureFrame = 0;
-    let lastPaint = -Infinity;
-
-    function animateTexture(now) {
-      if (now - lastPaint >= 90) {
-        paintTexture(now / 1000);
-        lastPaint = now;
-      }
-      textureFrame = requestAnimationFrame(animateTexture);
-    }
-
-    function syncTextureMotion() {
-      cancelAnimationFrame(textureFrame);
-      lastPaint = -Infinity;
-      paintTexture(0);
-      if (!reducedMotion.matches) textureFrame = requestAnimationFrame(animateTexture);
-    }
-
-    function redrawTexture() {
-      paintTexture(reducedMotion.matches ? 0 : performance.now() / 1000);
-    }
-
-    window.addEventListener("resize", redrawTexture);
-    window.addEventListener("scroll", redrawTexture, { passive: true });
-    reducedMotion.addEventListener("change", syncTextureMotion);
-    syncTextureMotion();
-  }
 
   if (window.isSecureContext && location.protocol !== "file:" && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").then(() => navigator.serviceWorker.ready).then(() => {

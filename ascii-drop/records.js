@@ -8,6 +8,7 @@
   const memoryQueue = new Map();
   let client;
   let syncing = false;
+  let rejected = false;
   let retry;
   let country;
   let countryDetection;
@@ -38,6 +39,7 @@
       const code = (await response.text()).match(/^loc=([A-Z]{2})$/m)?.[1];
       if (code && code !== "XX" && code !== "T1") {
         country = code;
+        renderSeason();
         localStorage.setItem(countryKey, code);
       }
     } catch {
@@ -87,10 +89,16 @@
     return response;
   }
 
+  const browserKey = "ascii-drop-visitor";
+  let browserId = crypto.randomUUID();
+  try {
+    browserId = localStorage.getItem(browserKey) || browserId;
+    localStorage.setItem(browserKey,browserId);
+  } catch {}
   function logVisit() {
     if (!navigator.onLine || visitRequest) return;
     visitRequest = (countryDetection ??= detectCountry()).then(() =>
-      publicRpc("ascii_drop_log_visit", { visit_id: visitId, country_code: country ?? null })
+      publicRpc("arena_visit", {browser_id: browserId, visit_id: visitId, country_code: country ?? null })
     ).catch(() => {
       visitRequest = undefined;
     });
@@ -138,15 +146,26 @@
     return pending;
   }
 
-  async function upload() {
-    const matches = pendingMatches();
-    if (!matches.size) return;
+  let connecting;
+  async function connect() {
+    if (client) return;
+    if (!connecting) connecting = openClient().finally(()=>{ connecting=null; });
+    await connecting;
+  }
+
+  async function openClient() {
     if (!client) {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm");
       client = createClient(projectUrl, publishableKey, {
         auth: { storageKey: "ascii-drop-auth-v1", detectSessionInUrl: false }
       });
     }
+  }
+
+  async function upload() {
+    const matches = pendingMatches();
+    if (!matches.size) return;
+    await connect();
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
     if (!data.session) {
@@ -157,7 +176,12 @@
     for (const match of matches.values()) {
       const { error: saveError } = await client.from("ascii_drop_matches")
         .upsert(match, { onConflict: "id", ignoreDuplicates: true });
-      if (saveError) throw saveError;
+      if (saveError && saveError.code !== "23514") throw saveError;
+      if (saveError) rejected = true;
+      else if (match.mode === "duel") {
+        await readPersonal(match.id);
+        void loadSeason();
+      }
       memoryQueue.delete(match.id);
       try {
         localStorage.removeItem(queuePrefix + match.id);
@@ -169,6 +193,7 @@
 
   async function sync() {
     if (syncing || !pendingMatches().size) return;
+    rejected = false;
     status.textContent = "RECORD PENDING SYNC";
     if (!navigator.onLine) return;
 
@@ -181,6 +206,7 @@
         await upload();
       }
       status.textContent = pendingMatches().size ? "RECORD PENDING SYNC" : "RECORD SYNCED";
+      if (rejected) status.textContent = "INVALID MATCH · RECORD REJECTED";
       void showCountryResults();
     } catch {
       status.textContent = "RECORD PENDING SYNC";
@@ -192,6 +218,7 @@
 
   window.addEventListener("ascii-drop-finished", ({ detail: match }) => {
     if (match.mode === "duel" && !Object.hasOwn(match, "country")) match.country = country ?? null;
+    latestGame=match.id;
     memoryQueue.set(match.id, match);
     try {
       localStorage.setItem(queuePrefix + match.id, JSON.stringify(match));
@@ -204,8 +231,168 @@
     countryDetection = detectCountry();
     logVisit();
     void sync();
+    void loadSeason();
+    void readPersonal();
     void showCountryResults();
   });
+  const byId = id => document.getElementById(id);
+  const seasonCache = 'ascii-drop-season-cache';
+  let season;
+  let personal = [];
+  let latestGame;
+  let personalRequest = 0;
+  const goals = [
+    ['FIRST CONTACT',1], ['HUNTER',10], ['ACE',50], ['COMMANDER',100],
+    ['SURVIVOR',30], ['NATIONAL HERO',1]
+  ];
+
+  function progress(row, name) {
+    if (name === 'SURVIVOR') return row.best;
+    if (name === 'NATIONAL HERO') return Number(row.hero);
+    return row.wins;
+  }
+
+  function badges(history) {
+    return history.flatMap(row => goals.filter(([name,n]) => progress(row,name)>=n)
+      .map(([name]) => row.season.slice(0,7)+' · '+name));
+  }
+
+  function renderMissions() {
+    const box = byId('missions');
+    const current = personal.find(row=>row.season===season?.season) || {wins:0,best:0};
+    box.replaceChildren();
+    for (const [name,n] of goals) {
+      const line=document.createElement('div');
+      line.className='mission';
+      const title=document.createElement('strong');
+      title.textContent=name;
+      const value=document.createElement('span');
+      value.textContent=name==='NATIONAL HERO' ? 'Finish top 3 · country' :
+        Math.min(progress(current,name),n)+' / '+n+(name==='SURVIVOR'?' lines in one duel':' wins');
+      line.append(title,value);
+      box.append(line);
+    }
+    const hall=document.createElement('p');
+    hall.textContent='BADGES · '+(badges(personal).join(' / ') || 'Win your first duel');
+    box.append(hall);
+  }
+
+  function renderSeason(stale=false) {
+    if (!season) return;
+    const home=season.countries.find(row=>row.country===country);
+    const end=new Date(season.season+'T00:00:00Z');
+    end.setUTCMonth(end.getUTCMonth()+1);
+    const days=Math.max(0,Math.ceil((end-Date.now())/86400000));
+    byId('season-clock').textContent=season.season.slice(0,7)+' · '+(stale?'CACHED':days+'D LEFT');
+    byId('home-country').textContent=(country || '—')+' · '+(home?.rank?'#'+home.rank:'UNRANKED')+' · AI Lv.'+(home?.level||1);
+    const box=byId('rank-list');
+    const goal=document.createElement('p');
+    const played=(home?.wins||0)+(home?.losses||0);
+    goal.textContent=played<10 ? 'COUNTRY GOAL · '+played+'/10 duels to qualify' : 'COUNTRY GOAL · TOP 3 / #'+home.rank;
+    const table=document.createElement('table');
+    const head=table.createTHead().insertRow();
+    for (const title of ['Team','W','L','Win %','Adj %','AI']) {
+      const th=document.createElement('th');
+      th.textContent=title;
+      head.append(th);
+    }
+    const body=table.createTBody();
+    for (const row of season.countries) {
+      if (!row.wins && !row.losses) continue;
+      const tr=body.insertRow();
+      if (row.country===country) tr.className='home';
+      for (const value of [row.rank?'#'+row.rank+' '+row.country:'— '+row.country,row.wins,row.losses,row.raw,row.adjusted,row.level]) {
+        tr.insertCell().textContent=value;
+      }
+    }
+    box.replaceChildren(goal,table);
+    if (!body.rows.length) box.append('No duels this month yet.');
+    renderMissions();
+  }
+
+  window.showEvolution = opponent => {
+    const box=byId('evolution');
+    const home=season?.countries.find(row=>row.country===opponent.country);
+    box.replaceChildren();
+    if (!home || home.level!==opponent.level) return;
+    if (home.level===999) { box.textContent='MAX'; return; }
+    const threshold=level=>level===1?0:25+Math.ceil((level-2)*9975/997);
+    const start=threshold(home.level);
+    const bar=document.createElement('progress');
+    bar.max=threshold(home.level+1)-start;
+    bar.value=home.total-start;
+    box.append(bar,bar.value+'/'+bar.max+' NEXT');
+  };
+
+  let loadingSeason;
+  function loadSeason() {
+    if (loadingSeason) return loadingSeason;
+    loadingSeason=(async()=>{
+      try {
+        const response=await publicRpc('arena_season',{},4500);
+        season=await response.json();
+        renderSeason();
+        try { localStorage.setItem(seasonCache,JSON.stringify(season)); } catch {}
+      } catch {
+        if (season) renderSeason(true);
+        else byId('rank-list').textContent='Ranking unavailable offline';
+      } finally { loadingSeason=null; }
+    })();
+    return loadingSeason;
+  }
+
+  async function readPersonal(id=null) {
+    const request=++personalRequest;
+    try {
+      if (!client) {
+        if (!localStorage.getItem('ascii-drop-auth-v1')) return;
+        await connect();
+      }
+      const {data,error}=await client.rpc('arena_personal',{game_id:id});
+      if (error || request!==personalRequest) return;
+      const prior=badges(personal);
+      personal=data.history;
+      renderMissions();
+      const earned=badges(personal).filter(value=>!prior.includes(value));
+      const impact=byId('impact');
+      if (id && id===latestGame && data.impact && document.body.dataset.mode==='over') {
+        const {before,after,country:team}=data.impact;
+        const rank=after ? (before?'#'+before:'—')+' → #'+after : 'QUALIFYING';
+        impact.textContent=(team?team+' '+rank:'')+(earned.length?' ★ '+earned.map(v=>v.slice(10)).join(' · '):'');
+        if (earned.length) impact.classList.add('award');
+      }
+      try { localStorage.setItem('ascii-drop-badges',JSON.stringify(personal)); } catch {}
+    } catch {
+      // Offline players retain their last confirmed season.
+    }
+  }
+
+  for (const button of document.querySelectorAll('.season-links button')) {
+    button.addEventListener('click',()=>{
+      const open=button.getAttribute('aria-expanded')!=='true';
+      for (const item of document.querySelectorAll('.season-links button')) {
+        const selected=item===button && open;
+        item.setAttribute('aria-expanded',String(selected));
+        byId(item.getAttribute('aria-controls')).hidden=!selected;
+      }
+      if (open) {
+        void loadSeason();
+        void readPersonal();
+        button.scrollIntoView({block:'nearest'});
+      }
+    });
+  }
+  try {
+    season=JSON.parse(localStorage.getItem(seasonCache));
+    personal=JSON.parse(localStorage.getItem('ascii-drop-badges')) || [];
+  } catch {}
+  renderMissions();
+  if (season) renderSeason(true);
+  void loadSeason();
+  void readPersonal();
+  setInterval(()=>{
+    if (!document.hidden && navigator.onLine && document.body.dataset.mode!=='playing') void loadSeason();
+  },30000);
   logVisit();
   void sync();
 })();

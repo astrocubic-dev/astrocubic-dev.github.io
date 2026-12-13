@@ -1,9 +1,9 @@
 "use strict";
 
 const prefix = "ascii-drop-offline-";
-const cacheName = prefix + "v15";
+const cacheName = prefix + "v16";
 const shell = new URL("./index.html", self.registration.scope).href;
-const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=10", "./icon-192.png", "./icon-512.png"]
+const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=16", "./sky.js", "./arena.css", "./icon-192.png", "./icon-512.png"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {

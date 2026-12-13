@@ -1,0 +1,114 @@
+body { background: #040714; color: #e2f4ff; }
+main { width: min(100%, 820px); padding-top: clamp(14px,4vh,42px); }
+h1 { width: fit-content; margin: 0 auto 20px; color: #9bffde; text-shadow: 0 0 12px #37efbf88; font-size: min(2.6vw,16px); }
+.layout { justify-content: center; }
+.layout .field, aside, #rival { background: #050916e8; }
+#rival { color: #ffc7ac; }
+#rival h2 { color: #ffad87; }
+.filled { text-shadow: 0 0 8px color-mix(in srgb, currentColor 55%,transparent); }
+.ghost { color: #8dc9fa80; outline: 1px dashed #97c3ff61; outline-offset: -2px; }
+#season-bar, .season-links, .mission { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#season-bar, .season-links, .season-panel { max-width: 580px; margin: 0 auto; }
+#season-bar { font-size: clamp(10px,2.7vw,13px); padding: 10px 0; border-block: 1px solid #819bdc50; color: #b7d5ff; }
+#home-country { color: #97ffdf; }
+#season-clock { text-align:right; }
+#impact { color: #ffe092; font-size:12px; max-width: 22ch; margin: auto; }
+#impact:empty { display:none; }
+#evolution { display:block; font-size:10px; color:#ffcca9; margin: 5px 0; }
+#evolution progress { display:block; width:100%; height:5px; accent-color:#ffae82; }
+body[data-mode=ready] .layout { display:block; }
+body[data-mode=ready] .field { width:100%; height:clamp(285px,49svh,510px); background:transparent; }
+body[data-mode=ready] :is(.field > :not(#overlay),aside) { display:none; }
+body[data-mode=ready] #overlay { background:transparent; inset:0; align-content:end; padding-bottom:20px; }
+body[data-mode=ready] #status { text-shadow: 0 0 9px #4affcd; justify-self:center; }
+#duel-action { border: 1px solid #83ffdc; background:#08232df5; box-shadow:0 0 24px #2ffcc52b,inset 0 0 18px #34e2c827; }
+body[data-mode=ready] #duel-action { min-width: min(220px,75cqi); padding: 14px; }
+body[data-mode=ready] #action { order: 2; font-size:14px; }
+.season-links { margin-top:16px; border-block:1px solid #889fd54d; }
+.season-links button { flex:1; font-size:clamp(10px,2.8vw,14px); text-align:center; padding:14px 0; }
+.season-links button[aria-expanded=true] { color:var(--green); background:#14303d; }
+.season-panel { background:#080f21f5; font-size:12px; line-height:1.6; padding:12px; }
+.season-panel p { margin:6px 0; color:#b9cceb; }
+.mission { border-bottom:1px solid #27374d; padding:8px 0; }
+.mission strong { color:#93ffdb; }
+.mission span:last-child { text-align:right; }
+#rank-list { overflow:auto; }
+#rank-list table { width:100%; text-align:right; font-size:11px; border-spacing:4px 9px; }
+#rank-list td:first-child { text-align:left; }
+#rank-list .home { color:#9affd0; }
+#country-results, main > .controls { margin:10px auto 0; max-width:580px; }
+#record-status:empty { display:none; }
+#offline-status { font-size:10px; letter-spacing:2px; }
+#effects { position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+#effects i { position:absolute; font:bold 13px monospace; color:var(--spark); text-shadow:0 0 7px currentColor; }
+@media (prefers-reduced-motion:no-preference) {
+  .danger .field { animation:warning 1s ease-in-out infinite alternate; }
+  @keyframes warning { to { box-shadow:inset 0 0 22px #ff39564d,0 0 16px #ff395671; } }
+  .award { animation:award .6s ease-out; }
+  @keyframes award { from { transform:scale(.8); opacity:.25; } }
+}
+@media(max-width:600px) {
+  main { padding-inline:10px; }
+  .layout.duel { --cell:clamp(16px,min(calc((100vw - 110px)/10.6),calc((100svh - 166px)/17)),32px); }
+  .duel > aside { grid-template-columns: 1fr 2fr; min-height:120px; padding:4px; }
+  .duel dl { grid-template-columns: repeat(3,1fr); }
+  .duel #pause { display:none; }
+  .duel #sound { justify-self:start; font-size:12px; }
+  .duel .panel::before { display:none; }
+  .duel #next { font-size:12px; }
+  .duel #player-attack { grid-column:1/-1; }
+}
+@media(orientation:landscape) and (max-height:600px) and (any-pointer:coarse) {
+  .layout.duel { grid-template-columns:max-content 130px 76px; }
+  .duel > aside { grid-column:2; grid-row:1; display:flex; flex-direction:column; }
+  .duel #rival { grid-column:3; }
+  html.mobile-playing #mobile-pause { right:calc(50% - 120px - var(--cell)*5.25); }
+  body[data-mode=ready] .field { height:210px; }
+  body[data-mode=ready] #overlay { align-content:center; }
+}
+.echo-target { color:#ffdc74; font-size:calc(var(--cell)*.68); text-shadow:0 0 8px #ffab42; }
+#echo-action, #echo-info { color:#ffdc90; font-size:12px; }
+body[data-mode=playing] .season-links, body[data-mode=playing] .season-panel { display:none; }
+body[data-mode=ready] #status { width:max-content; }
+body[data-mode=ready] #duel-action { justify-self:center; }
+.phone:not(.duel) #mobile-pause { top:0; right:0; background:#071329; }
+@media(max-width:600px) {
+  html.mobile-playing .phone:not(.duel) { padding-top:44px; --cell:min(7.6vw,calc((100svh - 200px)/17)); }
+  .phone:not(.duel) .field { justify-self:center; }
+}
+@media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse) {
+  main { padding-top:8px; }
+  h1 { font-size:9px; margin-bottom:6px; }
+  body[data-mode=ready] #overlay { gap:6px; padding:0; }
+  body[data-mode=ready] #duel-action { padding:6px 12px; }
+  body[data-mode=ready] .start-ascii, body[data-mode=ready] #status .status-ascii { font-size:7px; }
+  html.mobile-playing .layout:not(.duel) { --cell:min(30px,calc((100svh - 24px)/17)); }
+  .phone aside { gap:4px; font-size:12px; }
+  .phone aside .panel::before { display:none; }
+  .phone aside dl { gap:4px; }
+  .phone aside dd { font-size:16px; }
+}
+#duel-record { font-variant-numeric:tabular-nums; }
+#echo-info { grid-column:1/-1; }
+#impact { line-height:1.3; }
+#overlay { gap:8px; }
+@media(max-height:520px) {
+  #overlay { padding-block:4px; gap:3px; }
+  #overlay button { font-size:12px; padding-block:5px; }
+}
+#guide-open { font-size:12px; color:#b5daff; order:3; }
+#guide { width:min(92vw,510px); max-height:82svh; background:#080f21; color:#d1dff4;
+  padding:18px; border:1px solid #537a90; border-radius:8px; overscroll-behavior:contain; }
+#guide::backdrop { background:#02050be8; }
+#guide h2 { margin:6px 0; font-size:18px; color:var(--green); }
+#guide h3 { color:#9affe3; font-size:15px; margin:20px 0 4px; }
+#guide p { font-size:14px; line-height:1.65; margin:6px 0; word-break:keep-all; }
+#guide pre { color:#ffda84; font-size:min(2.5vw,14px); }
+#guide form:first-child { float:right; position:sticky; top:0; background:#080f21; }
+#guide button { font-size:13px; }
+body[data-mode=ready] #overlay { padding-block:0; gap:6px; }
+body[data-mode=ready] .field { min-height:300px; }
+@media (orientation:landscape) and (max-height:600px) {
+  body[data-mode=ready] .field { min-height:230px; }
+  body[data-mode=ready] #overlay { gap:2px; }
+}
