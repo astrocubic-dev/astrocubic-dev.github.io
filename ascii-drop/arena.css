@@ -204,3 +204,22 @@ body[data-mode=ready] main > :is(.touch-help,.key-help) { display:none; }
 }
 body[data-mode=ready] .mission-start::before,body[data-mode=ready] .mission-start::after { content:none; }
 body[data-mode=ready] #status { padding:6px 22px; background:radial-gradient(ellipse,#080e22 25%,transparent 75%); }
+
+.mode-art { display:none; }
+body[data-mode=ready] .mission-start:not([aria-busy]) .mode-name {
+  position:relative; width:100%; container-type:inline-size;
+}
+body[data-mode=ready] .mission-start:not([aria-busy]) .mode-name > :first-child {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+body[data-mode=ready] .mission-start:not([aria-busy]) .mode-art {
+  display:block; white-space:pre; font:bold min(3.4cqi,11px)/1 "Courier New",monospace;
+  text-align:left; width:fit-content; margin:auto; text-shadow:0 0 6px currentColor;
+}
+@media(max-width:600px) and (orientation:portrait) {
+  body[data-mode=ready] .mission-start:not([aria-busy]) .mode-art { margin:3px 0; }
+}
+html:has(body[data-mode=playing]),body[data-mode=playing],body[data-mode=playing] * {
+  touch-action:none; overscroll-behavior:none; -webkit-user-select:none; user-select:none;
+}
+body[data-mode=playing] button:disabled { pointer-events:none; }

@@ -157,7 +157,7 @@
     aside button { grid-column: 1 / -1; }
   }
 </style>
-<link rel="stylesheet" href="./arena.css?v=18">
+<link rel="stylesheet" href="./arena.css?v=20">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -197,7 +197,11 @@
       V  |  V
          *</span>
           <span class="route">SEASON / 01</span>
-          <span id="duel-label">VS AI</span>
+          <span class="mode-name"><span id="duel-label">VS AI</span><span class="mode-art" aria-hidden="true">#   #  ###    ##  ###
+#   # #      #  #  #
+#   #  ##    ####  #
+ # #     #   #  #  #
+  #   ###    #  # ###</span></span>
           <span class="goal">Send lines. Outlast the AI.</span>
           <span class="go">[ START &gt; ]</span>
         </button>
@@ -212,7 +216,11 @@
   +      ~~~    *
           .</span>
           <span class="route">DAILY / 02</span>
-          <span id="echo-label">ORBIT ECHO</span>
+          <span class="mode-name"><span id="echo-label">ORBIT ECHO</span><span class="mode-art" aria-hidden="true"> ##  ###  ###  ### #####   ####  ### #  #  ##
+#  # #  # #  #  #    #     #    #    #  # #  #
+#  # ###  ###   #    #     ###  #    #### #  #
+#  # # #  #  #  #    #     #    #    #  # #  #
+ ##  #  # ###  ###   #     ####  ### #  #  ##</span></span>
           <span class="goal">Chase a ghost in 90s.</span>
           <span class="go">[ START &gt; ]</span>
         </button>
@@ -264,7 +272,7 @@
   <section id="missions" class="season-panel" hidden></section>
   <p class="controls key-help"><kbd>LEFT / RIGHT</kbd> Move | <kbd>UP</kbd> Rotate | <kbd>DOWN</kbd> Soft drop<br>
     <kbd>SPACE</kbd> Hard drop | <kbd>P</kbd> Pause</p>
-  <p class="controls touch-help">Swipe LEFT / RIGHT: Move | UP: Rotate<br>
+  <p class="controls touch-help">Swipe anywhere: LEFT / RIGHT to move | UP: Rotate<br>
     Swipe DOWN: Soft drop | Double tap: Hard drop</p>
   <p class="controls" id="offline-status" role="status" hidden>OFFLINE READY</p>
   <p class="controls" id="record-status" role="status"></p>
@@ -286,7 +294,7 @@
     <h3>블록을 쌓아 가로줄을 완성하세요</h3>
     <p>빈칸 없이 채운 줄은 사라집니다. 점선은 블록이 떨어질 자리입니다. 새 블록이 들어올 공간이 없으면 경기가 끝납니다.</p>
     <h3>조작</h3>
-    <p>게임판이나 점수 영역에서 좌우로 밀어 이동하고, 위로 밀어 회전하세요. 아래로 밀면 빠르게 내려갑니다. 두 번 탭하면 즉시 떨어집니다.</p>
+    <p>게임 중 화면 어디에서나 좌우로 밀어 이동하고, 위로 밀어 회전하세요. 아래로 밀면 빠르게 내려갑니다. 두 번 탭하면 즉시 떨어집니다.</p>
     <p>키보드 Left -> 이동 / Up 회전 / Down 내리기 / Space 즉시 낙하 / P 일시정지. RESUME으로 계속하고 EXIT로 기록 없이 나갑니다.</p>
     <h3>VS AI / 상대에게 줄 보내기</h3>
     <p>한 줄을 지우면 상대에게 방해 줄 하나를 보냅니다. INCOMING은 다음 블록이 고정될 때 아래에서 올라올 줄 수입니다. AI가 먼저 막히면 승리합니다. 데스크톱에서는 SOLO로 혼자 연습할 수 있습니다.</p>
@@ -301,7 +309,7 @@
     <h3>Fill a row to clear it</h3>
     <p>The dotted outline shows where your piece will land. Keep space at the top for the next piece.</p>
     <h3>Controls</h3>
-    <p>Swipe on the board or stats. Left and right move, up rotates, down lowers the piece. Double tap to drop instantly.</p>
+    <p>Swipe anywhere during play. Left and right move, up rotates, down lowers the piece. Double tap to drop instantly.</p>
     <p>Keyboard: Left / Right move / Up rotate / Down lower / Space drop / P pause. RESUME continues play. EXIT leaves without a result.</p>
     <h3>VS AI / Send lines</h3>
     <p>Each cleared row sends one obstacle row to your opponent. INCOMING rows rise when you lock your next piece. Win by outlasting the AI. On desktop, choose SOLO to practice.</p>
@@ -350,8 +358,6 @@
   const duelLabel = document.querySelector("#duel-label");
   const exitAction = document.querySelector("#exit-action");
   const layout = document.querySelector(".layout");
-  const playerField = boardElement.closest(".field");
-  const gameInfo = layout.querySelector("aside");
   const phone = matchMedia("(any-pointer: coarse) and (max-width: 600px), (any-pointer: coarse) and (max-height: 600px) and (max-width: 1000px)");
   const mobilePause = document.querySelector("#mobile-pause");
   const root = document.documentElement;
@@ -693,12 +699,14 @@
     if(briefing.open)briefing.close();
     enableAudio();
     echoAction.disabled=action.disabled=duelAction.disabled=guideOpen.disabled=true;
+    echoAction.setAttribute("aria-busy","true");
     echoLabel.textContent='SYNCING...';
     try{
       daily=await Promise.race([window.orbitAPI({}),new Promise((_,fail)=>setTimeout(fail,5500))]);
     }catch{
       daily={day:new Date().toISOString().slice(0,10)};
     }
+    echoAction.removeAttribute("aria-busy");
     echoAction.disabled=action.disabled=duelAction.disabled=guideOpen.disabled=false;
     start(null,true);
   }
@@ -1218,19 +1226,16 @@
     renderBoard();
   });
 
-  layout.addEventListener("pointerdown", event => {
-    if (mode !== "playing" || event.pointerType === "mouse" || !event.isPrimary) return;
-    const target = event.target;
-    const onGameSurface = phone.matches
-      ? playerField.contains(target) || gameInfo.contains(target)
-      : boardElement.contains(target);
-    if (!onGameSurface || target.closest("button")) {
-      lastTap = null;
-      return;
-    }
-    layout.setPointerCapture(event.pointerId);
+  // Keep native taps on controls. Once a drag starts, it belongs to the game.
+  let suppressTap = false;
+  document.addEventListener("pointerdown", event => {
+    if (!event.isPrimary) return;
+    suppressTap = false;
+    if (mode !== "playing" || event.pointerType === "mouse") return;
+    const control = event.target.closest("button, a, input, summary");
+    event.target.setPointerCapture(event.pointerId);
     swipe = {
-      id: event.pointerId, x: event.clientX, y: event.clientY,
+      control, id: event.pointerId, x: event.clientX, y: event.clientY,
       started: event.timeStamp, axis: null, used: 0,
       stride: Math.max(16, boardElement.clientWidth / width)
     };
@@ -1245,6 +1250,7 @@
     const threshold = Math.max(12, gesture.stride * 0.55);
     if (!gesture.axis) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return;
+      suppressTap = true;
       gesture.axis = Math.abs(dx) >= Math.abs(dy) ? "horizontal" : (dy < 0 ? "up" : "down");
       lastTap = null;
     }
@@ -1272,13 +1278,13 @@
     renderBoard();
   }
 
-  layout.addEventListener("pointermove", trackSwipe);
-  layout.addEventListener("pointerup", event => {
+  document.addEventListener("pointermove", trackSwipe);
+  document.addEventListener("pointerup", event => {
     if (!swipe || event.pointerId !== swipe.id) return;
     const gesture = swipe;
     trackSwipe(event);
     swipe = null;
-    if (mode !== "playing" || gesture.axis || event.timeStamp - gesture.started > 260) {
+    if (mode !== "playing" || gesture.control || gesture.axis || event.timeStamp - gesture.started > 260) {
       lastTap = null;
       return;
     }
@@ -1297,13 +1303,20 @@
       lastTap = null;
     }
   }
-  layout.addEventListener("pointercancel", cancelSwipe);
-  layout.addEventListener("lostpointercapture", cancelSwipe);
+  document.addEventListener("pointercancel", cancelSwipe);
+  document.addEventListener("lostpointercapture", cancelSwipe);
+
+  document.addEventListener("click", event => {
+    if (!suppressTap || !event.detail) return;
+    suppressTap = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
 
   // Track the touch from its start so a game-ending hard drop still suppresses Safari's tap action.
   let playTouch = null;
   document.addEventListener("touchstart", event => {
-    if (!phone.matches || mode !== "playing" || event.touches.length !== 1 ||
+    if (mode !== "playing" || event.touches.length !== 1 ||
         event.target.closest("button, a, input, summary")) return;
     playTouch = event.changedTouches[0].identifier;
   }, { passive: true });
