@@ -88,6 +88,7 @@ const topbar =
   (index + 1) +
   "</span></header>";
 function home() {
+  cancelGesture();
   serial++;
   active = false;
   paused = false;
@@ -152,15 +153,15 @@ function home() {
 function guide(ko) {
   const en = [
     "",
-    "Tap to steer away from red X. A broken rail ends the run instantly. Follow the arrow. Collect numbers, then reach A to bank passengers. SKIP the depot for a multiplier. B brakes for 1.5s, K toggles skip. Avoid your tail. The blue-white dots trace a recorded rival.",
-    "Swipe or use arrows. Tap for sonar, hold for a wider pulse. Hold near X to phase through it once for 2.4 seconds. Every sixth step alerts X. It speeds up after each key. Find two keys k and the exit E. After one key, an echo e repeats your actions eight seconds later. Escape fastest with fewer pulses.",
-    "Tap left or right to turn, swipe or use arrows. Leave your territory, loop back and close the line. Cross an enemy trail to cut it. Stars * add 8, gravity stars O add 15 and attract nearby stars. A supernova worth 60 appears with 10s left. Only world matches affect rating.",
+    "Tap anywhere or swipe sideways to change tracks. Swipe up to toggle skipping the next depot, down to brake. Avoid the red X. A broken rail ends the run instantly. Follow the arrow. Collect numbers, then reach A to bank passengers. SKIP the depot for a multiplier. B brakes for 1.5s, K toggles skip. Avoid your tail. The blue-white dots trace a recorded rival.",
+    "Drag anywhere to walk, changing direction without lifting. Tap for sonar, hold for a wider pulse. Hold near X to phase through it once for 2.4 seconds. Every sixth step alerts X. It speeds up after each key. Find two keys k and the exit E. After one key, an echo e repeats your actions eight seconds later. Escape fastest with fewer pulses.",
+    "Swipe anywhere to steer, even without lifting. Tap the left or right half to turn 90 degrees. Leave your territory, loop back and close the line. Cross an enemy trail to cut it. Stars * add 8, gravity stars O add 15 and attract nearby stars. A supernova worth 60 appears with 10s left. Only world matches affect rating.",
   ];
   const kr = [
     "",
-    "빨간 X는 끊긴 선로입니다. 탭으로 방향을 바꾸지 않으면 즉시 탈선합니다. 숫자 역에서 승객을 태우고 A에서 점수를 확정하세요. SKIP으로 안전역을 통과하면 배율이 오릅니다. 꼬리와 충돌하면 미확정 점수를 잃습니다. B는 1.5초 제동, K는 통과 예약입니다. 점선은 실제 기록입니다.",
-    "스와이프나 방향키로 움직이세요. 탭은 짧은 음파, 길게 누르면 넓은 음파가 퍼집니다. 소리를 들은 X가 접근합니다. X와 가까울 때 한 번 길게 누르면 2.4초 동안 통과할 수 있습니다. 여섯 걸음마다 발소리가 들리고 열쇠를 얻을수록 X가 빨라집니다. 열쇠 k 두 개를 모아 E로 탈출하세요. 첫 열쇠를 얻으면 8초 전의 행동을 반복하는 잔상 e가 나타납니다. 시간이 같으면 음파를 적게 쓴 쪽이 이깁니다.",
-    "화면 왼쪽과 오른쪽을 탭해 회전하거나 스와이프와 방향키로 이동합니다. 자기 영토로 돌아와 선을 닫으세요. 상대의 선을 가로지르면 끊을 수 있습니다. 별 *은 8점, 중력별 O는 15점과 별을 끌어당기는 효과가 있습니다. 종료 10초 전 중앙에 60점짜리 초신성이 나타납니다. 세계 대전만 레이팅에 반영됩니다.",
+    "화면 어디서든 탭하거나 좌우로 밀면 선로가 바뀝니다. 위로 밀면 안전역 통과 예약을 켜거나 끄고, 아래로 밀면 제동합니다. 빨간 X는 끊긴 선로입니다. 탭으로 방향을 바꾸지 않으면 즉시 탈선합니다. 숫자 역에서 승객을 태우고 A에서 점수를 확정하세요. SKIP으로 안전역을 통과하면 배율이 오릅니다. 꼬리와 충돌하면 미확정 점수를 잃습니다. B는 1.5초 제동, K는 통과 예약입니다. 점선은 실제 기록입니다.",
+    "어디서든 손가락을 밀어 이동합니다. 손을 떼지 않고 방향을 바꿀 수 있습니다. 탭은 짧은 음파, 길게 누르면 넓은 음파가 퍼집니다. 소리를 들은 X가 접근합니다. X와 가까울 때 한 번 길게 누르면 2.4초 동안 통과할 수 있습니다. 여섯 걸음마다 발소리가 들리고 열쇠를 얻을수록 X가 빨라집니다. 열쇠 k 두 개를 모아 E로 탈출하세요. 첫 열쇠를 얻으면 8초 전의 행동을 반복하는 잔상 e가 나타납니다. 시간이 같으면 음파를 적게 쓴 쪽이 이깁니다.",
+    "화면 어디서든 손을 떼지 않고 원하는 방향으로 미세요. 화면 왼쪽이나 오른쪽을 탭하면 90도 회전합니다. 자기 영토로 돌아와 선을 닫으세요. 상대의 선을 가로지르면 끊을 수 있습니다. 별 *은 8점, 중력별 O는 15점과 별을 끌어당기는 효과가 있습니다. 종료 10초 전 중앙에 60점짜리 초신성이 나타납니다. 세계 대전만 레이팅에 반영됩니다.",
   ];
   main.innerHTML =
     topbar +
@@ -227,6 +228,7 @@ function message(s) {
     "</div>";
 }
 function field() {
+  cancelGesture();
   burst = pulse = null;
   document.body.classList.add("live");
   main.innerHTML =
@@ -236,15 +238,13 @@ function field() {
     btn("audio", muted ? "OFF" : "SFX") +
     (mode === "live" ? "" : btn("pause", "II")) +
     '</header><div class="status" id="stats"></div><pre class="field"></pre><div class="status" id="hint"></div>' +
-    row(
-      train
-        ? btn("S", "SWITCH", "primary") + btn("K", "SKIP") + btn("B", "BRAKE")
-        : btn("L", "◀") +
-            btn("U", "▲") +
-            (hush ? btn("P", "PULSE", "primary") : "") +
-            btn("D", "▼") +
-            btn("R", "▶"),
-    );
+    '<div class="gestures">' +
+    (train
+      ? "TAP switch · ↑ skip · ↓ brake"
+      : hush
+        ? "DRAG move · TAP pulse · HOLD scan"
+        : "SWIPE steer · TAP left / right to turn") +
+    "</div>";
   render();
 }
 let burst = null,
@@ -320,8 +320,7 @@ function render() {
     }
     $("#stats").textContent =
       "PTS " + a.score + "  /  ON BOARD " + a.load + "  ×" + a.multi;
-    $("[data-id=S]").classList.toggle("warning", danger);
-    $("[data-id=S]").textContent = danger ? "! SWITCH" : "SWITCH";
+    $("#hint").classList.toggle("warning", danger);
     $("#hint").textContent =
       (danger ? "X TAP " : "OK ") +
       "^>v<"[dirs[a.turn]] +
@@ -525,6 +524,7 @@ async function start(daily) {
   }, 820);
 }
 function finish() {
+  cancelGesture();
   active = false;
   document.body.classList.remove("live");
   const n = serial,
@@ -762,6 +762,7 @@ function move(k) {
   beep(k === "P" || k === "F" ? 500 : 290, k === "F" ? 0.45 : 0.06);
 }
 function pause() {
+  cancelGesture();
   if (!active || mode === "live") return;
   paused = !paused;
   if (paused) {
@@ -784,10 +785,6 @@ document.addEventListener("click", (e) => {
   if (!id) return;
   if (!sound && window.AudioContext) sound = new AudioContext();
   sound?.resume();
-  if (id.length === 1) {
-    move(id);
-    return;
-  }
   if (id === "practice" && socket) home();
   const actions = {
     home,
@@ -838,39 +835,73 @@ document.addEventListener("click", (e) => {
   };
   actions[id]?.();
 });
-let down;
-document.addEventListener("pointermove", (e) => {
-  if (!down || !hush || e.pointerId !== down[3]) return;
-  const dx = e.clientX - down[0],
-    dy = e.clientY - down[1];
-  if (Math.max(Math.abs(dx), Math.abs(dy)) >= 23) {
-    move(
-      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U",
-    );
-    down = [e.clientX, e.clientY, down[2], e.pointerId, true];
+// Capture on a stable element. The board replaces its glyph nodes every tick.
+let gesture;
+function cancelGesture() {
+  clearTimeout(gesture?.timer);
+  gesture = null;
+}
+function steer(e) {
+  const g = gesture;
+  if (!g || e.pointerId !== g.id || g.used) return;
+  const dx = e.clientX - g.x,
+    dy = e.clientY - g.y;
+  const distance = Math.max(Math.abs(dx), Math.abs(dy));
+  const threshold = g.dragged ? (hush ? 23 : 16) : train ? 24 : 14;
+  if (distance < threshold) return;
+  clearTimeout(g.timer);
+  const dir =
+    Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U";
+  if (train) {
+    move(dir === "U" ? "K" : dir === "D" ? "B" : "S");
+    g.used = true;
+    return;
   }
-});
+  // The train and sky move automatically. Hush takes one step per drag segment.
+  if (hush || g.dir !== dir) move(dir);
+  g.dir = dir;
+  g.dragged = true;
+  g.x = e.clientX;
+  g.y = e.clientY;
+}
 document.addEventListener("pointerdown", (e) => {
-  if (active && !e.target.closest("button,dialog"))
-    down = [e.clientX, e.clientY, Date.now(), e.pointerId];
+  if (
+    !active ||
+    paused ||
+    modal.open ||
+    !e.isPrimary ||
+    e.button !== 0 ||
+    e.target.closest("button,dialog")
+  )
+    return;
+  cancelGesture();
+  main.setPointerCapture(e.pointerId);
+  const g = (gesture = { id: e.pointerId, x: e.clientX, y: e.clientY });
+  if (hush)
+    g.timer = setTimeout(() => {
+      if (gesture !== g || g.dragged) return;
+      g.used = true;
+      move("F");
+    }, 430);
 });
+document.addEventListener("pointermove", steer);
 document.addEventListener("pointerup", (e) => {
-  if (!down || e.pointerId !== down[3]) return;
-  const [x, y, t, , dragged] = down;
-  down = null;
-  if (dragged) return;
-  const dx = e.clientX - x,
-    dy = e.clientY - y;
+  const g = gesture;
+  if (!g || e.pointerId !== g.id) return;
+  if (!g.dragged) steer(e);
+  cancelGesture();
+  if (g.used || g.dragged) return;
   if (train) move("S");
-  else if (Math.max(Math.abs(dx), Math.abs(dy)) > 14)
-    move(
-      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U",
-    );
-  else if (hush) move(Date.now() - t > 430 ? "F" : "P");
+  else if (hush) move("P");
   else if (sky)
-    move("URDL"[(a.players[side].d + (x < innerWidth / 2 ? 3 : 1)) % 4]);
+    move("URDL"[(a.players[side].d + (g.x < innerWidth / 2 ? 3 : 1)) % 4]);
 });
-document.onpointercancel = () => (down = null);
+for (const event of ["pointercancel", "lostpointercapture"]) {
+  document.addEventListener(event, (e) => {
+    if (gesture?.id === e.pointerId) cancelGesture();
+  });
+}
+window.addEventListener("blur", cancelGesture);
 document.onkeydown = (e) => {
   if (!active) return;
   let k = e.key.toUpperCase();

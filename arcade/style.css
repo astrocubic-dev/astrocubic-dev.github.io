@@ -170,6 +170,9 @@ footer {
   margin-top: 22px;
 }
 body.live {
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
   touch-action: none;
   overflow: hidden;
   user-select: none;
@@ -206,16 +209,17 @@ body.live main {
   color: var(--b);
   background: #48203e;
 }
-.live .row {
-  margin: 6px 0;
+.live .gestures {
+  margin: 12px 0 0;
+  color: var(--c);
+  font-size: clamp(11px, 3vw, 14px);
+  line-height: 1.5;
 }
 .status {
   font-size: clamp(10px, 3vw, 14px);
   min-height: 18px;
 }
-.live .row button {
-  height: clamp(42px, 7vh, 62px);
-}
+
 .live .title {
   font-size: min(2.4vw, 12px);
 }
@@ -256,7 +260,7 @@ input {
   }
   .live header,
   .live .status,
-  .live .row {
+  .live .gestures {
     grid-column: 2;
   }
 }
@@ -359,7 +363,7 @@ input {
 }
 @media (max-height: 650px) and (orientation: portrait) {
   .field {
-    font-size: min(5.85vw, calc((100dvh - 174px) / 27.5));
+    font-size: min(5.85vw, calc((100dvh - 142px) / 27.5));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -394,11 +398,10 @@ input {
   color: #ff5244;
   text-shadow: 0 0 10px #f20;
 }
-.live button.warning {
-  background: #ff503c;
-  border-color: #ffb784;
-  color: #160700;
-  box-shadow: 0 0 15px #ff472577;
+.live #hint.warning {
+  color: #ff755e;
+  font-weight: bold;
+  text-shadow: 0 0 9px #ff472577;
 }
 .hush.live .status {
   letter-spacing: 0;
