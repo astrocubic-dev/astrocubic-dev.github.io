@@ -157,7 +157,7 @@
     aside button { grid-column: 1 / -1; }
   }
 </style>
-<link rel="stylesheet" href="./arena.css?v=17">
+<link rel="stylesheet" href="./arena.css?v=18">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -181,15 +181,41 @@
         <h2 id="status">READY</h2>
         <div id="impact" role="status"></div>
         <button id="action" type="button">START SOLO</button>
-        <button id="duel-action" type="button" aria-label="Start VS AI">
+        <button id="duel-action" class="mission-start" type="button" aria-label="Start VS AI">
           <span class="start-ascii" aria-hidden="true"> #### #####  ###  ####  #####
 #       #   #   # #   #   #
  ###    #   ##### ####    #
     #   #   #   # #  #    #
 ####    #   #   # #   #   #</span>
+          <span class="ship" aria-hidden="true">       .   .
+     .:|   |:.
+    /##+---+##\
+  .###=======###.
+ /###  ## ##  ###\
+ |##+=========+##|
+  V  \++###++/  V
+      V  |  V
+         *</span>
+          <span class="route">SEASON / 01</span>
           <span id="duel-label">VS AI</span>
+          <span class="goal">Send lines. Outlast the AI.</span>
+          <span class="go">[ START &gt; ]</span>
         </button>
-        <button id="echo-action" type="button">ORBIT ECHO · 90s</button>
+        <button id="echo-action" class="mission-start" type="button">
+          <span class="ship" aria-hidden="true">    *     .   +
+       .:===:.
+     .+#######:.  _
+    /#######++.-~/
+  .:##++=.-~'  .'
+ /_.-~'  :::: /
+   '---:__..-'
+  +      ~~~    *
+          .</span>
+          <span class="route">DAILY / 02</span>
+          <span id="echo-label">ORBIT ECHO</span>
+          <span class="goal">Chase a ghost in 90s.</span>
+          <span class="go">[ START &gt; ]</span>
+        </button>
         <button id="guide-open" type="button">HOW TO PLAY</button>
         <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
@@ -388,6 +414,11 @@
     guide.showModal();
     guide.scrollTop = 0;
   };
+  const echoLabel=document.querySelector('#echo-label');
+  if(navigator.language.startsWith('ko')){
+    document.querySelector('#duel-action .goal').textContent='줄을 보내 AI를 먼저 막으세요.';
+    document.querySelector('#echo-action .goal').textContent='90초 안에 라이벌을 추월하세요.';
+  }
   const echoAction = document.querySelector("#echo-action");
   const echoInfo = document.querySelector("#echo-info");
   const impact = document.querySelector("#impact");
@@ -666,7 +697,7 @@
     if(briefing.open)briefing.close();
     enableAudio();
     echoAction.disabled=action.disabled=duelAction.disabled=guideOpen.disabled=true;
-    echoAction.textContent='SYNCING…';
+    echoLabel.textContent='SYNCING…';
     try{
       daily=await Promise.race([window.orbitAPI({}),new Promise((_,fail)=>setTimeout(fail,5500))]);
     }catch{
@@ -729,7 +760,7 @@
   }
   async function postOrbit(){
     const id=matchId,final=score;
-    echoAction.textContent='REMATCH';
+    echoLabel.textContent='REMATCH';
     impact.textContent=final+' PTS · '+(daily.ticket?'VERIFYING…':'PRACTICE');
     if(!daily.ticket)return;
     try{
@@ -997,7 +1028,7 @@
     mode = value;
     layout.classList.toggle("orbit",echo);
     race.hidden=bank.hidden=echoInfo.hidden=!(echo&&mode==="playing");
-    echoAction.textContent=echo&&mode==="over"?"REMATCH":"ORBIT ECHO · 90s";
+    echoLabel.textContent=echo&&mode==="over"?"REMATCH":"ORBIT ECHO";
     document.body.dataset.mode = mode;
     guideOpen.hidden = mode === "playing" || mode === "over";
     echoAction.hidden = mode === "playing" || mode === "paused";

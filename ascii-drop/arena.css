@@ -145,3 +145,62 @@ body[data-mode=ready] .field { min-height:300px; }
   html.mobile-playing .layout.orbit.phone { padding-top:42px; --cell:calc((100svh - 56px)/17); }
   .orbit.phone.playing #pause { display:none; }
 }
+
+/* Mode selection */
+.mission-start :is(.ship,.route,.goal,.go) { display:none; }
+body[data-mode=ready] .field { height:auto; min-height:0; }
+body[data-mode=ready] #overlay {
+  position:relative; margin:auto; max-width:580px; padding:clamp(16px,4vh,36px) 0 0;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:stretch;
+}
+body[data-mode=ready] #status { grid-column:1/-1; margin:0 auto 10px; }
+body[data-mode=ready] #status .status-ascii { font-size:clamp(6px,1.9vw,9px); color:#d1e4ff; text-shadow:0 0 10px #9292ff; }
+body[data-mode=ready] :is(#duel-action,#echo-action).mission-start {
+  --ink-mode:#78ffda; --tint:#083f43;
+  display:grid; position:relative; width:100%; min-width:0; padding:20px 10px;
+  grid-template-rows:auto 118px auto auto auto; align-items:center; justify-items:center;
+  gap:10px; font-size:24px; font-weight:bold; color:var(--ink-mode);
+  background:radial-gradient(ellipse at 50% 32%,var(--tint),#080e21ef 75%);
+  border:1px solid color-mix(in srgb,var(--ink-mode) 55%,transparent);
+  box-shadow:inset 0 2px var(--ink-mode); border-radius:0;
+}
+body[data-mode=ready] #echo-action.mission-start { --ink-mode:#ffce86; --tint:#502740; }
+body[data-mode=ready] .mission-start :is(.ship,.route,.goal,.go) { display:block; }
+body[data-mode=ready] .mission-start .start-ascii { display:none; }
+body[data-mode=ready] .route { grid-row:1; letter-spacing:2px; font:normal 11px monospace; }
+body[data-mode=ready] .ship { white-space:pre; font:bold 12px/1 monospace; text-align:left; text-shadow:0 0 9px currentColor; }
+body[data-mode=ready] .goal { font:normal 13px/1.55 system-ui; color:#d1deef; }
+body[data-mode=ready] .go { margin-top:6px; font-size:15px; letter-spacing:1px; }
+body[data-mode=ready] .mission-start:is(:hover,:focus-visible) { outline:2px solid var(--ink-mode); outline-offset:3px; }
+body[data-mode=ready] .mission-start:is(:hover,:focus-visible) .go { background:var(--ink-mode); color:#070d1f; }
+body[data-mode=ready] #guide-open { font-size:14px; }
+body[data-mode=ready] .layout.phone #guide-open { grid-column:1/-1; }
+body[data-mode=ready] main > :is(.touch-help,.key-help) { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .ship { animation:floatShip 3s ease-in-out infinite alternate; }
+  #echo-action .ship { animation-delay:-2s; }
+  @keyframes floatShip { to { transform:translateY(-4px); } }
+}
+@media(max-width:600px) and (orientation:portrait) {
+  body[data-mode=ready] #overlay { grid-template-columns:1fr; gap:12px; padding-top:18px; }
+  body[data-mode=ready] #status { margin-bottom:2px; }
+  body[data-mode=ready] :is(#duel-action,#echo-action).mission-start {
+    grid-template-columns:34% 1fr; grid-template-rows:auto auto auto auto;
+    padding:clamp(10px,2vh,18px) 6px; text-align:left; justify-items:start; gap:5px;
+    font-size:clamp(18px,5.8vw,24px); box-shadow:inset 2px 0 var(--ink-mode);
+    background:radial-gradient(ellipse at 15% 50%,var(--tint),#080e21f5 78%);
+  }
+  body[data-mode=ready] .ship { grid-row:1/5; grid-column:1; justify-self:center; font-size:min(2.6vw,12px); }
+  body[data-mode=ready] .route { grid-column:2; font-size:10px; }
+  body[data-mode=ready] .goal { font-size:clamp(11px,3.3vw,14px); }
+  body[data-mode=ready] .go { margin-top:4px; font-size:13px; }
+  body[data-mode=ready] .season-links { margin-top:6px; }
+}
+@media(orientation:landscape) and (max-height:600px){
+  body[data-mode=ready] #overlay { padding-top:8px; gap:5px; }
+  body[data-mode=ready] :is(#duel-action,#echo-action).mission-start { grid-template-rows:auto auto auto auto; font-size:17px; gap:4px; padding:8px; }
+  body[data-mode=ready] .ship { display:none!important; }
+  body[data-mode=ready] #status { margin:0; }
+}
+body[data-mode=ready] .mission-start::before,body[data-mode=ready] .mission-start::after { content:none; }
+body[data-mode=ready] #status { padding:6px 22px; background:radial-gradient(ellipse,#080e22 25%,transparent 75%); }
