@@ -266,7 +266,7 @@ input {
 }
 .field {
   position: relative;
-  background: linear-gradient(180deg, #050910c9, #05091085);
+  background: linear-gradient(180deg, #050910df, #050910cb);
   box-shadow: inset 0 0 28px #020408;
   overflow: hidden;
   border-block: 1px solid color-mix(in srgb, var(--c) 25%, transparent);
@@ -311,9 +311,6 @@ input {
   color: white;
   background: #ff8b28;
   box-shadow: 0 0 10px #ff8217;
-}
-.hush.live canvas {
-  visibility: hidden;
 }
 .hush .field {
   background: #010605;
@@ -364,11 +361,6 @@ input {
 @media (max-height: 650px) and (orientation: portrait) {
   .field {
     font-size: min(5.85vw, calc((100dvh - 142px) / 27.5));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  canvas {
-    display: none;
   }
 }
 .hush .field ins {
@@ -505,5 +497,55 @@ input {
   .lesson p {
     min-height: 0;
     font-size: 12px;
+  }
+}
+main > header,
+main > footer,
+main > b,
+main > small,
+.live .status,
+.gestures,
+.lesson h2,
+.lesson p {
+  text-shadow:
+    0 1px 3px #03040a,
+    0 0 6px #02030a,
+    0 0 10px #02030a;
+}
+.art[aria-hidden] {
+  text-shadow:
+    0 1px 2px #02020a,
+    0 0 4px #02020a,
+    0 0 8px var(--c);
+}
+main > footer {
+  background: #040714ac;
+  padding: 12px 6px;
+}
+.live .field {
+  box-shadow:
+    0 0 16px #020411aa,
+    inset 0 0 28px #020408;
+}
+.cut-the-sky .art[aria-hidden] {
+  background: radial-gradient(
+    ellipse closest-side,
+    #040714c9,
+    #04071482 78%,
+    transparent 120%
+  );
+}
+body:not(.live) .title {
+  background: radial-gradient(ellipse, #040714b8, transparent 80%);
+}
+@media (max-width: 780px) {
+  .cut-the-sky .art[aria-hidden] {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #040714ad 14%,
+      #040714a6 78%,
+      transparent
+    );
   }
 }
