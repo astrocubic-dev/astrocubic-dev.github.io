@@ -78,8 +78,11 @@
   #overlay[hidden] { display: none; }
   #overlay button[hidden], #rival[hidden], #mobile-pause[hidden], .attack[hidden] { display: none; }
   .layout { position: relative; }
-  html.mobile-playing { overflow: hidden; overscroll-behavior: none; }
-  html.mobile-playing body { position: fixed; top: var(--play-offset); width: 100%; }
+  @media (any-pointer: coarse) {
+    html, body, main, button { touch-action: manipulation; }
+  }
+  html.mobile-playing { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+  html.mobile-playing body { position: fixed; top: var(--play-offset); width: 100%; touch-action: none; }
   .layout.playing #board, html.mobile-playing .layout > :is(.field, aside) { touch-action: none; }
   #mobile-pause {
     position: absolute; top: 0; right: 0; z-index: 1;
@@ -970,6 +973,21 @@
   }
   layout.addEventListener("pointercancel", cancelSwipe);
   layout.addEventListener("lostpointercapture", cancelSwipe);
+
+  // Track the touch from its start so a game-ending hard drop still suppresses Safari's tap action.
+  let playTouch = null;
+  document.addEventListener("touchstart", event => {
+    if (!phone.matches || mode !== "playing" || event.touches.length !== 1 ||
+        event.target.closest("button, a, input, summary")) return;
+    playTouch = event.changedTouches[0].identifier;
+  }, { passive: true });
+  document.addEventListener("touchend", event => {
+    if (playTouch === null ||
+        !Array.from(event.changedTouches).some(touch => touch.identifier === playTouch)) return;
+    playTouch = null;
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
+  document.addEventListener("touchcancel", () => { playTouch = null; });
 
   board = Array.from({ length: height }, emptyRow);
   renderBoard();
