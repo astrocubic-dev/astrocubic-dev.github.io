@@ -184,6 +184,7 @@
 ####    #   #   # #   #   #</span>
           <span id="duel-label">VS AI</span>
         </button>
+        <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
     </div>
     <aside aria-label="Game information">
@@ -259,6 +260,7 @@
   const action = document.querySelector("#action");
   const duelAction = document.querySelector("#duel-action");
   const duelLabel = document.querySelector("#duel-label");
+  const exitAction = document.querySelector("#exit-action");
   const layout = document.querySelector(".layout");
   const playerField = boardElement.closest(".field");
   const gameInfo = layout.querySelector("aside");
@@ -772,11 +774,12 @@
     }
     overlay.hidden = mode === "playing";
     duelAction.hidden = mode === "paused" || mode === "playing";
+    exitAction.hidden = mode !== "paused";
     pauseButton.disabled = mode === "ready" || mode === "over";
     pauseButton.textContent = mode === "paused" ? "RESUME" : "PAUSE";
     updateMobileMode();
-    if (mode === "paused" || mode === "over") {
-      showStatus(mode === "paused" ? "PAUSED" : result);
+    if (mode !== "playing") {
+      showStatus(mode === "over" ? result : mode.toUpperCase());
       action.textContent = mode === "paused" ? "RESUME" : "START SOLO";
       (action.hidden ? duelAction : action).focus({ preventScroll: true });
     } else if (mode === "playing" && document.activeElement instanceof HTMLButtonElement) {
@@ -784,16 +787,23 @@
     }
   }
 
-  function start(duelSettings = null) {
-    matchId = crypto.randomUUID();
-    enableAudio();
+  function resetPlayer() {
     board = Array.from({ length: height }, emptyRow);
     bag = [];
-    next = drawPiece();
+    active = null;
+    next = null;
+    gravityElapsed = 0;
     score = 0;
     lines = 0;
     level = 1;
     incoming = 0;
+  }
+
+  function start(duelSettings = null) {
+    matchId = crypto.randomUUID();
+    enableAudio();
+    resetPlayer();
+    next = drawPiece();
     ai = duelSettings ? {
       ...duelSettings,
       board: Array.from({ length: height }, emptyRow),
@@ -858,6 +868,20 @@
       duelAction.disabled = false;
       action.disabled = false;
     }
+  });
+  exitAction.addEventListener("click", () => {
+    if (mode !== "paused") return;
+    matchId = null;
+    ai = null;
+    resetPlayer();
+    layout.classList.remove("duel");
+    rival.hidden = true;
+    nextElement.replaceChildren();
+    nextElement.setAttribute("aria-label", "Next piece");
+    showAttacks();
+    setMode("ready");
+    renderBoard();
+    renderStats();
   });
   pauseButton.addEventListener("click", togglePause);
   mobilePause.addEventListener("click", togglePause);
