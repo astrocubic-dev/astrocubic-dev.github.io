@@ -75,6 +75,10 @@
     text-align: center; gap: 12px; background: #090e16; padding: 16px;
     container-type: inline-size;
   }
+  body[data-mode=over] #overlay { overflow: auto; align-content: safe center; }
+  body[data-mode=over] #exit-action {
+    min-height: 44px; color: #a5ffe5; background: #102735; border: 1px solid #50b5ad;
+  }
   #overlay[hidden] { display: none; }
   #overlay button[hidden], #rival[hidden], #mobile-pause[hidden], .attack[hidden] { display: none; }
   .layout { position: relative; }
@@ -158,7 +162,7 @@
   }
 </style>
 <link rel="stylesheet" href="./arena.css?v=21">
-<link rel="stylesheet" href="../arcade/display.css?v=7">
+<link rel="stylesheet" href="../arcade/display.css?v=8">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -332,7 +336,7 @@
 <button id="launch">START DAILY</button><button id="back">BACK</button>
 </dialog>
 <script src="./orbit.js?v=17"></script>
-<script src="../arcade/display.js?v=7"></script>
+<script src="../arcade/display.js?v=8"></script>
 <script>Display.mount(document.querySelector('h1'))</script>
 <script src="./sky.js?v=22"></script>
 <script src="./records.js?v=19"></script>
@@ -1056,7 +1060,8 @@
     }
     overlay.hidden = mode === "playing";
     duelAction.hidden = mode === "paused" || mode === "playing";
-    exitAction.hidden = mode !== "paused";
+    exitAction.hidden = mode !== "paused" && mode !== "over";
+    exitAction.textContent = mode === "over" ? "MAIN MENU" : "EXIT";
     pauseButton.disabled = mode === "ready" || mode === "over";
     pauseButton.textContent = mode === "paused" ? "RESUME" : "PAUSE";
     updateMobileMode();
@@ -1182,7 +1187,7 @@
   });
 
   exitAction.addEventListener("click", () => {
-    if (mode !== "paused") return;
+    if (mode !== "paused" && mode !== "over") return;
     matchId = null;
     echo = false;
 

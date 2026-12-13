@@ -263,7 +263,7 @@ body.hush {
 body.cut-the-sky {
   --world: 100% 100%;
 }
-html:not([data-graphics="ascii"]) body > canvas:not(.display-flash) {
+html:not([data-graphics="ascii"]) body > canvas:not(.display-flash):not(.world-motion) {
   opacity: 0.23 !important;
   mix-blend-mode: screen;
 }
@@ -438,3 +438,13 @@ html:not([data-graphics="ascii"]) .live #hint.warning {
 html[data-graphics="led"] .live .dot-layer {
   filter: drop-shadow(0 0 1px #70fff33f);
 }
+
+body > canvas.world-motion {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: -2;
+  pointer-events: none;
+}
+body > canvas.world-motion[hidden] { display: none; }

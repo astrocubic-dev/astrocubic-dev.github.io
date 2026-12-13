@@ -33,6 +33,122 @@ window.Display = (() => {
     };
     strip.append(button);
   }
+  // Coordinates use a 300 x 400 portrait, cropped like the atlas in display.css.
+  function animateWorld() {
+    const layer = document.createElement("canvas");
+    layer.className = "world-motion";
+    layer.setAttribute("aria-hidden", "true");
+    document.body.append(layer);
+    const c = layer.getContext("2d");
+    const train = document.body.classList.contains("last-train");
+    const forest = document.body.classList.contains("hush");
+    const sky = document.body.classList.contains("cut-the-sky");
+    const falls = forest
+      ? [[207,113,7,35],[222,156,13,14],[186,182,20,22],[147,212,36,35],[116,274,31,39],[150,340,27,24]]
+      : sky ? [[73,205,13,170],[162,214,8,74],[130,118,5,30]]
+      : train ? [[44,214,9,30],[60,269,10,22]]
+      : [[124,191,10,32],[157,205,11,62],[131,277,24,25],[150,315,20,53],[175,333,12,37],[184,377,14,22]];
+    const lamps = [[24,336],[149,254],[230,221],[252,143],[273,179],[217,166],[181,161],[132,157],[105,155],[72,151]];
+    let frame, last = -100;
+    function resize() {
+      layer.width = Math.min(innerWidth, 1600);
+      layer.height = Math.min(innerHeight, 1600);
+    }
+    function glow(x,y,r,color,a) {
+      const light = c.createRadialGradient(x,y,0,x,y,r);
+      light.addColorStop(0,color);
+      light.addColorStop(1,"transparent");
+      c.globalAlpha = a;
+      c.fillStyle = light;
+      c.fillRect(x-r,y-r,2*r,2*r);
+    }
+    function draw(now) {
+      frame = requestAnimationFrame(draw);
+      if (now-last < 40) return;
+      last = now;
+      const t = now / 1000;
+      const w = layer.width, h = layer.height;
+      const scale = Math.max(innerWidth/300,innerHeight/400)*1.005;
+      c.resetTransform();
+      c.clearRect(0,0,w,h);
+      c.scale(w/innerWidth,h/innerHeight);
+      c.translate((innerWidth-300*scale)/2,(innerHeight-400*scale)/2);
+      c.scale(scale,scale);
+      c.globalCompositeOperation = "lighter";
+      for (const [x,y,width,height] of falls) {
+        c.save();
+        c.beginPath();
+        c.rect(x,y,width,height);
+        c.clip();
+        for(let i=0;i<width*1.4;i++) {
+          const u = (i*0.618 + x*0.013)%1;
+          const v = (i*0.347+t*(36+i%7*5)/(height+10))%1;
+          c.globalAlpha = (sky || train ? 0.32 : 0.64)*Math.sin(Math.PI*v);
+          c.fillStyle = i%3 ? "#72dfff" : "#faffff";
+          c.fillRect(x+width*u,y+v*(height+10)-10,0.45+i%2*0.45,3+i%8);
+        }
+        c.restore();
+        if (sky) continue;
+        glow(x+width/2,y+height,width*0.8,"#52eaff",0.22+0.1*Math.sin(t*4+x));
+        c.fillStyle="#d4ffff";
+        for(let i=0;i<14;i++){
+          const u = (t*1.8+i*0.37)%1;
+          c.globalAlpha = 0.85*(1-u);
+          point(c,x+width*((i*0.63)%1)+Math.sin(i)*u*6,y+height-u*(1-u)*(8+i),1);
+        }
+      }
+      if (train) {
+        for(const [x,y] of lamps)
+          glow(x,y,18,"#ff9330",0.43+0.21*Math.sin(t*3+x)+0.07*Math.sin(t*9+y));
+        // A line of illuminated windows follows the distant viaduct.
+        for(let i=0;i<13;i++){
+          const u = (t*0.089+i*0.012)%1;
+          const x = 57+170*u, y = 151+18*u+12*u*u;
+          c.globalAlpha = Math.min(1,6*u,6*(1-u));
+          c.fillStyle = i===12 ? "#fffddb" : "#ffb043";
+          c.fillRect(x,y,1.55,1.8);
+          if(i===12) glow(x,y,9,"#ffbf47",c.globalAlpha);
+        }
+      }
+      for(let i=1;i<=105;i++){
+        const phase = i*7.31;
+        const a = (0.5+0.5*Math.sin(phase+t*(1+i%6*0.41)))**3;
+        const x = (i*173.279)%300 + (forest || train ? Math.sin(t+i)*5 : 0);
+        const y = forest || train ? 400-((i*91.43+t*(2+i%6))%400) : (i*81.39)%400;
+        const color = forest ? "#baff64" : train ? "#ffb657" : i%2 ? "#a6ecff" : "#ffbaff";
+        if(a>0.45) glow(x,y,5,color,a*0.48);
+        c.globalAlpha = a*0.9;
+        c.fillStyle = color;
+        point(c,x,y,1.3);
+        if(!forest && !train && i%3===0){
+          c.fillRect(x-3*a,y-0.22,6*a,0.44);
+          c.fillRect(x-0.22,y-3*a,0.44,6*a);
+        }
+      }
+      if(sky) {
+        const u = (t%4.8)/1.6;
+        if(u<1) for(let i=0;i<36;i++){
+          c.globalAlpha = Math.sin(Math.PI*u)*(1-i/36);
+          c.fillStyle = i<4 ? "#ffffff" : "#79bbff";
+          point(c,270-230*u+i*1.6,65+118*u-i*0.82,1.6);
+        }
+      }
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      layer.hidden = mode==="ascii" || reduced.matches || document.hidden;
+      if(!layer.hidden) {
+        resize();
+        frame = requestAnimationFrame(draw);
+      }
+    }
+    window.addEventListener("resize",sync);
+    window.addEventListener("displaychange",sync);
+    document.addEventListener("visibilitychange",sync);
+    reduced.addEventListener("change",sync);
+    sync();
+  }
+  animateWorld();
   function mount(anchor) {
     anchor.after(strip);
     refresh();
