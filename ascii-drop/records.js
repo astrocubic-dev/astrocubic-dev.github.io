@@ -162,6 +162,19 @@
     }
   }
 
+  window.orbitAPI=async payload=>{
+    await connect();
+    const {data,error}=await client.auth.getSession();
+    if(error)throw error;
+    if(!data.session){
+      const login=await client.auth.signInAnonymously();
+      if(login.error)throw login.error;
+    }
+    const response=await client.functions.invoke('orbit',{body:{...payload,country}});
+    if(response.error)throw response.error;
+    return response.data;
+  };
+
   async function upload() {
     const matches = pendingMatches();
     if (!matches.size) return;

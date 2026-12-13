@@ -157,7 +157,7 @@
     aside button { grid-column: 1 / -1; }
   }
 </style>
-<link rel="stylesheet" href="./arena.css">
+<link rel="stylesheet" href="./arena.css?v=17">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -189,7 +189,7 @@
 ####    #   #   # #   #   #</span>
           <span id="duel-label">VS AI</span>
         </button>
-        <button id="echo-action" type="button">ORBIT ECHO · LAB</button>
+        <button id="echo-action" type="button">ORBIT ECHO · 90s</button>
         <button id="guide-open" type="button">HOW TO PLAY</button>
         <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
@@ -204,11 +204,12 @@
         <div><dt>LINES</dt><dd id="lines">0</dd></div>
         <div><dt>LEVEL</dt><dd id="level">1</dd></div>
       </dl>
-      <div id="echo-info" hidden></div>
+      <div id="echo-info" hidden></div><button id="bank" type="button" hidden>BANK</button>
       <p id="player-attack" class="attack" hidden></p>
       <button id="pause" type="button" disabled>PAUSE</button>
       <button id="sound" type="button" aria-pressed="true">SOUND ON</button>
     </aside>
+    <div id="race" hidden></div>
     <button id="mobile-pause" type="button" hidden>PAUSE</button>
     <section id="rival" hidden aria-label="AI opponent">
       <h2>AI <span id="rival-level"></span></h2>
@@ -264,8 +265,8 @@
     <h3>VS AI · 상대에게 줄 보내기</h3>
     <p>한 줄을 지우면 상대에게 방해 줄 하나를 보냅니다. INCOMING은 다음 블록이 고정될 때 아래에서 올라올 줄 수입니다. AI가 먼저 막히면 승리합니다. 데스크톱에서는 SOLO로 혼자 연습할 수 있습니다.</p>
     <h3>ORBIT ECHO · 궤도 공명</h3>
-    <pre>##......@@  →  ##......##  →  ##........</pre>
-    <p>왼쪽에 블록을 놓으면 반대편에 금색 @가 나타납니다. 바로 다음 블록을 @에 겹쳐 놓으세요. 주변 블록과 같은 색으로 연결된 블록이 사라지고 위쪽 블록이 내려옵니다. 연속으로 맞히면 보너스가 늘어납니다. 실험 모드 점수는 시즌에 포함되지 않습니다.</p>
+    <pre>@  →  !  →  !  →  #     (*) ×3</pre>
+    <p class="orbit-help">전 세계가 매일 같은 블록으로 90초 동안 겨룹니다. 반대편에 생기는 @에 블록을 놓으면 십자 폭발, (*)는 3배 점수와 9칸 폭발! 놓친 !는 세 번째 착지에 #으로 굳습니다. 연속 성공은 최대 10배입니다. BANK 또는 B로 보너스를 확보하세요. 놓치면 보너스가 절반으로 줄고, 천장에 닿으면 전부 잃습니다. 시간 종료 시 자동 정산됩니다. 60초부터 표식이 이동하고 30초부터 늘어납니다. 마지막 10초는 득점 2배! 상대의 같은 시점 기록을 추월하세요. UTC 자정에 갱신되며 AI 시즌과 별개입니다.</p>
     <h3>국가별 시즌</h3>
     <p>매월 UTC 기준으로 접수된 AI 대전 10판부터 국가 순위에 진입합니다. 보정 승률은 승패에 각각 10판을 더해 계산합니다. AI는 누적 25판에 Lv.2, 10,000판에 Lv.999가 됩니다.</p>
     <p>MY SEASON에서 목표와 배지를 확인하세요. 개인 기록은 이 브라우저의 익명 계정에 연결됩니다. 브라우저 데이터를 삭제하면 접근할 수 없습니다.</p>
@@ -278,9 +279,9 @@
     <p>Keyboard: ← → move · ↑ rotate · ↓ lower · Space drop · P pause. RESUME continues play. EXIT leaves without a result.</p>
     <h3>VS AI · Send lines</h3>
     <p>Each cleared row sends one obstacle row to your opponent. INCOMING rows rise when you lock your next piece. Win by outlasting the AI. On desktop, choose SOLO to practice.</p>
-    <h3>ORBIT ECHO · Lab</h3>
-    <pre>##......@@  →  ##......##  →  ##........</pre>
-    <p>Land on the left and gold @ marks appear opposite. Cover a mark with your very next piece to erase nearby blocks and connected groups of the same color. The stacks settle. Chain hits for a bigger bonus. Echo runs stay outside the season.</p>
+    <h3>ORBIT ECHO · Daily</h3>
+    <pre>@  →  !  →  !  →  #     (*) ×3</pre>
+    <p class="orbit-help">Same blocks worldwide for 90s. Land on a mirrored @ for a cross blast or (*) for 3× points and a 3×3 blast. Missed ! marks harden to # on the third landing. Chain up to 10×. BANK or B secures your bonus and resets the chain. Miss and lose half your bonus. Top out and lose it all. Time up banks it automatically. Marks shift at 60s left and multiply at 30s. Last 10s score double. Chase a recorded rival. Best run counts until midnight UTC, separate from AI seasons.</p>
     <h3>Global seasons</h3>
     <p>Countries qualify after 10 duels each UTC month. Adjusted rates add 10 wins and 10 losses. Lifetime AI growth carries over from Lv.2 at 25 games to Lv.999 at 10,000.</p>
     <p>MY SEASON tracks your goals and badges. Clearing browser data loses access to your anonymous profile.</p>
@@ -288,8 +289,13 @@
   <form method="dialog"><button>OK</button></form>
 </dialog>
 
+<dialog id="briefing" aria-label="Orbit Echo">
+<h3>ORBIT ECHO / 90s</h3><p></p>
+<button id="launch">START DAILY</button><button id="back">BACK</button>
+</dialog>
+<script src="./orbit.js?v=17"></script>
 <script src="./sky.js"></script>
-<script src="./records.js?v=16"></script>
+<script src="./records.js?v=17"></script>
 <script>
   "use strict";
 
@@ -387,8 +393,8 @@
   const impact = document.querySelector("#impact");
   const rivalGrid = document.querySelector("#rival-board");
   let echo = false;
-  let targets = new Set();
-  let chain = 0;
+
+
   let streak = 0;
   let incoming = 0;
   let result = "GAME OVER";
@@ -541,6 +547,7 @@
   }
 
   function move(dx, dy) {
+    if(echo)return orbitInput(dx<0?'L':'R');
     const x = active.x + dx;
     const y = active.y + dy;
     if (!fits(active.shape, x, y)) return false;
@@ -552,6 +559,7 @@
   }
 
   function rotate() {
+    if(echo)return orbitInput('U');
     if (active.type === "O") return;
     const edge = pieces[active.type].rows.length - 1;
     const rotated = active.shape.map(cell => ({ ...cell, x: edge - cell.y, y: cell.x }));
@@ -615,7 +623,7 @@
     setMode("over");
     if (message === "YOU WIN") arenaFX.victory();
     if (echo) {
-      impact.textContent = "ECHO · " + score + " PTS";
+      postOrbit();
       return;
     }
     window.dispatchEvent(new CustomEvent("ascii-drop-finished", {
@@ -640,56 +648,109 @@
     if (ai) rivalAttack.textContent = `INCOMING +${ai.incoming}`;
   }
 
-  // Resonance spreads through adjacent blocks of the same color, then columns settle.
-  function resonate() {
-    const landed = active.shape.map(cell => (active.y + cell.y) * width + active.x + cell.x);
-    const hits = landed.filter(index => targets.has(index));
-    chain = hits.length ? chain + 1 : 0;
-    for (const cell of active.shape) {
-      board[active.y + cell.y][active.x + cell.x] = { type: cell.type, glyph: cell.glyph };
-    }
-    if (hits.length) {
-      const blast = new Set();
-      for (const hit of hits) {
-        for (const delta of [-width, width, -1, 0, 1]) {
-          if (Math.abs(hit % width - (hit + delta) % width) <= 1) blast.add(hit + delta);
-        }
-      }
-      for (const index of blast) {
-        const row = Math.floor(index / width);
-        const col = index % width;
-        const type = board[row]?.[col]?.type;
-        if (!type) continue;
-        for (const neighbor of [index-1, index+1, index-width, index+width]) {
-          const x = neighbor % width;
-          if (Math.abs(x-col) <= 1 && board[Math.floor(neighbor/width)]?.[x]?.type === type) blast.add(neighbor);
-        }
-        board[row][col] = null;
-      }
-      for (let x=0; x<width; x++) {
-        const stack = board.map(row=>row[x]).filter(Boolean);
-        for (let y=height-1; y>=0; y--) board[y][x] = stack.pop() ?? null;
-      }
-      arenaFX.clear(boardElement, echoInfo, [...new Set(hits.map(i=>Math.floor(i/width)-hiddenRows))]);
-    }
-    if (hits.length) {
-      score += hits.length * 150 * chain;
-      tone(740, .24, .11, "sine");
-    }
-    const cleared = place(board, {shape: []});
-    targets.clear();
-    for (const index of landed) {
-      const col = width - 1 - index % width;
-      const top = board.findIndex(row => row[col]);
-      const row = (top < 0 ? height : top) - 1;
-      if (row >= hiddenRows) targets.add(row * width + col);
-    }
-    echoInfo.textContent = "ECHO ×" + chain + " · HIT @ NEXT";
-    return cleared;
-  }
 
+  const bank=document.querySelector('#bank'), briefing=document.querySelector('#briefing');
+  const race=document.querySelector('#race');
+  let run, daily, inputs, since, frozen, lastDelta, flash, lastHUD;
+  function ranks(data){
+    if(!data?.ticket && data?.verified==null)return 'OFFLINE · PRACTICE';
+    const {rank,total,best,gap,record,streak,countries}=data;
+    return [
+      rank ? '#'+rank+' / '+total+' · TOP '+Math.ceil(rank*100/total)+'%' : 'WORLD · '+total+' PLAYERS',
+      rank ? 'BEST '+best+' · '+(gap?'NEXT +'+gap:'LEADER') : 'FIRST RUN TODAY',
+      'RECORD '+(record?'#'+record:'--')+' · '+streak+(streak===1?' DAY':' DAYS'),
+      ...(countries?.length?['COUNTRY / ADJUSTED',...countries.map(a=>'#'+a.pos+' '+a.country+'  '+a.rating+' pts')]:[])
+    ].join('\n');
+  }
+  async function launch(){
+    if(briefing.open)briefing.close();
+    enableAudio();
+    echoAction.disabled=action.disabled=duelAction.disabled=guideOpen.disabled=true;
+    echoAction.textContent='SYNCING…';
+    try{
+      daily=await Promise.race([window.orbitAPI({}),new Promise((_,fail)=>setTimeout(fail,5500))]);
+    }catch{
+      daily={day:new Date().toISOString().slice(0,10)};
+    }
+    echoAction.disabled=action.disabled=duelAction.disabled=guideOpen.disabled=false;
+    start(null,true);
+  }
+  function orbitInput(key=''){
+    if(mode!=='playing'||run.done)return false;
+    const time=Math.max(run.time,Math.floor(performance.now()-since));
+    const before=run.turn, y=run.y, x=run.x;
+    if(key&&time<90000&&inputs.length<6000)inputs.push([time,key]);
+    else key='';
+    run.advance(time,key);
+    score=run.score;lines=run.lines;
+    level=1+Math.floor(run.time/30000);
+    if(before!==run.turn||run.done){
+      if(run.hit){
+        arenaFX.clear(boardElement,echoInfo,[Math.max(0,y-2)]);
+        tone(550+run.chain*45,.16,.08,'sine');
+      }else tone(120,.1,.07,'triangle');
+      syncOrbit();
+    }else if(key||y!==run.y){
+      Object.assign(active,{x:run.x,y:run.y,shape:run.shape.map(c=>({...c,glyph:'====\n####'}))});
+      if(key==='B')tone(880,.14,.1,'sine');
+      renderBoard();
+    }
+    if(run.done){finish(time>=90000?'TIME UP':'GAME OVER');return false;}
+    const seconds=Math.floor(time/1000), ghost=daily.rival;
+    const rivalScore=ghost?.trace[seconds]??0,delta=score-rivalScore;
+    if(ghost&&lastDelta!==null&&lastDelta<=0&&delta>0){
+      flash=time+1000;arenaFX.victory();
+    }
+    lastDelta=delta;
+    const label=ghost?(ghost.self?'MY BEST':'#'+ghost.rank+' '+ghost.name):daily.ticket?'FIRST RUN':'PRACTICE';
+    const text=(90-seconds)+'s '+(seconds>=80?'2X':seconds>=60?'STORM':seconds>=30?'SHIFT':'ORBIT')+' · ×'+run.chain+'\n'+
+      (time<flash?'* OVERTAKE! *':label)+'\n'+(ghost?rivalScore+' / '+(delta>0?'+':'')+delta:'HIT @ · BANK');
+    if(lastHUD!==text){
+      echoInfo.textContent=text;
+      const remaining=90-seconds;
+      const clock=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+      const pace=ghost?(delta>0?'+'+delta+' AHEAD':delta<0?(-delta)+' BEHIND':'TIED'):'CHAIN ×'+run.chain;
+      race.textContent=clock+'  '+(time<flash?'* OVERTAKE *':pace);
+      race.style.setProperty('--left',remaining/90*100+'%');
+      race.classList.toggle('hot',remaining<=10);
+      lastHUD=text;
+    }
+    if(!key&&before===run.turn)return false;
+    bank.textContent='BANK +'+run.risk;
+    bank.disabled=!run.risk;
+    renderStats();
+    return x!==run.x;
+  }
+  function syncOrbit(){
+    board=run.grid.map(row=>row.map(type=>type?{type,glyph:type==='garbage'?'####\n####':'====\n||||'}:null));
+    active=run.done?null:{x:run.x,y:run.y,type:run.shape[0].type,shape:run.shape.map(c=>({...c,glyph:'====\n####'}))};
+    next=run.next;
+    renderNext();renderBoard();renderStats();
+  }
+  async function postOrbit(){
+    const id=matchId,final=score;
+    echoAction.textContent='REMATCH';
+    impact.textContent=final+' PTS · '+(daily.ticket?'VERIFYING…':'PRACTICE');
+    if(!daily.ticket)return;
+    try{
+      const data=await window.orbitAPI({ticket:daily.ticket,inputs});
+      if(id!==matchId)return;
+      if(data.verified!==final)throw Error();
+      impact.textContent=final+' PTS · VERIFIED\n'+ranks(data);
+    }catch{
+      if(id===matchId)impact.textContent=final+' PTS · NOT RANKED';
+    }
+  }
+  bank.onclick=()=>orbitInput('B');
+  echoAction.onclick=()=>{
+    if(mode==='over'&&echo)return launch();
+    briefing.querySelector('p').textContent=guide.querySelector('article[lang]:not([hidden]) .orbit-help')?.textContent||guide.querySelector('.orbit-help').textContent;
+    briefing.showModal();
+  };
+  briefing.querySelector('#launch').onclick=launch;
+  briefing.querySelector('#back').onclick=()=>briefing.close();
   function lock() {
-    const cleared = echo ? resonate() : place(board, active);
+    const cleared = place(board, active);
     streak = cleared ? streak + 1 : 0;
     if (streak > 1) tone(440 * 2 ** (Math.min(streak,8)/12), .22, .12, "sine");
     score += rowPoints[cleared] * level;
@@ -719,6 +780,7 @@
   }
 
   function step(softDrop = false) {
+    if(echo)return orbitInput('D');
     if (!move(0, 1)) {
       lock();
     } else if (softDrop) {
@@ -729,6 +791,7 @@
   }
 
   function hardDrop() {
+    if(echo)return orbitInput('H');
     const from = cells[Math.max(0,active.y-hiddenRows)*width+active.x+active.shape[0].x];
     while (move(0, 1)) score += 2;
     arenaFX.fall(from, cells[(active.y+active.shape[0].y-hiddenRows)*width+active.x+active.shape[0].x]);
@@ -764,11 +827,13 @@
       const tile = cells[(landing+cell.y-hiddenRows)*width+active.x+cell.x];
       if (tile && !tile.classList.contains("filled")) tile.classList.add("ghost");
     }
-    for (const index of targets) {
+    if(echo) for (const m of run.marks) {
+      const index=m.y*width+m.x;
       const tile = cells[index-hiddenRows*width];
       if (tile && !tile.classList.contains("filled")) {
         tile.classList.add("echo-target");
-        tile.textContent = "@";
+        tile.textContent = m.star ? "(*)" : m.life===3 ? "@" : "!";
+        tile.classList.toggle("urgent",m.life<3);
       }
     }
   }
@@ -927,7 +992,12 @@
   }
 
   function setMode(value) {
+    if(echo&&value==="paused")frozen=performance.now();
+    if(echo&&mode==="paused"&&value==="playing")since+=performance.now()-frozen;
     mode = value;
+    layout.classList.toggle("orbit",echo);
+    race.hidden=bank.hidden=echoInfo.hidden=!(echo&&mode==="playing");
+    echoAction.textContent=echo&&mode==="over"?"REMATCH":"ORBIT ECHO · 90s";
     document.body.dataset.mode = mode;
     guideOpen.hidden = mode === "playing" || mode === "over";
     echoAction.hidden = mode === "playing" || mode === "paused";
@@ -970,16 +1040,31 @@
 
   function start(duelSettings = null, orbit = false) {
     echo = orbit;
-    chain = streak = 0;
-    targets.clear();
+    streak = 0;
+
     echoInfo.hidden = !echo;
-    echoInfo.textContent = "ECHO · Land on @ next turn to clear linked colors";
+
     impact.textContent = "";
     impact.classList.remove("award");
     arenaFX.jump();
     matchId = crypto.randomUUID();
     enableAudio();
     resetPlayer();
+    if(echo){
+      ai=null;
+      layout.classList.remove("duel");
+      rival.hidden=true;
+      showAttacks();
+      run=new OrbitRun(daily.day);
+      inputs=[];flash=0;lastDelta=lastHUD=null;
+      since=performance.now();
+      syncOrbit();
+      setMode("playing");
+      bank.disabled=true;
+      bank.textContent='BANK +0';
+      orbitInput();
+      return;
+    }
     next = drawPiece();
     ai = duelSettings ? {
       ...duelSettings,
@@ -1009,6 +1094,7 @@
   }
 
   function animate(now) {
+    if(echo&&mode==="playing"){orbitInput();requestAnimationFrame(animate);return;}
     if (mode === "playing") {
       const elapsed = lastFrame === null ? 0 : Math.min(now - lastFrame, 50);
       lastFrame = now;
@@ -1051,12 +1137,12 @@
       action.disabled = false;
     }
   });
-  echoAction.addEventListener("click", () => start(null, true));
+
   exitAction.addEventListener("click", () => {
     if (mode !== "paused") return;
     matchId = null;
     echo = false;
-    targets.clear();
+
     echoInfo.hidden = true;
     impact.textContent = "";
     ai = null;
@@ -1085,7 +1171,7 @@
     if (document.hidden && mode === "playing") setMode("paused");
   });
   document.addEventListener("keydown", event => {
-    if (guide.open) return;
+    if (guide.open||briefing.open) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === "KeyP" && !event.repeat) {
       togglePause();
@@ -1093,6 +1179,7 @@
     }
     if (mode !== "playing") return;
     switch (event.code) {
+      case "KeyB": if(echo&&!event.repeat)orbitInput("B"); break;
       case "ArrowLeft": move(-1, 0); break;
       case "ArrowRight": move(1, 0); break;
       case "ArrowDown": step(true); break;

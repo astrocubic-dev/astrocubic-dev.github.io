@@ -112,3 +112,36 @@ body[data-mode=ready] .field { min-height:300px; }
   body[data-mode=ready] .field { min-height:230px; }
   body[data-mode=ready] #overlay { gap:2px; }
 }
+#briefing { margin:auto; width:min(92vw,440px); max-height:86svh; background:#081328; color:#c5def7; padding:20px; border:1px solid #578993; line-height:1.65; font-size:14px; word-break:keep-all; }
+#briefing::backdrop { background:#030713eb; }
+#briefing h3,#launch,#bank { color:#80ffda; }
+#briefing button,#bank { min-height:44px; touch-action:manipulation; }
+#echo-info,.orbit #impact { white-space:pre-line; line-height:1.4; }
+.orbit #impact { max-width:none; }
+.orbit #overlay { overflow:auto; }
+.orbit #echo-action { order:-1; color:#80ffda; }
+.orbit #status,.orbit #impact { order:-2; }
+.orbit #bank { border:1px solid #4e9489; background:#08302e; font-size:13px; padding:3px; }
+.orbit #bank:disabled { opacity:.6; }
+.orbit .urgent { color:#ff986b; }
+.orbit .echo-target { font-size:calc(var(--cell)*.5); }
+@media(max-width:600px) and (orientation:portrait){
+  html.mobile-playing .layout.orbit.phone { --cell:min(8vw,calc((100svh - 226px)/17)); }
+  .orbit aside { grid-template-columns:1fr 1fr; align-items:center; gap:4px; }
+  .orbit #echo-info { grid-column:1; }
+  .orbit #bank { grid-column:2; }
+  .orbit.playing.phone #pause { display:none; }
+  .orbit aside .panel::before { display:none; }
+  .orbit aside dl { gap:6px; }
+  .orbit aside dd { font-size:15px; }
+}
+#race { --beam:#83ffdb; position:absolute; left:0; top:0; height:38px; width:calc(100% - 104px); font-size:clamp(13px,4vw,18px); font-weight:bold; line-height:36px; text-align:center; color:var(--beam); background:linear-gradient(var(--beam),var(--beam)) left bottom / var(--left) 2px no-repeat,#091629; pointer-events:none; }
+#race.hot { --beam:#ff9979; }
+.orbit:not(.phone).playing { padding-top:44px; }
+.orbit:not(.phone) #race { width:100%; }
+.orbit #overlay { align-content:safe center; }
+@media(orientation:landscape) and (max-height:600px){
+  .orbit.phone #race { width:calc(100% - 100px); font-size:12px; }
+  html.mobile-playing .layout.orbit.phone { padding-top:42px; --cell:calc((100svh - 56px)/17); }
+  .orbit.phone.playing #pause { display:none; }
+}
