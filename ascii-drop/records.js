@@ -108,7 +108,7 @@
     if (!results.open || refresh.disabled) return;
     const table = results.querySelector("table");
     refresh.disabled = true;
-    resultStatus.textContent = "LOADING RESULTS…";
+    resultStatus.textContent = "LOADING RESULTS...";
     try {
       const response = await publicRpc("ascii_drop_public_results_v3", {});
       const rows = await response.json();
@@ -219,7 +219,7 @@
         await upload();
       }
       status.textContent = pendingMatches().size ? "RECORD PENDING SYNC" : "RECORD SYNCED";
-      if (rejected) status.textContent = "INVALID MATCH · RECORD REJECTED";
+      if (rejected) status.textContent = "INVALID MATCH / RECORD REJECTED";
       void showCountryResults();
     } catch {
       status.textContent = "RECORD PENDING SYNC";
@@ -267,7 +267,7 @@
 
   function badges(history) {
     return history.flatMap(row => goals.filter(([name,n]) => progress(row,name)>=n)
-      .map(([name]) => row.season.slice(0,7)+' · '+name));
+      .map(([name]) => row.season.slice(0,7)+' / '+name));
   }
 
   function renderMissions() {
@@ -280,13 +280,13 @@
       const title=document.createElement('strong');
       title.textContent=name;
       const value=document.createElement('span');
-      value.textContent=name==='NATIONAL HERO' ? 'Finish top 3 · country' :
+      value.textContent=name==='NATIONAL HERO' ? 'Finish top 3 / country' :
         Math.min(progress(current,name),n)+' / '+n+(name==='SURVIVOR'?' lines in one duel':' wins');
       line.append(title,value);
       box.append(line);
     }
     const hall=document.createElement('p');
-    hall.textContent='BADGES · '+(badges(personal).join(' / ') || 'Win your first duel');
+    hall.textContent='BADGES / '+(badges(personal).join(' / ') || 'Win your first duel');
     box.append(hall);
   }
 
@@ -296,12 +296,12 @@
     const end=new Date(season.season+'T00:00:00Z');
     end.setUTCMonth(end.getUTCMonth()+1);
     const days=Math.max(0,Math.ceil((end-Date.now())/86400000));
-    byId('season-clock').textContent=season.season.slice(0,7)+' · '+(stale?'CACHED':days+'D LEFT');
-    byId('home-country').textContent=(country || '—')+' · '+(home?.rank?'#'+home.rank:'UNRANKED')+' · AI Lv.'+(home?.level||1);
+    byId('season-clock').textContent=season.season.slice(0,7)+' / '+(stale?'CACHED':days+'D LEFT');
+    byId('home-country').textContent=(country || '-')+' / '+(home?.rank?'#'+home.rank:'UNRANKED')+' / AI Lv.'+(home?.level||1);
     const box=byId('rank-list');
     const goal=document.createElement('p');
     const played=(home?.wins||0)+(home?.losses||0);
-    goal.textContent=played<10 ? 'COUNTRY GOAL · '+played+'/10 duels to qualify' : 'COUNTRY GOAL · TOP 3 / #'+home.rank;
+    goal.textContent=played<10 ? 'COUNTRY GOAL / '+played+'/10 duels to qualify' : 'COUNTRY GOAL / TOP 3 / #'+home.rank;
     const table=document.createElement('table');
     const head=table.createTHead().insertRow();
     for (const title of ['Team','W','L','Win %','Adj %','AI']) {
@@ -314,7 +314,7 @@
       if (!row.wins && !row.losses) continue;
       const tr=body.insertRow();
       if (row.country===country) tr.className='home';
-      for (const value of [row.rank?'#'+row.rank+' '+row.country:'— '+row.country,row.wins,row.losses,row.raw,row.adjusted,row.level]) {
+      for (const value of [row.rank?'#'+row.rank+' '+row.country:'- '+row.country,row.wins,row.losses,row.raw,row.adjusted,row.level]) {
         tr.insertCell().textContent=value;
       }
     }
@@ -370,8 +370,8 @@
       const impact=byId('impact');
       if (id && id===latestGame && data.impact && document.body.dataset.mode==='over') {
         const {before,after,country:team}=data.impact;
-        const rank=after ? (before?'#'+before:'—')+' → #'+after : 'QUALIFYING';
-        impact.textContent=(team?team+' '+rank:'')+(earned.length?' ★ '+earned.map(v=>v.slice(10)).join(' · '):'');
+        const rank=after ? (before?'#'+before:'-')+' -> #'+after : 'QUALIFYING';
+        impact.textContent=(team?team+' '+rank:'')+(earned.length?' * '+earned.map(v=>v.slice(10)).join(' / '):'');
         if (earned.length) impact.classList.add('award');
       }
       try { localStorage.setItem('ascii-drop-badges',JSON.stringify(personal)); } catch {}
