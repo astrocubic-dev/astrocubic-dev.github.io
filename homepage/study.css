@@ -77,3 +77,9 @@ html:not(.optical) .optics{position:absolute}
  @keyframes optic-drift {from{translate:0 -2px}to{translate:0 2px}}
 }
 .cube-journey {overflow-x:clip}
+
+/* Pin before the lens crossfade. Balance the overlap below the stage
+   so the #apps anchor and all six chapters keep their scroll positions. */
+html.optical .journey-track {display:flow-root;--overlap:100svh}
+html.optical .journey-stage {margin-top:calc(-1 * var(--overlap))}
+html.optical.cube-ready .journey-track::after {height:calc(var(--chapter) * 6 + var(--overlap))}

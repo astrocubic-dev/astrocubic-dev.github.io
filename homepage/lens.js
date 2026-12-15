@@ -46,11 +46,9 @@ function update(){
  const active=!reduced.matches&&!stage.hidden;
  document.documentElement.classList.toggle('optical',active);
  if(!active){for(const el of [stage,layer,lens,stars,title,cap])el.removeAttribute('style');return}
- const end=hero.offsetHeight-parseFloat(getComputedStyle(stage).top);
+ const end=hero.getBoundingClientRect().height-parseFloat(getComputedStyle(stage).top);
  const t=Math.max(0,Math.min(1,scrollY/end));
  hero.style.visibility=t===1?'hidden':'visible';
- const rise=Math.max(0,end-scrollY);
- stage.style.translate=rise?('0 '+(-rise)+'px'):'';
  stage.style.visibility=t<.52?'hidden':'';
  stage.style.pointerEvents=t<.76?'none':'';
  stage.style.opacity=ease((t-.52)/.41);
