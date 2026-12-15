@@ -11,12 +11,13 @@ body:before,.space-bg{display:none}
 .lens,.stars{position:absolute;left:71%;top:46%;width:max(74vw,94vh);aspect-ratio:1;translate:-50% -50%}
 .lens img,.lens canvas{width:100%;height:100%;position:absolute;inset:0}
 .lens{mask-image:radial-gradient(circle,#000 65%,transparent 70%)}
-.stars{background:url(assets/m45.jpg) center 47%/cover;mask-image:radial-gradient(circle,#000 33%,transparent 49%);opacity:.83}
+.stars{background:var(--sky-photo,url(assets/sky-photos/m45.webp)) center/cover;mask-image:radial-gradient(circle,#000 33%,transparent 49%);opacity:.83}
 .optics:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#05070bec,transparent 64%),linear-gradient(transparent 60%,#05070bca)}
 .headline,.credit{position:absolute;bottom:9svh;left:var(--edge)}
 .headline h1{font:500 clamp(60px,7.3vw,144px)/1.06 Paperlogy;letter-spacing:-.063em;margin:0 0 35px}
 .headline h1:lang(ko){font-family:Pretendard;line-height:1.12}
-.credit{left:auto;right:var(--edge);color:#cfdbed;font-size:13px;letter-spacing:.04em}
+.credit small{display:block;margin-top:3px;color:#a8b9cf;font-size:max(10px,.86em);letter-spacing:.025em}
+.credit{text-align:right;line-height:1.35;left:auto;right:var(--edge);color:#cfdbed;font-size:13px;letter-spacing:.04em}
 .jump,.other{display:inline-flex;gap:16px;align-items:center;min-height:48px;font-size:16px;color:white}
 .jump:before{content:'';width:11px;height:11px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent);transform:translateY(-3px) rotate(45deg)}
 .jump:hover,.other:hover{color:var(--accent)}
@@ -52,7 +53,7 @@ body:has(.open){overflow:hidden}
 .headline h1:lang(ko) br{display:none}
 .headline h1:lang(en){font:400 min(9vw,4.8svh,42px)/1.08 Georgia,serif;letter-spacing:-.025em;margin-bottom:16px}
 .headline h1:lang(en) span{font-style:italic}
-.credit{font-size:10px;bottom:calc(6svh + 15px)}
+.credit{font-size:10px;bottom:calc(6svh + 8px);max-width:calc(100vw - 184px);text-align:right;text-wrap:balance;word-break:keep-all}
 }
 @media(prefers-reduced-motion:no-preference){
 html.optical .opening{height:177svh}
@@ -71,7 +72,7 @@ html:not(.optical) .optics{position:absolute}
 .cube-view.is-gl .cube-object {visibility:hidden}
 .cube-view .optic {position:absolute;inset:-35%;width:170%;height:170%;max-width:none;pointer-events:none}
 .cube-view:not(.is-gl) .optic {display:none}
-.journey-stage::before {content:"";position:absolute;width:100vw;height:150vh;left:50%;top:-25vh;transform:translateX(-50%);z-index:-1;pointer-events:none;background:url(assets/m45.jpg) center/cover;opacity:.095;mask-image:radial-gradient(ellipse,black,transparent 73%)}
+.journey-stage::before {content:"";position:absolute;width:100vw;height:150vh;left:50%;top:-25vh;transform:translateX(-50%);z-index:-1;pointer-events:none;background:var(--sky-photo,url(assets/sky-photos/m45.webp)) center/cover;opacity:.095;mask-image:radial-gradient(ellipse,black,transparent 73%)}
 @media(prefers-reduced-motion:no-preference){
  .optic {animation:optic-drift 7s ease-in-out infinite alternate}
  @keyframes optic-drift {from{translate:0 -2px}to{translate:0 2px}}
