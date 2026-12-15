@@ -16,7 +16,7 @@
   <link rel="canonical" href="https://astrocubic.com/en/">
   <link rel="alternate" hreflang="ko" href="https://astrocubic.com/">
   <link rel="alternate" hreflang="en" href="https://astrocubic.com/en/">
-</head>
+<link rel="stylesheet" href="/homepage/study.css"></head>
 <body>
   <div class="space-bg" aria-hidden="true"></div>
 
@@ -25,26 +25,32 @@
       <img src="/homepage/assets/astrocubic-mark-ink.png" alt="" class="brand-mark">
       <img src="/homepage/assets/astro-cubed-wordmark.png" width="600" height="200" alt="" class="brand-wordmark">
     </a>
-    <nav class="nav" aria-label="Main navigation">
+    <nav id="navigation" class="nav" aria-label="Main navigation">
       <a href="/en/about.html">About</a>
       <a href="/en/apps/">Apps</a>
       <a href="/en/#research">Research</a>
       <a href="/en/#media">Media</a>
       <a href="/en/support.html">Support</a>
+    </nav>
       <div class="lang-toggle" aria-label="Language selector">
         <a class="lang-button" href="/" hreflang="ko">KO</a>
         <a class="lang-button active" href="/en/" hreflang="en" aria-current="page">EN</a>
       </div>
-    </nav>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><i></i><i></i></button>
   </header>
 
   <main>
+<section class="opening">
+  <div class="optics" aria-hidden="true"><div class="lens"><img src="/homepage/assets/glass.png" alt=""><canvas></canvas></div><div class="stars"></div></div>
+  <div class="headline"><h1>The universe,<br>a little closer</h1><a href="#apps" class="jump">Explore apps</a></div>
+  <div class="credit">M45　/　Pleiades</div>
+</section>
     <section id="apps" class="cube-journey" aria-label="Explore AstroCubic">
       <div class="journey-track">
         <div class="journey-stage" hidden>
           <div class="journey-main">
             <div class="journey-text">
-              <article class="journey-copy" style="--face-tone:#f6e4b8" data-copy="studio"><h1><span>The universe, a little closer</span></h1></article>
+              <article class="journey-copy" style="--face-tone:#f6e4b8" data-copy="studio"><h2><span>Tonight’s sky</span></h2></article>
               <article class="journey-copy" hidden style="--face-tone:#8de2d4" data-copy="sky"><h2><span>SkyWindow</span></h2><a class="cube-detail" href="/skywindow/marketing-en.html"><span>Learn more</span> <span aria-hidden="true">↗</span></a></article>
               <article class="journey-copy" hidden style="--face-tone:#ffbd96" data-copy="orbit"><h2><span>Orbit Now</span></h2><a class="cube-detail" href="/orbitcal/marketing-en.html"><span>Learn more</span> <span aria-hidden="true">↗</span></a></article>
               <article class="journey-copy" hidden style="--face-tone:#f6d48e" data-copy="polar"><h2><span>PolarPilot</span></h2><a class="cube-detail" href="/PolarPilot/?lang=en"><span>Learn more</span> <span aria-hidden="true">↗</span></a></article>
@@ -150,7 +156,9 @@
         allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
       <a class="button primary observatory-channel" href="https://www.youtube.com/@astrocubic" target="_blank" rel="noopener">Visit YouTube channel <span aria-hidden="true">↗</span></a>
     </section>
+    <a class="other" href="/en/apps/#more">Lifestyle & entertainment</a>
   </main>
+  <script defer src="/homepage/lens.js"></script>
 
   <footer id="contact" class="footer official-footer">
     <div class="footer-brand-block">
@@ -191,7 +199,7 @@
   </dialog>
 
   <script src="/contact.js?v=2"></script>
-  <script type="module" src="/homepage/cube.js?v=7"></script>
+  <script type="module" src="/homepage/cube.js?v=8"></script>
   <script type="module" src="/homepage/moon.js?v=2"></script>
   <script type="module" src="/homepage/sky-guide.js"></script>
 </body>

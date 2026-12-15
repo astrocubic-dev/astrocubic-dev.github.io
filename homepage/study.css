@@ -1,0 +1,75 @@
+@font-face{font-family:Pretendard;src:url(assets/fonts/Pretendard-Medium.woff2);font-weight:500;font-display:swap}
+:root{--night:#05070b;--accent:#99cde9;--edge:clamp(22px,5vw,100px);--masthead-height:90px}
+body{background:var(--night)}
+body:before,.space-bg{display:none}
+.site-header{position:fixed;inset:18px var(--edge) auto;width:auto;height:66px;padding:0 20px;border:1px solid #d3eeff18;background:#0c121a88;border-radius:10px;gap:36px}
+.nav{margin-left:auto;gap:32px}
+.menu{display:none}
+.opening{height:100svh;position:relative;isolation:isolate;background:#05070b}
+.optics{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 72% 40%,#132139,transparent 64%),#05070b}
+.lens,.stars{position:absolute;left:71%;top:46%;width:max(74vw,94vh);aspect-ratio:1;translate:-50% -50%}
+.lens img,.lens canvas{width:100%;height:100%;position:absolute;inset:0}
+.lens{mask-image:radial-gradient(circle,#000 65%,transparent 70%)}
+.stars{background:url(assets/m45.jpg) center 47%/cover;mask-image:radial-gradient(circle,#000 33%,transparent 49%);opacity:.83}
+.optics:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#05070bec,transparent 64%),linear-gradient(transparent 60%,#05070bca)}
+.headline,.credit{position:absolute;bottom:9svh;left:var(--edge)}
+.headline h1{font:500 clamp(60px,7.3vw,144px)/1.06 Paperlogy;letter-spacing:-.063em;margin:0 0 35px}
+.headline h1:lang(ko){font-family:Pretendard;line-height:1.12}
+.credit{left:auto;right:var(--edge);color:#cfdbed;font-size:13px;letter-spacing:.04em}
+.jump,.other{display:inline-flex;gap:16px;align-items:center;min-height:48px;font-size:16px;color:white}
+.jump:before{content:'';width:11px;height:11px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent);transform:translateY(-3px) rotate(45deg)}
+.jump:hover,.other:hover{color:var(--accent)}
+.journey-panel,.research{border-radius:0;background:none;border:0;border-top:1px solid #ffffff30;box-shadow:none}
+.research{padding-inline:0}
+.journey-panel{padding-inline:0}
+.journey-controls .face-picker button{border-radius:0;background:none;box-shadow:none;border:none;color:#9da8b8}
+.journey-controls .face-picker button[aria-pressed=true]{color:white;box-shadow:inset 0 -2px var(--accent)}
+.media,.other{width:min(var(--max),calc(100% - 44px));margin:auto}
+.other{display:flex;border-block:1px solid var(--line);padding:22px 0;justify-content:space-between}
+.other:after{content:'＋';color:var(--accent)}
+.official-footer{font-size:13px}
+@media(max-width:760px){
+:root{--masthead-height:80px}
+.site-header{inset:12px 14px auto;display:flex;padding:0 8px;height:58px;gap:10px}
+.brand-mark{width:36px;height:36px}.brand-wordmark{width:90px}
+.site-header .lang-toggle{position:static;margin-left:auto}
+.menu{display:grid;align-content:center;justify-content:center;gap:6px;background:none;border:none;width:42px;height:44px}
+.menu i{width:22px;height:1.5px;background:white}
+.nav{display:none}
+.site-header.open{inset:0;height:100dvh;border-radius:0;background:#05070bf7;align-items:flex-start;padding:18px}
+.open .lang-toggle{margin-top:5px}
+.open .nav{display:flex;position:absolute;inset:80px 7% 5%;flex-direction:column;align-items:stretch;gap:0;overflow:auto}
+.open .nav>a{width:100%;display:flex;justify-content:start;font:500 clamp(26px,5svh,42px) Pretendard,Paperlogy;height:14%;min-height:52px;border-bottom:1px solid var(--line)}
+.open i:first-child{transform:translateY(3.75px) rotate(45deg)}
+.open i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+body:has(.open){overflow:hidden}
+.lens,.stars{top:39%;left:56%;width:min(142vw,71svh)}
+.optics:after{background:linear-gradient(transparent 36%,#05070b35 52%,#05070b 83%)}
+.headline{bottom:6svh}
+.headline h1{font-size:min(13.3vw,7.9svh);margin-bottom:18px}
+.headline h1:lang(ko){font-size:min(15vw,8.4svh)}
+.credit{font-size:10px;bottom:calc(6svh + 15px)}
+}
+@media(prefers-reduced-motion:no-preference){
+html.optical .opening{height:177svh}
+.optical .headline,.optical .credit{position:fixed}
+.optical .opening{background:none}
+}
+@media(prefers-reduced-motion:reduce){.optics{position:absolute}}
+html:not(.optical) .optics{position:absolute}
+.optics:after{opacity:var(--shade,1)}
+@media(max-width:760px){
+  html:not(.menus) .site-header{height:auto;flex-wrap:wrap;gap:4px;padding:8px}
+  html:not(.menus) .nav{display:flex;order:3;width:100%}
+  html:not(.menus) .menu{display:none}
+}
+
+.cube-view.is-gl .cube-object {visibility:hidden}
+.cube-view .optic {position:absolute;inset:-35%;width:170%;height:170%;max-width:none;pointer-events:none}
+.cube-view:not(.is-gl) .optic {display:none}
+.journey-stage::before {content:"";position:absolute;width:100vw;height:150vh;left:50%;top:-25vh;transform:translateX(-50%);z-index:-1;pointer-events:none;background:url(assets/m45.jpg) center/cover;opacity:.095;mask-image:radial-gradient(ellipse,black,transparent 73%)}
+@media(prefers-reduced-motion:no-preference){
+ .optic {animation:optic-drift 7s ease-in-out infinite alternate}
+ @keyframes optic-drift {from{translate:0 -2px}to{translate:0 2px}}
+}
+.cube-journey {overflow-x:clip}

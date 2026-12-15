@@ -32,7 +32,7 @@ import { createObservation } from './earth-eyes.js';
   const clamp = (value,min=0,max=1) => Math.min(max,Math.max(min,value));
   const ease = t => t*t*(3-2*t);
   const turnEnd = .36;
-  let active = 0;
+  let optical; let active = 0;
   let scheduled = false;
   let enabled = false;
   let drag;
@@ -99,7 +99,7 @@ import { createObservation } from './earth-eyes.js';
     const {width,height} = face.canvas;
     face.canvas.getContext('2d').drawImage(image,x,y,width,height,0,0,width,height);
     face.canvas.classList.add('drawn-frame');
-    face.frame = frame;
+    face.frame = frame; if (optical) schedule();
     face.node.dataset.renderedFrame = frame;
     for (const nearby of face.sheets.keys()) {
       if (Math.abs(nearby-page)>1) face.sheets.delete(nearby);
@@ -153,7 +153,9 @@ import { createObservation } from './earth-eyes.js';
     if (face.canvas) drawFrame(face,progress);
     if (index===4) face.node.style.setProperty('--editor-y',`${42+progress*39}%`);
     if (face.node===telescopeFace) drawObservatories(progress);
+    else if (index===4 && optical) drawObservatories(0);
     if (faces[index+1]?.canvas) loadSheet(faces[index+1],0);
+    optical?.(x,y,inTurn,scale,index,progress,clamp(1+(scrollY-start)/(innerHeight*.65)),active);
   }
 
   function schedule() {
@@ -249,4 +251,5 @@ import { createObservation } from './earth-eyes.js';
   shortScreen.addEventListener('change',syncPreference);
   localizeControls();
   syncPreference();
+  import("./optic.js").then(({create})=>{ optical=create(view,faces,schedule); schedule(); }).catch(console.warn);
 })();
