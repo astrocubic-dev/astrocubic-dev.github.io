@@ -3,7 +3,8 @@ window.ArcadeCinema = (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const train = document.body.classList.contains("last-train");
   const gridGame = train || document.body.classList.contains("cut-the-sky");
-  const sheet = new Image();
+  const sheet = new Image(),
+    stock = new Image();
   let ready = false,
     loading = false,
     current;
@@ -26,6 +27,7 @@ window.ArcadeCinema = (() => {
     if (!gridGame) return;
     loading = true;
     try {
+      if (train) stock.src = "../arcade/cinema/rolling-stock.webp";
       sheet.src = "../arcade/cinema/pieces.webp";
       await sheet.decode();
       ready = true;
@@ -187,114 +189,261 @@ window.ArcadeCinema = (() => {
     }
     c.restore();
   }
-  function viaduct(c, x, y, X, w) {
-    const grad = c.createLinearGradient(0, y, 0, y + w * 4);
-    grad.addColorStop(0, "#715141");
-    grad.addColorStop(0.25, "#30262a");
-    grad.addColorStop(1, "#090b1800");
-    const gap = (X - x) / 3;
-    for (let i = 0; i < 3; i++) {
-      const a = x + gap * i,
-        b = a + gap;
-      c.beginPath();
-      c.moveTo(a, y);
-      c.lineTo(b, y);
-      c.lineTo(b, y + 4 * w);
-      c.lineTo(b - w * 0.2, y + 4 * w);
-      c.bezierCurveTo(b, y - w * 0.04, a, y - w * 0.04, a + w * 0.2, y + w * 4);
-      c.lineTo(a, y + w * 4);
-      c.closePath();
-      c.fillStyle = grad;
-      c.fill();
-      halo(c, a, y + w, w, gold, 0.32);
+  const point = (i) => [i % 25, Math.floor(i / 25)];
+  const quarter = Math.PI / 2;
+  function routeMap(v, top, j, dir, bad, ghost) {
+    const { c, w, h, run: a } = v;
+    const size = Math.min(14, (h - top) / 9, w / 22);
+    const map = (i) => {
+      const [x, y] = point(i);
+      return [
+        w * (0.12 + 0.038 * (x - 2)),
+        top + (h - top) * (0.14 + 0.036 * (y - 2)),
+      ];
+    };
+    c.fillStyle = "#06101df5";
+    c.fillRect(0, top, w, h - top);
+    line(c, 0, top, w, top, "#d3af72", 1);
+    for (let k = 2; k <= 22; k += 5) {
+      line(c, ...map(25 * k + 2), ...map(25 * k + 22), "#546476", 1.5);
+      line(c, ...map(50 + k), ...map(550 + k), "#546476", 1.5);
     }
-  }
-  function rails(v, now) {
-    const { c, w, h, run: a, tiles, effect } = v,
-      s = Math.min(w / 24, h / 29);
-    const at = (x, y) => [
-      w / 2 + (((x - 12) * w) / 23) * (0.81 + y * 0.009),
-      h * (0.115 + 0.033 * y + 0.00018 * y * y),
-    ];
-    const xy = (i) => at(i % 25, Math.floor(i / 25));
-    if (
-      !v.bridge ||
-      v.bridge.width !== c.canvas.width ||
-      v.bridge.height !== c.canvas.height
-    ) {
-      const bg = (v.bridge = document.createElement("canvas"));
-      bg.width = c.canvas.width;
-      bg.height = c.canvas.height;
-      const b = bg.getContext("2d");
-      b.scale(bg.width / w, bg.height / h);
-      for (let j = 2; j <= 22; j += 5) {
-        const [x, y] = at(2, j),
-          [X] = at(22, j),
-          size = s * (0.7 + j * 0.016);
-        viaduct(b, x, y, X, size);
-        for (let i = 2; i <= 22; i += 5)
-          if (j > 2) railway(b, ...at(i, j - 5), ...at(i, j), size);
-        railway(b, x, y, X, y, size);
+    const head = a.body[0],
+      color = dir === bad ? red : ice;
+    line(c, ...map(head), ...map(j), color, 2);
+    const [x, y] = map(j);
+    const [dx, dy] = map(j + Arcade.D[dir] * 5);
+    line(c, x, y, dx, dy, color, 2);
+    for (const i of ghost) halo(c, ...map(i), size * 0.6, "#bd95ff");
+    for (let k = 1; k < a.body.length; k++)
+      line(c, ...map(a.body[k - 1]), ...map(a.body[k]), gold, 4);
+    for (const [i, n] of Object.entries(a.stops)) {
+      const [X, Y] = map(+i);
+      if (+i === j) {
+        c.strokeStyle = color;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.arc(X, Y, size * 0.78, 0, Math.PI * 2);
+        c.stroke();
       }
+      sign(c, n < 0 ? "·" : n || "A", X, Y, n ? gold : "#73ffd5", size);
     }
-    c.drawImage(v.bridge, 0, 0, w, h);
+    if (bad >= 0) sign(c, "×", ...map(j + 2 * Arcade.D[bad]), red, size * 1.45);
+    if (dir !== bad)
+      sign(c, "↑→↓←"[dir], (x + dx) / 2, (y + dy) / 2, color, size * 1.2);
+    sign(c, "▲▶▼◀"[a.dir], ...map(head), "#fff", size * 1.15);
+  }
+
+  function rails(v, now) {
+    const { c, w, h, run: a, tiles, effect } = v;
+    const top = h * 0.76,
+      step = Math.min(w * 0.35, top * 0.273),
+      time = reduced.matches ? 0 : now / 1000;
+    const t = reduced.matches
+      ? 1
+      : Math.min(1, Math.max(0, (now - v.changed) / v.duration));
+    const position = (k) => {
+      const p = point(a.body[k]),
+        start = point(v.previous?.[k] ?? a.body[k]);
+      return p.map((n, i) => start[i] + t * (n - start[i]));
+    };
+    const [cx, cy] = position(0);
+    // Rotate around the engine via the shorter arc, including north/west turns.
+    const turn = ((a.dir - v.heading + 5) % 4) - 1;
+    const angle = (v.heading + turn * t * t * (3 - 2 * t)) * quarter;
+    const sin = Math.sin(angle),
+      cos = Math.cos(angle);
+    function project(x, y) {
+      const u = (x - cx) * cos + (y - cy) * sin,
+        z = (x - cx) * sin - (y - cy) * cos;
+      const scale = step / (1 + 0.24 * Math.max(-2, z));
+      return [w / 2 + scale * u, top * 0.67 - scale * z, scale, z];
+    }
+    const xy = (i) => project(...point(i)).slice(0, 2);
     const [j, dirs, bad] = a.choices(),
       dir = dirs[a.turn];
-    for (const [i, n] of Object.entries(a.stops)) {
-      if (n < 0 || a.body.includes(+i)) continue;
-      const [x, y] = xy(+i);
-      sign(c, n || "A", x, y, n ? gold : "#73ffd5", s * 0.87, true);
-    }
-    for (let i = 0; i < 625; i++)
-      if (tiles[i][1] === "del") halo(c, ...xy(i), s, ice, 0.85);
-    const time = reduced.matches ? 0 : now / 1000;
-    for (let i = a.body.length - 1; i >= 0; i--) {
-      const p = a.body[i],
-        d = i ? Arcade.D.indexOf(a.body[i - 1] - p) : a.dir;
-      const [endX, endY] = xy(p),
-        [startX, startY] = xy(v.previous?.[i] ?? p);
-      const blend = reduced.matches ? 1 : Math.min(1, (now - v.changed) / 95);
-      const x = startX + (endX - startX) * blend,
-        y = startY + (endY - startY) * blend;
-      const len =
-        d % 2 ? (w / 23) * (0.81 + Math.floor(p / 25) * 0.009) : h * 0.04;
-      const yaw = d < 0 ? a.dir : d;
-      icon(c, i ? 1 : 0, x, y, yaw, s * 4.1, len * (i ? 1.1 : 1.58), gold);
-      if (i === 0) {
-        c.save();
-        c.translate(x, y);
-        c.rotate((yaw * Math.PI) / 2);
-        halo(c, 0, -len * 0.62, s * 1.55, gold, 0.92);
-        halo(c, 0, -len * 0.55, s * 0.38, "#fff4ce");
-        for (let k = 0; k < 10; k++) {
-          const z = (time * 0.85 + k * 0.1) % 1;
-          halo(
-            c,
-            Math.sin(z * 6) * s * 0.5,
-            z * s * 3,
-            s * (0.28 + z),
-            "#bcd0eb",
-            0.32 * (1 - z),
-          );
+    const ghost = [];
+    for (let i = 0; i < 625; i++) if (tiles[i][1] === "del") ghost.push(i);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, w, top);
+    c.clip();
+    // Build visible spans of the elevated railway in camera space.
+    const spans = [];
+    for (let axis = 0; axis < 2; axis++)
+      for (let k = 2; k <= 22; k += 5) {
+        const at = (s, r = 0) => (axis ? project(k + r, s) : project(s, k + r));
+        for (let i = 2; i < 22; i++) {
+          const [x, y, s, z] = at(i + 0.5);
+          if (z < -2 || z > 12 || x < -1.6 * s || x > w + 1.6 * s) continue;
+          spans.push({ i, at, z, s });
         }
+      }
+    spans.sort((a, b) => b.z - a.z);
+    for (const { at, i, s, z } of spans) {
+      c.globalAlpha = Math.min(1, (12 - z) / 4);
+      const [x, y] = at(i),
+        [X, Y] = at(i + 1);
+      if (Math.min(y, Y) >= 0 && Math.abs(X - x) > s * 0.5) {
+        c.save();
+        c.transform(X - x, Y - y, 0, s, x, y);
+        const stone = c.createLinearGradient(0, 0, 0, 2.4);
+        stone.addColorStop(0, "#594a43");
+        stone.addColorStop(0.32, "#22232d");
+        stone.addColorStop(1, "#11182600");
+        c.fillStyle = stone;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(1, 0);
+        c.lineTo(1, 2.4);
+        c.lineTo(0.89, 2.4);
+        c.lineTo(0.89, 0.85);
+        c.bezierCurveTo(0.89, 0.22, 0.11, 0.22, 0.11, 0.85);
+        c.lineTo(0.11, 2.4);
+        c.lineTo(0, 2.4);
+        c.fill();
         c.restore();
       }
+      for (const [r, color] of [
+        [0.3, "#887966"],
+        [0.27, "#29252a"],
+      ]) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.moveTo(...at(i - 0.008, -r).slice(0, 2));
+        c.lineTo(...at(i + 1.008, -r).slice(0, 2));
+        c.lineTo(...at(i + 1.008, r).slice(0, 2));
+        c.lineTo(...at(i - 0.008, r).slice(0, 2));
+        c.fill();
+      }
+      for (let m = 0; m < 7; m++) {
+        const b = i + m / 7;
+        line(
+          c,
+          ...at(b, -0.225).slice(0, 2),
+          ...at(b, 0.225).slice(0, 2),
+          m % 2 ? "#624b3f" : "#775d49",
+          s * 0.082,
+        );
+        line(
+          c,
+          ...at(b, -0.225).slice(0, 2),
+          ...at(b, 0.225).slice(0, 2),
+          "#bc9c744d",
+          s * 0.016,
+        );
+      }
     }
-    const [jx, jy] = xy(j),
-      [tx, ty] = xy(j + Arcade.D[dir]);
-    const danger = dir === bad;
-    if (bad >= 0) sign(c, "×", ...xy(j + Arcade.D[bad]), red, s * 1.6);
-    const ratio = danger ? 0.43 : 0.83;
-    sign(
-      c,
-      "↑→↓←"[dir],
-      jx + (tx - jx) * ratio,
-      jy + (ty - jy) * ratio,
-      danger ? "#ffb770" : ice,
-      s * 1.57,
-    );
+    for (const { at, i, s, z } of spans) {
+      c.globalAlpha = Math.min(1, (12 - z) / 4);
+      for (const r of [-0.14, 0.14]) {
+        const from = at(i, r).slice(0, 2),
+          to = at(i + 1, r).slice(0, 2);
+        line(c, ...from, ...to, "#0f141b", s * 0.06);
+        line(c, ...from, ...to, r < 0 ? "#deb98b" : "#acc2cc", s * 0.023);
+        const [x, y] = at(i + 0.5, r * 1.97);
+        halo(c, x, y, s * 0.09, gold, 0.7);
+      }
+    }
+    c.globalAlpha = 1;
+    for (const [i, n] of Object.entries(a.stops)) {
+      const [x, y, s, z] = project(...point(+i));
+      if (n >= 0 && z > 0.55 && z < 10)
+        sign(
+          c,
+          n || "A",
+          x,
+          y,
+          n ? gold : "#73ffd5",
+          Math.max(11, s * 0.22),
+          true,
+        );
+    }
+    for (const i of ghost) halo(c, ...xy(i), step * 0.24, "#b599ff");
+    for (let k = a.body.length - 1; k >= 0; k--) {
+      const [x, y, s] = project(...position(k));
+      if (y > top + s || x < -s || x > w + s) continue;
+      const [X, Y] = k ? project(...position(k - 1)) : [x, y - 1];
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.atan2(X - x, y - Y));
+      if (!k) {
+        const beam = c.createLinearGradient(0, -s * 0.47, 0, -s * 1.7);
+        beam.addColorStop(0, "#ffe5afbb");
+        beam.addColorStop(1, "#ffd69000");
+        c.fillStyle = beam;
+        c.beginPath();
+        c.moveTo(0, -s * 0.4);
+        c.lineTo(-s * 0.43, -s * 1.7);
+        c.lineTo(s * 0.43, -s * 1.7);
+        c.fill();
+      }
+      if (stock.naturalWidth) {
+        c.shadowBlur = 12;
+        c.shadowColor = "#000";
+        c.shadowOffsetX = 5;
+        c.drawImage(
+          stock,
+          k ? 507 : 36,
+          0,
+          438,
+          960,
+          -s * 0.293,
+          -s * 0.54,
+          s * 0.586,
+          s * 1.08,
+        );
+        c.shadowBlur = 0;
+        c.shadowOffsetX = 0;
+      } else icon(c, k ? 1 : 0, 0, 0, 0, s, s, gold);
+      if (!k) {
+        halo(c, 0, -s * 0.54, s * 0.31, gold);
+        halo(c, 0, -s * 0.54, s * 0.08, "#ffffff");
+        for (let m = 0; m < 17; m++) {
+          const f = (time * 0.84 + m / 17) % 1;
+          halo(
+            c,
+            s * f * (0.48 + 0.13 * Math.sin(f * 9)),
+            s * (f * 1.35 - 0.53),
+            s * (0.1 + 0.28 * f),
+            "#c3d5e2",
+            0.23 * (1 - f),
+          );
+        }
+      }
+      c.restore();
+    }
     if (effect)
-      burst(c, ...at(effect.x, effect.y), (a.t - effect.t) / 7, gold, s);
+      burst(
+        c,
+        ...project(effect.x, effect.y).slice(0, 2),
+        (a.t - effect.t) / 7,
+        gold,
+        step * 0.18,
+      );
+    // Lift the signal above the cab when the locomotive reaches the switch.
+    const [jx, jy] = xy(j),
+      size = Math.min(29, w * 0.08, top * 0.09);
+    const x = Math.max(size * 2, Math.min(w - size * 2, jx)),
+      y = Math.max(size * 2.6, Math.min(top * 0.43, jy));
+    for (const d of dirs) {
+      const relative = (d - a.dir + 4) % 4;
+      const X = x + Math.sin(relative * quarter) * size * 1.55,
+        Y = y - Math.cos(relative * quarter) * size * 1.55;
+      const color = d === bad ? red : d === dir ? ice : "#acc1d2";
+      line(c, x, y, X, Y, color, d === dir ? 3 : 1);
+      sign(
+        c,
+        d === bad && d !== dir ? "×" : "↑→↓←"[relative],
+        X,
+        Y,
+        color,
+        d === dir ? size : size * 0.69,
+        true,
+      );
+    }
+    c.restore();
+    routeMap(v, top, j, dir, bad, ghost);
   }
   function star(c, x, y, s, col) {
     halo(c, x, y, s * 2, col, 0.68);
@@ -505,7 +654,10 @@ window.ArcadeCinema = (() => {
     }
     const v = current;
     if (train && run && v.positions?.[0] !== run.body[0]) {
-      v.previous = v.positions;
+      v.previous = v.run === run ? v.positions : null;
+      v.heading = v.previous ? v.direction : run.dir;
+      v.direction = run.dir;
+      v.duration = Math.max(90, 100 * (run.next - run.t));
       v.positions = run.body.slice();
       v.changed = performance.now();
     }

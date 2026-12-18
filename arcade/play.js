@@ -332,7 +332,9 @@ function render() {
     $("#hint").classList.toggle("warning", danger);
     $("#hint").textContent =
       (danger ? "X TAP " : "OK ") +
-      "^>v<"[dirs[a.turn]] +
+      "^>v<"[document.documentElement.dataset.graphics === "cinema" && window.ArcadeCinema?.ready
+        ? (dirs[a.turn] - a.dir + 4) % 4
+        : dirs[a.turn]] +
       " " +
       (a.skip ? "SKIP" : "BANK") +
       " · BRAKE " +
