@@ -1,7 +1,10 @@
-const key = "hush-arc-v10",
+const key = "hush-arc-v11",
   files = [
     "./",
-    "../arcade/worlds.webp", "../arcade/display.js?v=10",
+    "./cinema.js?v=11",
+    "./cinema.css?v=11",
+    "../arcade/worlds.webp",
+    "../arcade/display.js?v=11",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -22,7 +25,33 @@ self.oninstall = (e) =>
       .then(() => self.skipWaiting()),
   );
 self.onactivate = (e) => e.waitUntil(clients.claim());
+const artFiles = ["actors.webp", "ruins.webp", "moon.webp"];
+self.onmessage = (e) => {
+  if (e.data === "cache-cinema")
+    e.waitUntil(
+      caches
+        .open(key)
+        .then((cache) => cache.addAll(artFiles))
+        .catch(() => {}),
+    );
+};
 self.onfetch = (e) => {
+  if (
+    artFiles.some((name) => new URL(name, location.href).href === e.request.url)
+  ) {
+    e.respondWith(
+      (async () => {
+        const cache = await caches.open(key);
+        const hit = await cache.match(e.request);
+        if (hit) return hit;
+        const response = await fetch(e.request);
+        if (response.ok)
+          await cache.put(e.request, response.clone()).catch(() => {});
+        return response;
+      })(),
+    );
+    return;
+  }
   if (files.some((f) => new URL(f, location.href).href === e.request.url))
     e.respondWith(
       fetch(e.request).catch(() =>

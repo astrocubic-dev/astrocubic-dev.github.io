@@ -1,0 +1,49 @@
+.hush .display-switch {
+  width: min(100%, 370px);
+}
+.hush .display-switch button {
+  font-size: clamp(10px, 2.85vw, 12px);
+  letter-spacing: 0.4px;
+  padding-inline: 2px;
+  gap: 4px;
+}
+.hush .display-switch button[data-view="cinema"] {
+  color: #ffd991;
+}
+.hush .display-switch button[data-view="cinema"][aria-pressed="true"] {
+  color: #091b1b;
+  background: #ffdf9d;
+}
+html[data-graphics="cinema"] body.hush::before {
+  background: #061417 url(moon.webp) center 64% / cover;
+  width: 100vw;
+  height: 115dvh;
+}
+html[data-graphics="cinema"] .hush .art[aria-hidden] {
+  background: url(moon.webp) center 66% / cover;
+  border-block: 1px solid #c6edbe77;
+}
+html[data-graphics="cinema"] .hush .art[aria-hidden] canvas {
+  visibility: hidden;
+}
+html[data-graphics="cinema"] .hush.live .field {
+  background: #030d12;
+  border-color: #97d8c05c;
+  border-radius: 6px;
+}
+html[data-graphics="cinema"] .hush.live main {
+  background: #031015cf;
+}
+html[data-graphics="cinema"] .hush.live :is(header, .status, .gestures) {
+  background: #051014da;
+}
+html[data-graphics="cinema"] .hush #time {
+  color: #ffe3a6;
+}
+html[data-graphics="cinema"] .hush .stack button {
+  background: #051718e8;
+}
+html[data-graphics="cinema"] .hush .stack button.primary {
+  background: #b7f7cf;
+  color: #072426;
+}

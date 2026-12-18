@@ -4,11 +4,14 @@ window.Display = (() => {
     root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const modes = ["ascii", "pixel", "led"];
+  const cinema = window.HushCinema;
+  if (cinema) modes.push("cinema");
   let mode = "ascii";
   try {
-    const saved = localStorage.getItem(key);
+    const saved = cinema && localStorage.getItem(key + "-hush") === "cinema" ? "cinema" : localStorage.getItem(key);
     if (modes.includes(saved)) mode = saved;
   } catch {}
+  if (cinema && new URLSearchParams(location.search).get("view") === "cinema") mode = "cinema";
   root.dataset.graphics = mode;
   const strip = document.createElement("div");
   strip.className = "display-switch";
@@ -24,7 +27,8 @@ window.Display = (() => {
       mode = name;
       root.dataset.graphics = mode;
       try {
-        localStorage.setItem(key, mode);
+        if (cinema) localStorage.setItem(key + "-hush", mode);
+        if (mode !== "cinema") localStorage.setItem(key, mode);
       } catch {}
       refresh();
       transition();
@@ -136,7 +140,7 @@ window.Display = (() => {
     }
     function sync() {
       cancelAnimationFrame(frame);
-      layer.hidden = mode==="ascii" || reduced.matches || document.hidden;
+      layer.hidden = mode==="cinema" || mode==="ascii" || reduced.matches || document.hidden;
       if(!layer.hidden) {
         resize();
         frame = requestAnimationFrame(draw);
@@ -840,6 +844,10 @@ window.Display = (() => {
     effect = null,
   ) {
     if (mode === "ascii") return;
+    if (mode === "cinema" && cinema.ready) {
+      cinema.render(el, tiles, cols, rows, run, effect);
+      return;
+    }
     const box = surface(el);
     if (!box) return;
     const { c, w, h } = box;
