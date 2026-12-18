@@ -1,10 +1,10 @@
-const key = "hush-arc-v11",
+const key = "hush-arc-v12",
   files = [
     "./",
     "./cinema.js?v=11",
     "./cinema.css?v=11",
     "../arcade/worlds.webp",
-    "../arcade/display.js?v=11",
+    "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",

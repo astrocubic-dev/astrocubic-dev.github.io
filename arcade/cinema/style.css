@@ -1,0 +1,176 @@
+.display-switch {
+  width: min(100%, 370px);
+}
+.display-switch button {
+  font-size: clamp(10px, 2.85vw, 12px);
+  letter-spacing: 0.4px;
+  padding-inline: 2px;
+  gap: 4px;
+}
+.display-switch button[data-view="cinema"] {
+  color: #ffd991;
+}
+.display-switch button[data-view="cinema"][aria-pressed="true"] {
+  color: #091b1b;
+  background: #ffdf9d;
+}
+html[data-graphics="cinema"] body {
+  --scene: url(space.webp);
+}
+html[data-graphics="cinema"] body.last-train {
+  --scene: url(train.webp);
+  --poster: url(last-train.webp);
+}
+html[data-graphics="cinema"] body.cut-the-sky {
+  --poster: url(cut-the-sky.webp);
+}
+html[data-graphics="cinema"] body[data-mode] {
+  --scene: url(drop.webp);
+}
+html[data-graphics="cinema"] body::before {
+  width: 100vw;
+  height: 100dvh;
+  background: #040819 var(--scene) center/cover;
+}
+html[data-graphics="cinema"]
+  body
+  > canvas:not(.display-flash):not(.world-motion) {
+  opacity: 0.1 !important;
+}
+html[data-graphics="cinema"] .live .field {
+  background:
+    linear-gradient(#01041132, #01041165),
+    var(--scene) center / cover;
+  border-radius: 7px;
+  box-shadow: inset 0 0 23px #020619b3;
+}
+html[data-graphics="cinema"] .live :is(.status, header, .gestures) {
+  background: #050916e8;
+}
+html[data-graphics="cinema"] .art[aria-hidden] {
+  background: var(--poster) center 61% / cover;
+  border-block: 1px solid #fff6;
+}
+html[data-graphics="cinema"] .card:nth-child(1) {
+  --card: url(ascii-drop.webp);
+}
+html[data-graphics="cinema"] .card:nth-child(2) {
+  --card: url(last-train.webp);
+}
+html[data-graphics="cinema"] .card:nth-child(3) {
+  --card: url(hush.webp);
+}
+html[data-graphics="cinema"] .card:nth-child(4) {
+  --card: url(cut-the-sky.webp);
+}
+html[data-graphics="cinema"] .card {
+  background:
+    linear-gradient(90deg, #02091922, #030617ed 66%),
+    var(--card) center 62% / cover;
+}
+html[data-graphics="cinema"] .lesson pre {
+  background:
+    linear-gradient(#06121c70, #06091698),
+    var(--scene) center/cover;
+}
+html[data-graphics="cinema"]
+  body[data-mode="ready"]
+  #duel-action.mission-start {
+  background:
+    linear-gradient(90deg, #08152755, #061424eb),
+    url(ascii-drop.webp) center 74% / cover;
+}
+html[data-graphics="cinema"]
+  body[data-mode="ready"]
+  #echo-action.mission-start {
+  background:
+    linear-gradient(90deg, #10133020, #120a22ed),
+    url(drop.webp) center 19% / cover;
+}
+html[data-graphics="cinema"] .layout.playing #board {
+  background: linear-gradient(120deg, #e7efff18, #080b2255 32%, #05091c70);
+  box-shadow:
+    0 0 0 1px #fff7,
+    0 0 0 4px #7494ba88,
+    0 0 15px #98ccff66,
+    inset 0 0 14px #b1deff55;
+}
+html[data-graphics="cinema"]
+  .layout.playing
+  .cell:not(.filled):not(.ghost):not(.echo-target) {
+  background: none;
+  box-shadow: inset 0 0 0 0.5px #97b5df45;
+}
+[data-crystal="I"] {
+  --facet: 0% 0%;
+}
+[data-crystal="J"] {
+  --facet: 50% 0%;
+}
+[data-crystal="L"] {
+  --facet: 100% 0%;
+}
+[data-crystal="O"] {
+  --facet: 0% 50%;
+}
+[data-crystal="S"] {
+  --facet: 50% 50%;
+}
+[data-crystal="T"] {
+  --facet: 100% 50%;
+}
+[data-crystal="Z"] {
+  --facet: 0% 100%;
+}
+html[data-graphics="cinema"] :is(.cell.filled, #next .preview-block) {
+  background: var(--piece, currentColor) url(crystals.webp)
+    var(--facet, 50% 100%) / 300% 300%;
+  box-shadow: 0 0 6px
+    color-mix(in srgb, var(--piece, currentColor) 42%, transparent);
+}
+html[data-graphics="cinema"] .cell.active {
+  filter: brightness(1.24) drop-shadow(0 0 6px var(--piece));
+}
+html[data-graphics="cinema"] #rival-board .cell.filled {
+  box-shadow: inset 0 0 0 0.5px #fff6;
+}
+.cinema-shard {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99;
+  clip-path: polygon(10% 0, 100% 35%, 35% 100%);
+  background: linear-gradient(145deg, #fff 25%, var(--jewel), #fff);
+}
+html[data-graphics="cinema"] :is(main > .title[aria-label], h1[aria-label]) {
+  position: relative;
+  color: transparent;
+  text-shadow: none;
+}
+html[data-graphics="cinema"]
+  :is(main > .title[aria-label], h1[aria-label])
+  canvas {
+  visibility: hidden;
+}
+html[data-graphics="cinema"]
+  :is(main > .title[aria-label], h1[aria-label])::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  color: #fff7e1;
+  -webkit-text-fill-color: #fff7e1;
+  text-shadow:
+    0 2px 6px #000,
+    0 0 16px #80bffd99;
+  font:
+    500 clamp(16px, 5.5vw, 27px)/1.1 Georgia,
+    serif;
+  letter-spacing: 0.18em;
+}
+html[data-graphics="cinema"] .cell.echo-target {
+  color: #ffe88b;
+  background: radial-gradient(circle, #ef7f2f8a, transparent 70%);
+  box-shadow: inset 0 0 0 1px #ffbd46;
+}

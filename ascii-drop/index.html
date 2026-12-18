@@ -163,6 +163,7 @@
 </style>
 <link rel="stylesheet" href="./arena.css?v=21">
 <link rel="stylesheet" href="../arcade/display.css?v=9">
+<link rel="stylesheet" href="../arcade/cinema/style.css?v=12">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -336,7 +337,8 @@
 <button id="launch">START DAILY</button><button id="back">BACK</button>
 </dialog>
 <script src="./orbit.js?v=17"></script>
-<script src="../arcade/display.js?v=8"></script>
+<script src="../arcade/cinema/game.js?v=12"></script>
+<script src="../arcade/display.js?v=12"></script>
 <script>Display.mount(document.querySelector('h1'))</script>
 <script src="./sky.js?v=22"></script>
 <script src="./records.js?v=19"></script>
@@ -629,6 +631,7 @@
       return false;
     });
     if (live && removed.length) {
+      if (grid === board) window.ArcadeCinema?.shatter(boardElement, removed);
       if (grid === board) arenaFX.clear(boardElement, ai ? rivalGrid : scoreElement, removed);
       else arenaFX.clear(rivalGrid, boardElement, removed);
     }
@@ -854,6 +857,7 @@
     elements.forEach((element, index) => {
       const cell = visible[index];
       const glyph = cell?.glyph ?? ".";
+      if (cell && element.dataset.crystal !== cell.type) element.dataset.crystal = cell.type;
       const color = cell?.type === "garbage" ? "#ff9e8a" : (cell ? pieces[cell.type].color : "");
       const className = cell ? (cell.moving ? "cell filled active" : "cell filled") : "cell";
       if (element.textContent !== glyph) element.textContent = glyph;
@@ -963,6 +967,7 @@
       element.textContent = preview.get(index) ?? "  ";
       return element;
     }));
+    nextElement.dataset.crystal = next;
     nextElement.style.color = pieces[next].color;
     nextElement.setAttribute("aria-label", `Next piece: ${next}`);
   }

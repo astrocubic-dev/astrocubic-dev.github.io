@@ -4,11 +4,11 @@ window.Display = (() => {
     root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const modes = ["ascii", "pixel", "led"];
-  const cinema = window.HushCinema;
+  const cinema = window.HushCinema || window.ArcadeCinema;
   if (cinema) modes.push("cinema");
   let mode = "ascii";
   try {
-    const saved = cinema && localStorage.getItem(key + "-hush") === "cinema" ? "cinema" : localStorage.getItem(key);
+    const saved = window.HushCinema && localStorage.getItem(key + "-hush") === "cinema" ? "cinema" : localStorage.getItem(key);
     if (modes.includes(saved)) mode = saved;
   } catch {}
   if (cinema && new URLSearchParams(location.search).get("view") === "cinema") mode = "cinema";
@@ -27,8 +27,8 @@ window.Display = (() => {
       mode = name;
       root.dataset.graphics = mode;
       try {
-        if (cinema) localStorage.setItem(key + "-hush", mode);
-        if (mode !== "cinema") localStorage.setItem(key, mode);
+        localStorage.setItem(key, mode);
+        localStorage.removeItem(key + "-hush");
       } catch {}
       refresh();
       transition();
@@ -830,6 +830,11 @@ window.Display = (() => {
     c.restore();
   }
   function poster(el, id, t) {
+    if (mode === "cinema" && cinema.poster) {
+      el.classList.add("dot-host");
+      el.querySelector(".dot-layer")?.remove();
+      return;
+    }
     illustration(el, id, t);
   }
   function grid(
@@ -845,7 +850,7 @@ window.Display = (() => {
   ) {
     if (mode === "ascii") return;
     if (mode === "cinema" && cinema.ready) {
-      cinema.render(el, tiles, cols, rows, run, effect);
+      cinema.render(el, tiles, cols, rows, run, effect, side);
       return;
     }
     const box = surface(el);

@@ -1,7 +1,7 @@
-const key = "last-train-arc-v9",
+const key = "last-train-arc-v12",
   files = [
     "./",
-    "../arcade/worlds.webp", "../arcade/display.js?v=8",
+    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=12", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -30,3 +30,6 @@ self.onfetch = (e) => {
       ),
     );
 };
+
+importScripts("../arcade/cinema/cache.js?v=12");
+cacheCinema(key, ['train', 'last-train', 'pieces']);

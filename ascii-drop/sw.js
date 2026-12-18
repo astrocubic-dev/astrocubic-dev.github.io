@@ -1,9 +1,9 @@
 "use strict";
 
 const prefix = "ascii-drop-offline-";
-const cacheName = prefix + "v25";
+const cacheName = prefix + "v26";
 const shell = new URL("./index.html", self.registration.scope).href;
-const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=19", "./sky.js?v=22", "../arcade/worlds.webp", "../arcade/display.js?v=8", "../arcade/display.css?v=9", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
+const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=19", "./sky.js?v=22", "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=12", "../arcade/worlds.webp", "../arcade/display.js?v=12", "../arcade/display.css?v=9", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {
@@ -54,3 +54,6 @@ self.addEventListener("fetch", event => {
     })());
   }
 });
+
+importScripts("../arcade/cinema/cache.js?v=12");
+cacheCinema(cacheName, ['drop', 'ascii-drop', 'crystals']);
