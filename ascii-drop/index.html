@@ -163,7 +163,7 @@
 </style>
 <link rel="stylesheet" href="./arena.css?v=21">
 <link rel="stylesheet" href="../arcade/display.css?v=9">
-<link rel="stylesheet" href="../arcade/cinema/style.css?v=12">
+<link rel="stylesheet" href="../arcade/cinema/style.css?v=14">
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -866,7 +866,15 @@
     });
   }
 
+  let lastCrystalPose;
   function renderBoard() {
+    if (active && document.documentElement.dataset.graphics === "cinema") {
+      const pose = [active.x, active.y, ...active.shape.map(c => c.y * width + c.x)].join(",");
+      if (pose !== lastCrystalPose) {
+        boardElement.dataset.glint = boardElement.dataset.glint === "1" ? "0" : "1";
+        lastCrystalPose = pose;
+      }
+    }
     renderGrid(board, active, cells);
     layout.classList.toggle("danger", mode === "playing" && board.slice(0,7).some(row => row.some(Boolean)));
     if (!active || mode !== "playing") return;

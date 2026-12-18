@@ -174,3 +174,62 @@ html[data-graphics="cinema"] .cell.echo-target {
   background: radial-gradient(circle, #ef7f2f8a, transparent 70%);
   box-shadow: inset 0 0 0 1px #ffbd46;
 }
+
+/* Alternate names so overlapping squares catch light again on every move. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-graphics="cinema"] .playing #board .cell.active {
+    position: relative;
+    --sweep: crystal-sweep;
+    --flare: crystal-flare;
+    --lag: 0ms;
+  }
+  html[data-graphics="cinema"] .playing #board[data-glint="1"] .cell.active {
+    --sweep: crystal-sweep-alt;
+    --flare: crystal-flare-alt;
+  }
+  html[data-graphics="cinema"] .playing #board .cell.active:nth-child(3n) {
+    --lag: 45ms;
+  }
+  html[data-graphics="cinema"] .playing #board .cell.active:nth-child(3n+1) {
+    --lag: 90ms;
+  }
+  html[data-graphics="cinema"] .playing #board .cell.active::before,
+  html[data-graphics="cinema"] .playing #board .cell.active::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+  }
+  html[data-graphics="cinema"] .playing #board .cell.active::before {
+    inset: 0;
+    background: linear-gradient(120deg, transparent 39%, #fff7 47%, white 50%, transparent 59%) 100% 0 / 300% 100%;
+    animation: var(--sweep) 310ms var(--lag) ease-out;
+  }
+  html[data-graphics="cinema"] .playing #board .cell.active::after {
+    width: 88%;
+    aspect-ratio: 1;
+    left: 31%;
+    top: -29%;
+    background: white;
+    clip-path: polygon(50% 0,56% 41%,90% 19%,60% 46%,100% 50%,59% 55%,82% 81%,55% 60%,50% 100%,45% 60%,14% 84%,40% 54%,0 50%,40% 45%,20% 20%,45% 41%);
+    animation: var(--flare) 360ms var(--lag) ease-out;
+  }
+}
+@keyframes crystal-sweep {
+  0% { opacity: .85; }
+  100% { background-position: 0 0; opacity: .25; }
+}
+@keyframes crystal-sweep-alt {
+  0% { opacity: .85; }
+  100% { background-position: 0 0; opacity: .25; }
+}
+@keyframes crystal-flare {
+  0% { transform: scale(.1) rotate(-25deg); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { transform: scale(.1) rotate(50deg); }
+}
+@keyframes crystal-flare-alt {
+  0% { transform: scale(.1) rotate(-25deg); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { transform: scale(.1) rotate(50deg); }
+}
