@@ -114,13 +114,13 @@
       if (to && !motion.matches) to.animate([{boxShadow:'0 0 22px #b3fff5'}, {boxShadow:'none'}],240);
     },
     clear(source,target,rows) {
-      if (!motion.matches) source.animate([{filter:'brightness(1.8)'},{filter:'none'}],140);
+      if (!motion.matches && source.id !== 'rival-board') source.animate([{filter:'brightness(1.8)'},{filter:'none'}],140);
       for (const row of rows) {
         const first=source.children[Math.max(0,row)*10];
         if (!first) continue;
         const strip=Array.from(source.children).slice(row*10,row*10+10);
         for (const cell of strip) {
-          if (!motion.matches) cell.animate([{background:'#d0fdff'},{background:'transparent'}],240);
+          if (!motion.matches && source.id !== 'rival-board') cell.animate([{background:'#d0fdff'},{background:'transparent'}],240);
           scatter(cell,target,rows.length+1,source.id==='board'?'#79ffda':'#ffac78');
         }
       }

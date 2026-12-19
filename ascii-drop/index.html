@@ -42,7 +42,15 @@
   .board-side span { display: grid; place-items: center; }
   #board { display: grid; grid-template-columns: repeat(10, var(--cell)); user-select: none; }
   #rival { --cell: clamp(17px, 3vw, 25px); }
-  #rival-board { display: grid; grid-template-columns: repeat(10, var(--cell)); }
+  #rival-board { position: relative; width: max-content; overflow: hidden; display: grid; grid-template-columns: repeat(10, var(--cell)); }
+  #rival-fall { position: absolute; inset: 0; pointer-events: none; }
+  .duel #rival #rival-fall .cell { position: absolute; }
+  #rival-board #rival-fall .cell.active {
+    filter: none;
+    outline: none;
+    text-shadow: none;
+    box-shadow: inset 0 0 0 1px #ffffff30;
+  }
   #rival h2 { margin: 0 0 6px; color: var(--green); font-size: 14px; }
   #rival-lines, #duel-record { color: var(--muted); font-size: 12px; }
   #duel-record { margin: 0 0 6px; }
@@ -340,7 +348,7 @@
 <script src="../arcade/cinema/game.js?v=12"></script>
 <script src="../arcade/display.js?v=12"></script>
 <script>Display.mount(document.querySelector('h1'))</script>
-<script src="./sky.js?v=22"></script>
+<script src="./sky.js?v=23"></script>
 <script src="./records.js?v=19"></script>
 <script>
   "use strict";
@@ -940,31 +948,63 @@
     return holes * 8 + totalHeight * 0.6 + unevenness * 0.8 + Math.max(...heights) * 1.5;
   }
 
+  // Only the falling layer moves between the AI's 100 ms simulation steps.
+  const rivalFall = document.createElement("div");
+  rivalFall.id = "rival-fall";
+  rivalGrid.append(rivalFall);
+  const reduceFall = matchMedia("(prefers-reduced-motion: reduce)");
+  const aiStepMs = 100;
+
+  function syncRival() {
+    renderGrid(ai.board, null, rivalCells);
+    const piece = ai.active;
+    rivalFall.replaceChildren();
+    if (!piece) return;
+    for (const cell of piece.shape) {
+      const tile = document.createElement("span");
+      tile.className = "cell filled active";
+      tile.dataset.crystal = cell.type;
+      tile.style.setProperty("--piece", pieces[cell.type].color);
+      tile.textContent = cell.glyph;
+      tile.style.left = (piece.x + cell.x) * 100 / width + "%";
+      tile.style.top = cell.y * 100 / visibleHeight + "%";
+      rivalFall.append(tile);
+    }
+    positionRival();
+  }
+
+  function positionRival() {
+    const piece = ai.active;
+    if (!piece) return;
+    const progress = !reduceFall.matches && ai.elapsed > 0 &&
+      fits(piece.shape, piece.x, piece.y + 1, ai.board) ? ai.elapsed / aiStepMs : 0;
+    rivalFall.style.transform = "translateY(" + (piece.y - hiddenRows + progress) * 100 / visibleHeight + "%)";
+  }
+
   function advanceAi(elapsed) {
     ai.elapsed += elapsed;
-    if (ai.elapsed < 100) return;
-    ai.elapsed -= 100;
+    if (ai.elapsed < aiStepMs) return positionRival();
+    ai.elapsed -= aiStepMs;
     const piece = ai.active;
     if (fits(piece.shape, piece.x, piece.y + 1, ai.board)) {
       piece.y++;
-      advanceGlyphs(piece.shape);
-    } else {
-      const cleared = place(ai.board, piece);
-      ai.lines += cleared;
-      incoming += cleared;
-      const survives = raiseGarbage(ai.board, ai.incoming);
-      ai.incoming = 0;
-      showAttacks();
-      rivalLines.textContent = `LINES ${ai.lines}`;
-      if (survives) {
-        spawnAi();
-        ai.elapsed = -800;
-      } else {
-        ai.active = null;
-        finish("YOU WIN");
-      }
+      return positionRival();
     }
-    renderGrid(ai.board, ai.active, rivalCells);
+    const cleared = place(ai.board, piece);
+    ai.lines += cleared;
+    incoming += cleared;
+    const survives = raiseGarbage(ai.board, ai.incoming);
+    ai.incoming = 0;
+    showAttacks();
+    rivalLines.textContent = `LINES ${ai.lines}`;
+    if (survives) {
+      spawnAi();
+      ai.elapsed = -800;
+    } else {
+      ai.active = null;
+      finish("YOU WIN");
+    }
+    syncRival();
   }
 
   function renderNext() {
@@ -1143,7 +1183,7 @@
       rivalLines.textContent = "LINES 0";
       renderDuelRecord();
       spawnAi();
-      renderGrid(ai.board, ai.active, rivalCells);
+      syncRival();
     }
     renderBoard();
     renderStats();
