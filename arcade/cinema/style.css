@@ -129,7 +129,7 @@ html[data-graphics="cinema"] :is(.cell.filled, #next .preview-block) {
     color-mix(in srgb, var(--piece, currentColor) 42%, transparent);
 }
 html[data-graphics="cinema"] .cell.active {
-  filter: brightness(1.24) drop-shadow(0 0 6px var(--piece));
+  filter: brightness(1.08) drop-shadow(0 0 3px var(--piece));
 }
 html[data-graphics="cinema"] #rival-board .cell.filled {
   box-shadow: inset 0 0 0 0.5px #fff6;
@@ -175,61 +175,32 @@ html[data-graphics="cinema"] .cell.echo-target {
   box-shadow: inset 0 0 0 1px #ffbd46;
 }
 
-/* Alternate names so overlapping squares catch light again on every move. */
+/* A single facet catches light. Fast moves end before the glint peaks. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-graphics="cinema"] .playing #board .cell.active {
+  html[data-graphics="cinema"] .playing #board .cell:nth-child(1 of .active) {
     position: relative;
-    --sweep: crystal-sweep;
-    --flare: crystal-flare;
-    --lag: 0ms;
   }
-  html[data-graphics="cinema"] .playing #board[data-glint="1"] .cell.active {
-    --sweep: crystal-sweep-alt;
-    --flare: crystal-flare-alt;
-  }
-  html[data-graphics="cinema"] .playing #board .cell.active:nth-child(3n) {
-    --lag: 45ms;
-  }
-  html[data-graphics="cinema"] .playing #board .cell.active:nth-child(3n+1) {
-    --lag: 90ms;
-  }
-  html[data-graphics="cinema"] .playing #board .cell.active::before,
-  html[data-graphics="cinema"] .playing #board .cell.active::after {
+  html[data-graphics="cinema"] .playing #board .cell:nth-child(1 of .active)::after {
     content: "";
     position: absolute;
     pointer-events: none;
     opacity: 0;
-  }
-  html[data-graphics="cinema"] .playing #board .cell.active::before {
-    inset: 0;
-    background: linear-gradient(120deg, transparent 39%, #fff7 47%, white 50%, transparent 59%) 100% 0 / 300% 100%;
-    animation: var(--sweep) 310ms var(--lag) ease-out;
-  }
-  html[data-graphics="cinema"] .playing #board .cell.active::after {
-    width: 88%;
+    width: 48%;
     aspect-ratio: 1;
-    left: 31%;
-    top: -29%;
+    right: 1%;
+    top: -5%;
     background: white;
-    clip-path: polygon(50% 0,56% 41%,90% 19%,60% 46%,100% 50%,59% 55%,82% 81%,55% 60%,50% 100%,45% 60%,14% 84%,40% 54%,0 50%,40% 45%,20% 20%,45% 41%);
-    animation: var(--flare) 360ms var(--lag) ease-out;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    animation: crystal-glint 320ms ease-in-out;
+  }
+  /* Restart even when the leading cell stays in place after a rotation. */
+  html[data-graphics="cinema"] .playing #board[data-glint="1"] .cell:nth-child(1 of .active)::after {
+    animation-name: crystal-glint-alt;
   }
 }
-@keyframes crystal-sweep {
-  0% { opacity: .85; }
-  100% { background-position: 0 0; opacity: .25; }
+@keyframes crystal-glint {
+  45% { opacity: .42; }
 }
-@keyframes crystal-sweep-alt {
-  0% { opacity: .85; }
-  100% { background-position: 0 0; opacity: .25; }
-}
-@keyframes crystal-flare {
-  0% { transform: scale(.1) rotate(-25deg); }
-  30% { opacity: 1; transform: scale(1); }
-  100% { transform: scale(.1) rotate(50deg); }
-}
-@keyframes crystal-flare-alt {
-  0% { transform: scale(.1) rotate(-25deg); }
-  30% { opacity: 1; transform: scale(1); }
-  100% { transform: scale(.1) rotate(50deg); }
+@keyframes crystal-glint-alt {
+  45% { opacity: .42; }
 }
