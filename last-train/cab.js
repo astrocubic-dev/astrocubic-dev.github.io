@@ -3,17 +3,19 @@ window.TrainView = (() => {
   const ko =
     document.documentElement.lang === "ko" ||
     navigator.language.startsWith("ko");
-  let inside = false;
-  try {
-    inside = localStorage.getItem("train.cab") === "1";
-  } catch {}
+  let inside = true, cameraRun;
   const interior = new Image();
   const landscape = new Image();
-  if (inside) interior.src = "../arcade/cinema/cab.webp";
+  if (document.documentElement.dataset.graphics === "cinema")
+    interior.src = "../arcade/cinema/cab.webp";
   function label() {
     return inside ? (ko ? "외부" : "CHASE") : ko ? "운전실" : "CAB";
   }
   function stats(el, a) {
+    if (cameraRun !== a) {
+      cameraRun = a;
+      inside = true;
+    }
     if (!el.querySelector("button")) {
       el.innerHTML =
         '<span><b></b> <i></i>  <em></em>  <em></em></span><button type="button"></button>';
@@ -22,9 +24,6 @@ window.TrainView = (() => {
       button.onclick = () => {
         inside = !inside;
         button.textContent = label();
-        try {
-          localStorage.setItem("train.cab", +inside);
-        } catch {}
       };
     }
     const [pts, multi, load, saved] = el.firstChild.children;
