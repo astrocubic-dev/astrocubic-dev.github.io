@@ -55,11 +55,13 @@ window.FilmSound = (() => {
       reverb.normalize = false;
       reverb.buffer = impulse;
       send = ctx.createGain();
-      send.gain.value = cues.hunter ? 0.41 : cues.whistle ? 0.17 : 0.32;
+      send.gain.value = cues.hunter ? 0.15 : cues.whistle ? 0.1 : 0.32;
       send.connect(reverb).connect(bus);
     }
     if (!pending && !buffer) {
-      pending = fetch("./cinema.mp3?v=26")
+      pending = fetch(
+        cues.hunter || cues.whistle ? "./cinema.mp3?v=27" : "./cinema.mp3?v=26",
+      )
         .then((r) => {
           if (!r.ok) throw Error("Audio offline");
           return r.arrayBuffer();
@@ -124,7 +126,14 @@ window.FilmSound = (() => {
   }
   function ambience() {
     if (room || !running || !cinema()) return;
-    room = voice("room", game === "hush" ? 0.087 : 0.104, 1, 0, 0, true);
+    room = voice(
+      "room",
+      game === "hush" ? 0.046 : game === "last-train" ? 0.31 : 0.104,
+      1,
+      0,
+      0,
+      true,
+    );
     if (game === "last-train") rain = voice("rain", 0, 1, 0, 0, true);
   }
   function start(context, id) {
@@ -168,15 +177,17 @@ window.FilmSound = (() => {
       const loud = a.steps % 6 === 0;
       const pan = a.steps % 2 ? 0.15 : -0.15;
       const name = surface === 0 ? "water" : surface < 4 ? "moss" : "stone";
-      hit(name + (a.steps % 3), loud ? 0.55 : 0.31, vary(0.1), pan);
-      if (a.steps % 2 === 0)
-        hit("lantern", 0.046, vary(0.12), pan + 0.25, 0.067);
+      hit(
+        name + (a.steps % 3),
+        (loud ? 0.27 : 0.18) * (surface === 0 ? 0.48 : 1),
+        0.94 * vary(0.055),
+        pan,
+      );
       if (a.steps % 6 === 5) hit("heart", 0.2, 1.17);
-      if (loud) hit("impact", 0.24, 1.35, 0, 0.018);
     } else if (k && "URDL".includes(k)) hit("stone0", 0.14, 0.72);
     if (k === "F" || k === "P") {
-      hit("pulse", k === "F" ? 0.46 : 0.32, k === "F" ? 0.69 : 1.12);
-      if (k === "F") hit("lantern", 0.104, 0.82, -0.35, 0.15);
+      hit("pulse", k === "F" ? 0.115 : 0.065, k === "F" ? 0.69 : 1.12);
+      if (k === "F") hit("lantern", 0.038, 0.82, -0.35, 0.15);
     }
     if (prev.keys > a.keys.length) hit("key", 0.36);
     if (a.danger < 9 && a.danger > 0) {
@@ -185,11 +196,11 @@ window.FilmSound = (() => {
         dy = Math.floor(a.hunter / 25) - Math.floor(a.p / 25);
       const pan = (0.95 * dx - 0.31 * dy) / Math.max(1, a.danger);
       if (a.t >= (state.pulse || 0)) {
-        hit("heart", 0.13 + 0.32 * near, 0.92 + 0.28 * near);
+        hit("heart", 0.064 + 0.18 * near, 0.92 + 0.28 * near);
         state.pulse = a.t + Math.round(9 - near * 5);
       }
       if (a.hunter !== prev.hunter && a.t >= (state.stalk || 0)) {
-        hit("hunter", 0.12 + 0.26 * near, vary(0.13), pan);
+        hit("hunter", 0.04 + 0.14 * near, vary(0.13), pan);
         state.stalk = a.t + 6;
       }
     }
@@ -198,34 +209,26 @@ window.FilmSound = (() => {
     if (!running) return;
     const seconds = a.t * 0.1;
     if (a.t === 1)
-      hit("whistle", 0.32, [0.88, 1, 1.09, 1.18, 0.72][a.kit?.engine ?? 0]);
+      hit("whistle", 0.18, [0.94, 1, 1.04, 1.07, 0.9][a.kit?.engine ?? 0]);
     if (k === "S" || k === "K" || a.crossed !== prev.crossed)
-      hit("latch", 0.32, vary());
-    if (a.brakes < prev.brakes) hit("brake", 0.43);
+      hit("latch", 0.16, vary());
+    if (a.brakes < prev.brakes) hit("brake", 0.155);
     if (prev.pos !== a.body[0]) {
       const pace = clamp((4 - a.next + a.t) / 3);
       if (room)
         room.src.playbackRate.setTargetAtTime(
-          0.81 + pace * 0.43,
+          0.91 + pace * 0.22,
           ctx.currentTime,
           0.3,
         );
-      hit(
-        "rail" + (a.t % 3),
-        0.245 - pace * 0.08,
-        vary(0.05) * (1 + pace * 0.17),
-        a.dir === 1 ? 0.14 : -0.14,
-      );
-      if ((state.drive = (state.drive || 0) + 1) % 2 === 1)
-        hit("piston", 0.145, vary(0.06) + pace * 0.33);
     }
-    if (a.load > prev.load) hit("steam", 0.24);
+    if (a.load > prev.load) hit("steam", 0.078);
     if (a.saved > prev.saved) hit("reward", 0.33);
     if (a.auto && a.auto === a.t) hit("latch", 0.48, 1.3);
     const weather = seconds % 24;
     if (rain)
       rain.level.gain.setTargetAtTime(
-        clamp(8 - weather) * 0.09,
+        clamp(8 - weather) * 0.042,
         ctx.currentTime,
         0.25,
       );
@@ -241,7 +244,7 @@ window.FilmSound = (() => {
         window.TrainView?.inside &&
         !matchMedia("(prefers-reduced-motion:reduce)").matches
       )
-        hit("wipe", 0.13, vary());
+        hit("wipe", 0.055, vary());
     }
   }
   function sky(a, side) {
