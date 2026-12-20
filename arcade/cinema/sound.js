@@ -1,6 +1,7 @@
 // Each game downloads only its own pre-rendered sound bank. Times are seconds.
 window.FilmSound = (() => {
   const cues = window.CinemaCues;
+  const isTrain = document.body.classList.contains("last-train");
   const cinema = () => document.documentElement.dataset.graphics === "cinema";
   let ctx,
     buffer,
@@ -8,7 +9,6 @@ window.FilmSound = (() => {
     bus,
     send,
     room,
-    rain,
     running = false,
     game = "",
     state = {},
@@ -30,7 +30,7 @@ window.FilmSound = (() => {
       bus.connect(limiter).connect(ctx.destination);
       // Decorrelate the two channels with a short, dark impulse response.
       const reverb = ctx.createConvolver();
-      const seconds = cues.hunter ? 1.84 : cues.whistle ? 0.73 : 1.3;
+      const seconds = cues.hunter ? 1.84 : isTrain ? 0.73 : 1.3;
       const impulse = ctx.createBuffer(
         2,
         Math.round(ctx.sampleRate * seconds),
@@ -55,12 +55,16 @@ window.FilmSound = (() => {
       reverb.normalize = false;
       reverb.buffer = impulse;
       send = ctx.createGain();
-      send.gain.value = cues.hunter ? 0.15 : cues.whistle ? 0.1 : 0.32;
+      send.gain.value = cues.hunter ? 0.15 : isTrain ? 0.1 : 0.32;
       send.connect(reverb).connect(bus);
     }
     if (!pending && !buffer) {
       pending = fetch(
-        cues.hunter || cues.whistle ? "./cinema.mp3?v=27" : "./cinema.mp3?v=26",
+        isTrain
+          ? "./cinema.mp3?v=28"
+          : cues.hunter
+            ? "./cinema.mp3?v=27"
+            : "./cinema.mp3?v=26",
       )
         .then((r) => {
           if (!r.ok) throw Error("Audio offline");
@@ -119,6 +123,10 @@ window.FilmSound = (() => {
   }
   function hit(name, vol = 0.35, rate = 1, pan = 0, delay = 0) {
     if (!running || !buffer) return;
+    if (game === "last-train" && name === "latch") {
+      vol = Math.min(vol * 0.45, 0.053);
+      rate = 1;
+    }
     const when = ctx.currentTime + delay;
     if (when - (last[name] ?? -1) < 0.057) return;
     last[name] = when;
@@ -128,13 +136,12 @@ window.FilmSound = (() => {
     if (room || !running || !cinema()) return;
     room = voice(
       "room",
-      game === "hush" ? 0.046 : game === "last-train" ? 0.31 : 0.104,
+      game === "hush" ? 0.046 : game === "last-train" ? 0.19 : 0.104,
       1,
       0,
       0,
       true,
     );
-    if (game === "last-train") rain = voice("rain", 0, 1, 0, 0, true);
   }
   function start(context, id) {
     if (!cinema() || !context) return;
@@ -152,7 +159,7 @@ window.FilmSound = (() => {
   }
   function stop() {
     running = false;
-    room = rain = null;
+    room = null;
     if (!ctx) return;
     bus.gain.setTargetAtTime(0, ctx.currentTime, 0.009);
     for (const src of voices) src.stop(ctx.currentTime + 0.05);
@@ -160,14 +167,13 @@ window.FilmSound = (() => {
   function finish(win) {
     if (!running) return;
     running = false;
-    for (const layer of [rain, room])
-      if (layer) {
-        layer.level.gain.setTargetAtTime(0, ctx.currentTime, 0.11);
-        layer.src.stop(ctx.currentTime + 0.6);
-      }
-    room = rain = null;
+    if (room) {
+      room.level.gain.setTargetAtTime(0, ctx.currentTime, 0.11);
+      room.src.stop(ctx.currentTime + 0.6);
+    }
+    room = null;
+    if (game === "last-train") return;
     voice(win ? "reward" : "impact", 0.38, win ? 1 : 0.85);
-    if (!win && game === "last-train") voice("brake", 0.24, 0.84, -0.2);
     if (!win && game === "ascii-drop") voice("break", 0.22, 0.72, 0.15, 0.09);
   }
   function hush(a, prev, k) {
@@ -207,44 +213,11 @@ window.FilmSound = (() => {
   }
   function train(a, prev, k) {
     if (!running) return;
-    const seconds = a.t * 0.1;
-    if (a.t === 1)
-      hit("whistle", 0.18, [0.94, 1, 1.04, 1.07, 0.9][a.kit?.engine ?? 0]);
     if (k === "S" || k === "K" || a.crossed !== prev.crossed)
-      hit("latch", 0.16, vary());
-    if (a.brakes < prev.brakes) hit("brake", 0.155);
-    if (prev.pos !== a.body[0]) {
+      hit("latch", 0.08);
+    if (room && prev.pos !== a.body[0]) {
       const pace = clamp((4 - a.next + a.t) / 3);
-      if (room)
-        room.src.playbackRate.setTargetAtTime(
-          0.91 + pace * 0.22,
-          ctx.currentTime,
-          0.3,
-        );
-    }
-    if (a.load > prev.load) hit("steam", 0.078);
-    if (a.saved > prev.saved) hit("reward", 0.33);
-    if (a.auto && a.auto === a.t) hit("latch", 0.48, 1.3);
-    const weather = seconds % 24;
-    if (rain)
-      rain.level.gain.setTargetAtTime(
-        clamp(8 - weather) * 0.042,
-        ctx.currentTime,
-        0.25,
-      );
-    const sweep = seconds / (1 - 0.0875 * ((a.kit?.levels[1] || 1) - 1));
-    const cycle = Math.floor(sweep / 3.6);
-    if (
-      sweep % 3.6 >= 2.15 &&
-      state.wiped !== cycle &&
-      (weather < 16 || cycle % 2 === 0)
-    ) {
-      state.wiped = cycle;
-      if (
-        window.TrainView?.inside &&
-        !matchMedia("(prefers-reduced-motion:reduce)").matches
-      )
-        hit("wipe", 0.055, vary());
+      room.level.gain.setTargetAtTime(0.15 + pace * 0.06, ctx.currentTime, 0.5);
     }
   }
   function sky(a, side) {
