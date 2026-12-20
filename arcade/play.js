@@ -193,6 +193,13 @@ function preview(next) {
   showLesson(game, next, home);
 }
 function guide(ko) {
+  if (window.CinemaGuide?.on()) {
+    const level = $("select")?.value;
+    preview(() => start(false, level));
+    $(".lesson").dataset.practice = sky ? "ai" : "solo";
+    CinemaGuide.practice($(".lesson"), korean);
+    return;
+  }
   const en = [
     "",
     "Tap anywhere or swipe sideways to change tracks. Swipe up to toggle skipping the next depot, down to brake. Avoid the red X. A broken rail ends the run instantly. Follow the arrow. Collect numbers, then reach A to bank passengers. SKIP the depot for a multiplier. B brakes for 1.5s, K toggles skip. Avoid your tail. The blue-white dots trace a recorded rival.",
@@ -288,13 +295,15 @@ function field() {
         ? korean
           ? "밝은 길로 밀기 · 탭 탐색 · 길게 스캔"
           : "DRAG path · TAP pulse · HOLD scan"
-        : "SWIPE steer · TAP left / right to turn") +
+        : korean && window.CinemaGuide?.on()
+          ? "밀어서 조종 · 좌우 탭으로 90° 회전"
+          : "SWIPE steer · TAP left / right to turn") +
     "</div>";
   render();
 }
 let burst = null,
   pulse = null;
-function flash(i) {
+function flash(i, a, burst) {
   if (!burst) return "";
   const dx = (i % 25) - burst.x,
     dy = Math.floor(i / 25) - burst.y,
@@ -304,7 +313,13 @@ function flash(i) {
   return "+*:.".charAt((i + r) % 4);
 }
 function render() {
-  if (sky && film?.cinema()) film.sky(a, side);
+  paintRun(a, ghost, pulse, burst, document);
+}
+function paintRun(a, ghost, pulse, burst, root) {
+  const $ = (q) => root.querySelector(q);
+  const replay = root !== document;
+
+  if (!replay && sky && film?.cinema()) film.sky(a, side);
   const tiles = [],
     cells = [],
     wrap = (v, c) => (c ? "<" + c + ">" + v + "</" + c + ">" : v);
@@ -343,8 +358,8 @@ function render() {
         c = ":.|:  "[(y + a.t) % 6];
         cl = "ins";
       }
-      if (c === " " && flash(i)) {
-        c = flash(i);
+      if (c === " " && flash(i, a, burst)) {
+        c = flash(i, a, burst);
         cl = "strong";
       }
       if (c === "+" && a.stops[i] < 0) {
@@ -413,8 +428,10 @@ function render() {
       $("#hint").textContent =
         "⚠ " + (korean ? "선로 끊김 · 탭" : "DANGER · TAP");
       if (a.alertAt !== j) {
-        if (film?.cinema()) film.hit("latch", 0.42, 0.68);
-        else beep(620, 0.12);
+        if (!replay) {
+          if (film?.cinema()) film.hit("latch", 0.42, 0.68);
+          else beep(620, 0.12);
+        }
         a.alertAt = j;
       }
     } else if (
@@ -575,13 +592,16 @@ function render() {
                 ? "위험 · 추적자 접근"
                 : "DANGER · HUNTER NEAR") +
             "</em>"
-          : trace +
+          : (window.CinemaGuide?.on() ? (korean ? "목표" : "Target") : trace) +
             " / " +
             (a.target != null
               ? korean
                 ? "추적 중"
                 : "HUNTING"
-              : (a.keys.length ? "KEY " : "EXIT ") + heading);
+              : korean && window.CinemaGuide?.on()
+                ? (a.keys.length ? "열쇠 " : "출구 ") +
+                  { N: "북쪽", E: "동쪽", S: "남쪽", W: "서쪽" }[heading]
+                : (a.keys.length ? "KEY " : "EXIT ") + heading);
   } else {
     const me = a.players[side],
       other = a.players[1 - side];
@@ -599,8 +619,8 @@ function render() {
         c = (a.land[i] === side + 1 ? "#=+#" : "%:+%")[
           (i + Math.floor(a.t / 4)) % 4
         ];
-      if (flash(i)) {
-        c = flash(i);
+      if (flash(i, a, burst)) {
+        c = flash(i, a, burst);
         cl = "strong";
       }
       if (a.stars[i]) {
@@ -634,6 +654,39 @@ function render() {
         : a.t >= 500
           ? "SUPERNOVA +60"
           : "@ YOU  /  & RIVAL";
+  }
+  if (sky && window.CinemaGuide?.on()) {
+    const left = a.scores[side],
+      right = a.scores[1 - side];
+    $("#stats").innerHTML =
+      (korean ? "나  " : "YOU  ") +
+      left +
+      '<i aria-hidden="true"></i>' +
+      "<em>" +
+      right +
+      (korean ? "  상대" : "  RIVAL") +
+      "</em>";
+    $("#stats").style.setProperty(
+      "--share",
+      (left + right ? (100 * left) / (left + right) : 50) + "%",
+    );
+    const me = a.players[side];
+    $("#hint").textContent =
+      me.gravity > a.t
+        ? korean
+          ? "중력장 활성화"
+          : "Gravity active"
+        : a.t >= 500 && a.stars[312] === 60
+          ? korean
+            ? "중앙 초신성 +60"
+            : "Supernova in the center   +60"
+          : me.line.length
+            ? korean
+              ? "내 영역으로 돌아와 선을 닫으세요"
+              : "Return to your territory to claim the stars"
+            : korean
+              ? "별을 감싸고 상대의 선을 끊으세요"
+              : "Surround stars and cut the rival trail";
   }
   if (Display.enabled) {
     const el = $(".field");
@@ -723,7 +776,47 @@ async function start(daily, level, plan) {
     if (n === serial && !paused) modal.close();
   }, 820);
 }
-function finish() {
+function replayRun(final, record, live) {
+  const moves = new Map(record || []);
+  watchRun(
+    final.t,
+    (root) => {
+      root.innerHTML =
+        '<div id="time" hidden></div><div id="stats" class="status"></div><pre class="field"></pre><div class="status" id="hint"></div>';
+      let run, rival, scan, fx;
+      return (tick) => {
+        if (!run || tick < run.t) {
+          run = new Arcade.Run(game, final.seed, final.ai);
+          if (train && final.kit) run.equip(final.kit);
+          if (train && ticket?.ghost) rival = new Arcade.Run(game, final.seed);
+          scan = fx = null;
+        }
+        while (run.t < tick && !run.done) {
+          const k = moves.get(run.t + 1),
+            score = run.score,
+            load = run.load;
+          if (live) run.step(live[2 * run.t + 2], live[2 * run.t + 3]);
+          else run.step(k);
+          if (rival && !rival.done) rival.step(ghost.keys.get(rival.t + 1));
+          if (hush && (k === "P" || k === "F" || run.t === 1))
+            scan = {
+              x: run.p % 25,
+              y: Math.floor(run.p / 25),
+              t: run.t,
+              r: k === "F" ? 13 : 7,
+            };
+          if (run.score !== score || run.load !== load) {
+            const pos = train ? run.body[0] : sky ? run.players[side].p : run.p;
+            fx = { x: pos % 25, y: Math.floor(pos / 25), t: run.t };
+          }
+        }
+        paintRun(run, rival, scan, fx, root);
+      };
+    },
+    korean,
+  );
+}
+function finish(liveMoves) {
   Growth.send("finish");
   cancelGesture();
   active = false;
@@ -860,6 +953,16 @@ function finish() {
       mode,
       main.querySelector(".stack > small"),
     );
+  }
+  if (a.t > 0) {
+    const button = document.createElement("button");
+    button.textContent = korean ? "다시보기" : "REPLAY";
+    button.className = "replay-open";
+    button.type = "button";
+    const final = a,
+      record = inputs;
+    button.onclick = () => replayRun(final, record, liveMoves);
+    main.querySelector(".rail-actions,.stack").append(button);
   }
   if (ticket)
     api(mode === "rescue" ? "rescue" : "finish", { id: ticket.id, inputs })
@@ -1056,7 +1159,7 @@ async function match(invite = "", retry = false) {
       $("#hint").textContent = "READY · " + Math.ceil(-m.tick / 10);
     if (m.state === "done") {
       ended = true;
-      finish();
+      finish(previous);
     }
   };
   const timer = setInterval(() => {

@@ -1,0 +1,517 @@
+html[data-graphics="cinema"] {
+  --accent: #a0dbff;
+  --metal: #524a8d;
+  --glass: #0c1229;
+  & body.hush {
+    --accent: #9cf4cd;
+    --metal: #236452;
+    --glass: #061d1d;
+  }
+  & body.cut-the-sky {
+    --accent: #91edff;
+    --metal: #3d4584;
+    --glass: #100e29;
+  }
+  & :is(button, select):not(.display-switch button, .mission-start),
+  & .lesson .steps button {
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, #14182a);
+    border-radius: 10px;
+    background: linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--metal) 52%, var(--glass)),
+      var(--glass) 87%
+    );
+    color: #eaf8ff;
+    box-shadow:
+      inset 0 1px #fff3,
+      0 3px 7px #01041477;
+    font: 650 13px/1.25 system-ui;
+    letter-spacing: 0.035em;
+    min-height: 44px;
+    padding: 7px 10px;
+    text-shadow: 0 2px 4px #0009;
+    cursor: pointer;
+  }
+  & button:not(.display-switch button)::before,
+  & button:not(.display-switch button)::after {
+    content: none;
+  }
+  &
+    :is(
+      button.primary,
+      #launch,
+      #guide form:last-child button,
+      .lesson .steps button[aria-pressed="true"],
+      #overlay #action:not([hidden]),
+      #overlay #exit-action:not([hidden])
+    ) {
+    background: linear-gradient(
+      120deg,
+      var(--accent),
+      #f6fffa 50%,
+      var(--accent)
+    );
+    border: 1px solid #fff9;
+    color: #081529;
+    text-shadow: none;
+    box-shadow:
+      inset 0 -3px #23436133,
+      0 2px 16px color-mix(in srgb, var(--accent) 18%, transparent);
+    font-weight: 800;
+  }
+  & button:active:not(:disabled) {
+    transform: translateY(1px);
+    filter: brightness(1.15);
+  }
+  & button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  & :is(.stack, .lesson, dialog, .season-links) {
+    font: 500 14px/1.5 system-ui;
+    color: #ebf5ff;
+  }
+  & .stack {
+    padding: 12px;
+    background: linear-gradient(150deg, #081120cc, var(--glass));
+    border: 1px solid #bcf3ff4a;
+    border-radius: 16px;
+    box-shadow:
+      inset 0 1px #fff2,
+      0 8px 28px #01031466;
+  }
+  & .stack button.primary {
+    min-height: 51px;
+    font-size: 15px;
+    letter-spacing: 0.09em;
+  }
+  & main > .art {
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px #cdf6ff77,
+      0 5px 25px #0006;
+  }
+  & main > [data-goal] {
+    font: 650 15px/1.45 system-ui;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #fff;
+  }
+  & .hush main > .title[aria-label] {
+    position: relative;
+    color: transparent;
+    text-shadow: none;
+  }
+  & .hush main > .title canvas {
+    visibility: hidden;
+  }
+  & .hush main > .title::after,
+  & #status[aria-label]::after {
+    content: attr(aria-label);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fffced;
+    -webkit-text-fill-color: #fffced;
+    letter-spacing: 0.2em;
+    font: 500 clamp(18px, 6vw, 29px)/1 Georgia;
+    text-shadow:
+      0 2px 5px black,
+      0 0 17px var(--accent);
+  }
+  & .lesson,
+  & dialog:not(.review) {
+    box-sizing: border-box;
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--metal) 32%, var(--glass)),
+      #050b19ed 43%,
+      var(--glass)
+    );
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    border-radius: 17px;
+    padding: clamp(9px, 3vw, 16px);
+    box-shadow:
+      0 12px 48px #0009,
+      inset 0 0 0 4px #050b1970,
+      inset 0 0 0 5px #accdff24;
+  }
+  & .lesson header {
+    background: none;
+    gap: 5px;
+  }
+  & .lesson header b {
+    color: var(--accent);
+    font: 600 clamp(11px, 3vw, 14px) Georgia;
+    letter-spacing: 0.065em;
+  }
+  & .lesson header button,
+  & .lesson .steps button {
+    padding: 5px;
+    font-size: clamp(11px, 3.3vw, 13px);
+    min-height: 41px;
+  }
+  & .lesson :is(h2, h3, p) {
+    background: none;
+    text-shadow: none;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  & .lesson h2 {
+    margin: 11px 0;
+    color: #fff;
+    font-size: clamp(15px, 4.3vw, 19px);
+  }
+  & .lesson h3 {
+    color: var(--accent);
+    font: 750 14px system-ui;
+    letter-spacing: 0.06em;
+  }
+  & .lesson p {
+    font: 500 14px/1.5 system-ui;
+    color: #e0e9f6;
+    min-height: 4.5em;
+  }
+  & .lesson pre.dot-host {
+    border: 1px solid #b6e9ff66;
+    border-radius: 11px 11px 0 0;
+    overflow: hidden;
+    height: clamp(145px, 29dvh, 240px);
+    padding: 0;
+  }
+  & .lesson [role="status"],
+  & #drop-tip {
+    background: #040a15;
+    border: 1px solid #b6e9ff55;
+    border-top: 0;
+    padding: 6px;
+    border-radius: 0 0 10px 10px;
+    color: var(--accent) !important;
+    font: 650 13px/1.5 system-ui;
+  }
+  & .lesson details {
+    margin: 12px 2px 0;
+    text-align: left;
+    color: #c7d9ec;
+    line-height: 1.55;
+  }
+  & .lesson summary {
+    cursor: pointer;
+    text-align: center;
+    color: var(--accent);
+    padding: 7px;
+  }
+  & .lesson h4 {
+    margin: 10px 0 3px;
+    color: white;
+  }
+  & #status[aria-label] {
+    position: relative;
+  }
+  & #status .status-ascii,
+  & .mission-start .mode-art {
+    display: none !important;
+  }
+  & #status[aria-label] {
+    min-height: 34px;
+  }
+  & body[data-mode="ready"] #overlay .mission-start {
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 0 1px #ffffff30,
+      0 6px 20px #0007;
+  }
+  &
+    body[data-mode="ready"]
+    #overlay
+    .mission-start:not([aria-busy])
+    .mode-name
+    > :first-child {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    display: block;
+    font: 600 clamp(19px, 5vw, 25px) Georgia;
+    letter-spacing: 0.115em;
+    color: white;
+    text-shadow: 0 2px 5px black;
+  }
+  & body[data-mode="ready"] #overlay .go {
+    font-size: 0;
+    background: var(--ink-mode);
+    border-radius: 20px;
+    padding: 4px 17px;
+    color: #0a1123;
+    text-shadow: none;
+  }
+  & body[data-mode="ready"] .go::after {
+    content: "START  ▶";
+    font: 800 12px system-ui;
+    letter-spacing: 0.08em;
+  }
+  & .season-links {
+    gap: 7px;
+    padding: 5px 0;
+  }
+  & #overlay #guide-open,
+  & .season-links button {
+    font: 700 12px system-ui;
+    min-height: 44px;
+  }
+  & #guide,
+  & #briefing {
+    width: min(94vw, 470px);
+    max-height: 90dvh;
+    text-align: left;
+    padding: 17px;
+    font: 400 14px/1.6 system-ui;
+    overflow: auto;
+  }
+  & #guide h2 {
+    font: 600 18px Georgia;
+    letter-spacing: 0.07em;
+    color: white;
+    margin: 8px 0 12px;
+  }
+  & #guide #language {
+    margin-bottom: 12px;
+  }
+  & #guide h3,
+  & #briefing h3 {
+    font: 700 16px system-ui;
+    margin: 18px 0 6px;
+    color: var(--accent);
+  }
+  & #guide article p,
+  & #briefing p {
+    font: 400 14px/1.65 system-ui;
+    color: #deebff;
+    word-break: keep-all;
+  }
+  & #guide form:last-child button {
+    width: 100%;
+  }
+  & #drop-pad {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px max(10px, 10%);
+    border-radius: 10px 10px 0 0;
+    margin: 0;
+    border: 1px solid #a0dcfa77;
+    background:
+      linear-gradient(#090d1dbb, #05091fcc),
+      url(drop.webp) center/cover !important;
+  }
+  & #drop-pad i {
+    aspect-ratio: 1;
+    box-shadow: inset 0 0 0 0.5px #bbd9ff38;
+    border-radius: 3px;
+  }
+  & #drop-pad :is(.base, .gem) {
+    background: url(crystals.webp) 100% 50% /300% 300%;
+  }
+  & #drop-pad .gem {
+    background-position: 0 0;
+    filter: brightness(1.25);
+    box-shadow: 0 0 8px #46eeffb0;
+  }
+  & #drop-pad[data-step="2"] i:nth-child(58) {
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+  }
+  & #guide article pre {
+    display: none;
+  }
+  & body[data-mode="over"] #overlay {
+    overflow-y: auto;
+    max-height: 90dvh;
+  }
+}
+html[data-graphics="cinema"] {
+  & .lesson pre.dot-host::after {
+    content: "";
+    position: absolute;
+    bottom: 9%;
+    left: 50%;
+    z-index: 2;
+    pointer-events: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff9;
+    box-shadow:
+      0 0 0 4px #edffff44,
+      0 0 12px var(--accent);
+    border: 1px solid white;
+  }
+  & .lesson pre[data-gesture="done"]::after {
+    display: none;
+  }
+  & .lesson pre[data-gesture="R"] {
+    --move-x: 46px;
+  }
+  & .lesson pre[data-gesture="L"] {
+    --move-x: -46px;
+  }
+  & .lesson pre[data-gesture="D"] {
+    --move-y: 23px;
+    --move-x: 0px;
+  }
+  & .lesson pre[data-gesture="F"]::after {
+    box-shadow:
+      0 0 0 9px #9fffd733,
+      0 0 24px var(--accent);
+  }
+  & .lesson pre[data-gesture="T"] .cinema-scene {
+    mask-image: radial-gradient(
+      ellipse var(--reveal, 100%) 105% at 12% 28%,
+      black 48%,
+      transparent 100%
+    );
+  }
+  & .live :is(.status, .gestures, header),
+  & .review .status {
+    font: 600 clamp(11px, 3vw, 14px)/1.5 system-ui;
+    letter-spacing: 0.03em;
+    text-shadow: 0 1px 3px #000;
+  }
+  & .live header {
+    border-radius: 12px 12px 0 0;
+    padding: 4px;
+    background: #070c1be8;
+  }
+  & .live .status {
+    padding: 3px 5px;
+  }
+  & .cut-the-sky #stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(100deg, #064868, #0a1128 47%, #49133e);
+    color: #b7f9ff;
+    padding: 6px 10px;
+    border-bottom: 1px solid #a7eafa66;
+    font-weight: 800;
+  }
+  & .cut-the-sky #stats i {
+    display: block;
+    flex: 1;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      #4eeaff var(--share),
+      #ff5db5 var(--share)
+    );
+    border-radius: 3px;
+    box-shadow: 0 0 6px #bfeaff4d;
+  }
+  & .cut-the-sky #stats em {
+    color: #ffafd9;
+    font-style: normal;
+  }
+  & .cut-the-sky .field {
+    background:
+      linear-gradient(#02082720, #05031d55),
+      url(space.webp) center/cover;
+    border: 1px solid #bed3ff69;
+    border-radius: 8px;
+    box-shadow: inset 0 0 32px #080420aa;
+  }
+  & .live .gestures {
+    padding: 6px;
+    border-radius: 0 0 12px 12px;
+  }
+  & #guide article {
+    font-family: system-ui;
+  }
+  & #guide #language {
+    margin: 2px 0 11px;
+  }
+  & #guide article h3 {
+    padding-top: 10px;
+    border-top: 1px solid #d2dbff28;
+  }
+  & :is(#guide, #briefing) button {
+    min-width: 76px;
+  }
+  & .lesson #begin {
+    font-size: 14px;
+  }
+  & .lesson .steps {
+    gap: 5px;
+  }
+  & .lesson .steps button {
+    white-space: nowrap;
+  }
+  & .replay-open,
+  & #overlay #drop-replay {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-graphics="cinema"] .lesson pre.dot-host:not([data-paused])::after {
+    animation: lesson-touch 1.8s ease-in-out infinite;
+  }
+}
+@keyframes lesson-touch {
+  0% {
+    transform: translate(
+        calc(-50% - var(--move-x, 0px)),
+        calc(0px - var(--move-y, 0px))
+      )
+      scale(0.65);
+    opacity: 0.12;
+  }
+  25% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translate(calc(-50% + var(--move-x, 0px)), var(--move-y, 0px))
+      scale(1.2);
+    opacity: 0;
+  }
+}
+@media (max-height: 680px) {
+  html[data-graphics="cinema"] .lesson pre.dot-host {
+    height: clamp(120px, 26dvh, 170px);
+  }
+  html[data-graphics="cinema"] .lesson :is(h2, h3, p) {
+    margin: 5px 0;
+    font-size: 13px;
+    min-height: 0;
+  }
+  html[data-graphics="cinema"] .live header button {
+    min-height: 36px;
+    padding: 5px;
+  }
+  html[data-graphics="cinema"] .live .gestures {
+    padding: 2px;
+  }
+}
+html[data-graphics="cinema"] #guide details {
+  border-top: 1px solid #cee4ff33;
+  margin: 5px 0;
+}
+html[data-graphics="cinema"] #guide summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font: 700 14px system-ui;
+  color: var(--accent);
+}
+html[data-graphics="cinema"] .cut-the-sky #stats {
+  font: 700 13px system-ui;
+  letter-spacing: 0.05em;
+}
+html[data-graphics="cinema"] #overlay #status[aria-label] {
+  width: 100%;
+  box-sizing: border-box;
+}

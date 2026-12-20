@@ -194,7 +194,7 @@ function scene(game, step, t) {
     const pos = (i) =>
       i <= 10 ? [4 + i, 2] : i <= 15 ? [14, i - 8] : [29 - i, 7];
     if (p < 25) for (let i = 1; i < p; i++) put(...pos(i), "+");
-    else put(8, 0, "+ CLAIMED +");
+    else if (!window.CinemaGuide?.on()) put(8, 0, "+ CLAIMED +");
     put(...pos(p), "@");
     motion =
       step === 0
@@ -211,7 +211,7 @@ function scene(game, step, t) {
         /^[&X%]/.test(c) ? "<em>" + c + "</em>" : "<strong>" + c + "</strong>",
       ) +
     "\n\n" +
-    motion.replaceAll("<", "&lt;")
+    (window.CinemaGuide?.on() ? "" : motion.replaceAll("<", "&lt;"))
   );
 }
 let stopLesson = () => {};
@@ -259,6 +259,10 @@ function showLesson(game, begin, back) {
     attempt = 0,
     manual = false;
   function hint() {
+    if (window.CinemaGuide?.on()) {
+      stage.dataset.gesture = drills[attempt]?.[0] || "done";
+      stage.toggleAttribute("data-paused", !auto);
+    }
     cue.textContent =
       attempt === 3
         ? korean
@@ -305,6 +309,7 @@ function showLesson(game, begin, back) {
     if (attempt === 3) Growth.stage("trained");
   };
   function draw() {
+    if (window.CinemaGuide?.on() && auto) attempt = step;
     hint();
     el.lang = korean ? "ko" : "en";
     $("#language").textContent = korean ? "ENGLISH" : "한국어";
@@ -329,6 +334,11 @@ function showLesson(game, begin, back) {
       step,
       manual && game === "hush" && step === 2 ? 22 : reduced && !auto ? 24 : t,
     );
+    if (game === "hush" && window.CinemaGuide?.on())
+      stage.style.setProperty(
+        "--reveal",
+        step || reduced ? "160%" : Math.min(150, 15 + t * 6) + "%",
+      );
     Display.lesson(el.querySelector("pre"), game);
     if (manual && game === "hush" && step === 2) {
       el.querySelector("h3").textContent = korean
@@ -347,6 +357,7 @@ function showLesson(game, begin, back) {
           : korean
             ? "건너뛰기 연습 성공 · 다음 A역을 지나면 배수가 늘어납니다."
             : "Skip ready · Pass the next A to raise your multiplier.";
+    if (window.CinemaGuide?.on()) CinemaGuide.lesson(el, game, korean);
     el.querySelectorAll(".steps button").forEach((b, i) => {
       b.setAttribute("aria-pressed", String(i === step));
       if (game === "last-train" && window.RailUI?.on()) {
@@ -366,8 +377,12 @@ function showLesson(game, begin, back) {
     b.textContent = "0" + (i + 1);
     b.onclick = () => {
       manual = false;
+      if (window.CinemaGuide?.on()) {
+        attempt = i;
+        auto = false;
+      }
       step = i;
-      t = 0;
+      t = window.CinemaGuide?.on() ? 22 : 0;
       draw();
     };
     $(".steps").append(b);
@@ -399,12 +414,17 @@ function showLesson(game, begin, back) {
       return;
     }
     if (!auto) return;
-    if (++t >= 32) {
+    if (++t >= (window.CinemaGuide?.on() ? 52 : 32)) {
       t = 0;
       step = (step + 1) % 3;
       draw();
     } else {
       el.querySelector("pre").innerHTML = scene(game, step, t);
+      if (game === "hush" && window.CinemaGuide?.on())
+        stage.style.setProperty(
+          "--reveal",
+          step || reduced ? "160%" : Math.min(150, 15 + t * 6) + "%",
+        );
       Display.lesson(el.querySelector("pre"), game);
     }
   }, 100);

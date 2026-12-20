@@ -591,8 +591,117 @@ window.ArcadeCinema = (() => {
     c.restore();
     routeMap(v, top, j, dir, bad, ghost);
   }
-  function star(c, x, y, s, col) {
-    halo(c, x, y, s * 2, col, 0.68);
+  // Two layers drift across the existing nebula. No drift under reduced motion.
+  function stardust(c, w, h, t) {
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 1; i < 225; i++) {
+      const depth = ((i % 5) + 1) / 5,
+        x = (((i * 0.618034) % 1) * w + t * depth * 2.5) % w,
+        y = (((i * i * 0.172183) % 1) * h + t * depth * 1.9) % h;
+      c.globalAlpha = (0.32 + 0.13 * Math.sin(i * 51 + t * 1.4)) * depth + 0.12;
+      c.fillStyle = i % 3 ? "#abdfff" : "#ffdaae";
+      c.fillRect(x, y, 0.42 + depth, 0.42 + depth);
+      if (i % 19 === 0) {
+        c.fillRect(x - 2, y, 5, 0.6);
+        c.fillRect(x, y - 2, 0.6, 5);
+      }
+    }
+    c.restore();
+  }
+  function vessel(c, x, y, d, s, mine, t) {
+    const tint = mine ? ice : rose;
+    c.save();
+    c.translate(x, y);
+    c.rotate((d * Math.PI) / 2);
+    halo(c, 0, 0, s * 1.55, tint, 0.34);
+    for (const side of [-1, 1]) {
+      const X = s * side * 0.35,
+        len = s * (2.15 + 0.18 * Math.sin(t * 11 + side));
+      const jet = c.createLinearGradient(0, s * 0.56, 0, len);
+      jet.addColorStop(0, "#ffffff");
+      jet.addColorStop(0.32, tint);
+      jet.addColorStop(1, tint + "00");
+      c.fillStyle = jet;
+      c.beginPath();
+      c.moveTo(X - s * 0.15, s * 0.56);
+      c.lineTo(X + s * 0.15, s * 0.56);
+      c.lineTo(X, len);
+      c.fill();
+      halo(c, X, s * 0.84, s * 0.49, tint, 0.82);
+    }
+    c.shadowColor = "#030619";
+    c.shadowBlur = 5;
+    c.filter = "brightness(1.32) contrast(1.1)";
+    icon(c, mine ? 2 : 3, 0, 0, 0, s * 2.72, s * 2.83, tint);
+    c.filter = "none";
+    c.shadowBlur = 0;
+    halo(c, 0, -s * 0.15, s * 0.34, tint, 0.9);
+    c.fillStyle = "white";
+    c.beginPath();
+    c.arc(0, -0.15 * s, s * 0.075, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+  function sector(c, x, y, dx, dy, col, i) {
+    c.fillStyle = col === ice ? "#00548bc4" : "#86104cc4";
+    c.fillRect(x, y, dx + 0.4, dy + 0.4);
+    c.fillStyle =
+      col + ["13", "1f", "0a", "0a", "11", "0d", "14"][(i * 17) % 7];
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + dx, y);
+    c.lineTo(x + dx, y + dy);
+    c.fill();
+    c.fillStyle = col + "40";
+    c.fillRect(x, y, dx, 0.65);
+    c.fillRect(x, y, 0.65, dy);
+    if ((i * 31) % 17 < 3) {
+      line(c, x + dx * 0.5, y, x + dx * 0.5, y + dy * 0.35, col + "64", 0.75);
+      line(
+        c,
+        x + dx * 0.5,
+        y + dy * 0.35,
+        x + dx * 0.75,
+        y + dy * 0.55,
+        col + "64",
+        0.75,
+      );
+      c.fillStyle = col + "99";
+      c.fillRect(x + dx * 0.75 - 1, y + dy * 0.55 - 1, 2, 2);
+    }
+    c.fillStyle = col + "ad";
+    c.fillRect(x - 0.6, y - 0.6, 1.5, 1.5);
+  }
+  function star(c, x, y, s, col, phase = 0, nova = false) {
+    halo(c, x, y, s * 2.25, col, 0.58);
+    if (col === rose || nova) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(-0.47);
+      c.strokeStyle = col;
+      c.lineWidth = 1.15;
+      c.beginPath();
+      c.ellipse(0, 0, s * 1.39, s * 0.46, 0, 0, 2 * Math.PI);
+      c.stroke();
+      const angle = phase * 1.8;
+      halo(
+        c,
+        Math.cos(angle) * s * 1.39,
+        Math.sin(angle) * s * 0.46,
+        s * 0.37,
+        "#fff8c4",
+        0.95,
+      );
+      if (nova) {
+        c.rotate(1.4);
+        c.beginPath();
+        c.ellipse(0, 0, s * 1.7, s * 0.52, 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.restore();
+    }
+    halo(c, x, y, s * 0.76, col, 0.8);
     c.fillStyle = "#fffadb";
     c.beginPath();
     for (let j = 0; j < 8; j++) {
@@ -614,8 +723,10 @@ window.ArcadeCinema = (() => {
     ];
     const color = (id) => (id === side + 1 ? ice : rose);
     const t = reduced.matches ? 0 : now * 0.001;
+    stardust(c, w, h, t);
     if (!v.lastLand || v.lastRun !== a) {
       v.lastRun = a;
+      v.flights = [];
       v.lastLand = a.land.slice();
       v.claims = new Map();
     }
@@ -629,8 +740,7 @@ window.ArcadeCinema = (() => {
       const x = (i % 25) * dx,
         y = Math.floor(i / 25) * dy,
         col = color(id);
-      c.fillStyle = col + ["53", "69", "48", "57"][(i * 13) % 4];
-      c.fillRect(x, y, dx + 0.4, dy + 0.4);
+      sector(c, x, y, dx, dy, col, i);
       if (v.claims.has(i)) {
         const age = (now - v.claims.get(i)) / 480;
         if (age < 1) {
@@ -638,13 +748,12 @@ window.ArcadeCinema = (() => {
           c.fillRect(x, y, dx, dy * (1 - age));
         } else v.claims.delete(i);
       }
-      c.strokeStyle = col + "60";
-      c.lineWidth = 0.65;
-      c.strokeRect(x + 1, y + 1, dx - 2, dy - 2);
       const edge = (j, X, Y, u, r) => {
         if (a.land[j] === id) return;
-        line(c, X, Y, u, r, col + "42", 6);
+        line(c, X, Y, u, r, col + "21", 10);
+        line(c, X, Y, u, r, col + "64", 5);
         line(c, X, Y, u, r, col, 2);
+        line(c, X, Y, u, r, "#ffffffc0", 0.7);
       };
       edge(i - 25, x, y, x + dx, y);
       edge(i + 25, x, y + dy, x + dx, y + dy);
@@ -660,20 +769,42 @@ window.ArcadeCinema = (() => {
           (value === 60 ? 0.94 : value === 15 ? 0.61 : 0.42) *
           (1 + 0.12 * Math.sin(t * 4 + n * 1)),
         value === 15 ? rose : gold,
+        t + Number(n),
+        value === 60,
       );
     }
     for (const [id, p] of a.players.entries()) {
       const col = color(id + 1),
-        [x, y] = center(p.p);
+        position = center(p.p);
+      let f = v.flights[id];
+      if (!f || f.p !== p.p) {
+        const old = f?.p;
+        const smooth =
+          !reduced.matches &&
+          !v.el.closest(".review") &&
+          [1, 25].includes(Math.abs(old - p.p));
+        f = v.flights[id] = {
+          p: p.p,
+          start: now,
+          origin: smooth ? center(old) : position,
+        };
+      }
+      const u = Math.min(1, (now - f.start) / 130);
+      const [x, y] = position.map(
+        (z, i) => f.origin[i] + (z - f.origin[i]) * u,
+      );
+
       c.save();
       c.lineJoin = "round";
       c.lineCap = "round";
       if (p.line.length) {
         c.beginPath();
         c.moveTo(...center(p.home));
-        for (const j of p.line) c.lineTo(...center(j));
+        for (const j of p.line) if (j !== p.p) c.lineTo(...center(j));
+        c.lineTo(x, y);
         for (const [width, tint] of [
-          [s * 0.72, col + "38"],
+          [s * 1.13, col + "15"],
+          [s * 0.72, col + "50"],
           [s * 0.31, col],
           [1.5, "white"],
         ]) {
@@ -681,27 +812,27 @@ window.ArcadeCinema = (() => {
           c.lineWidth = width;
           c.stroke();
         }
+        if (!reduced.matches) {
+          c.setLineDash([s * 0.65, s * 4]);
+          c.lineDashOffset = -t * s * 3;
+          c.lineWidth = s * 0.18;
+          c.strokeStyle = "#ffffffbd";
+          c.stroke();
+          c.setLineDash([]);
+        }
       }
       if (p.cooldown > a.t - 1)
         burst(c, x, y, (a.t + 62 - p.cooldown) / 8, col, s * 1.3);
-      c.translate(x, y);
-      c.rotate((p.d * Math.PI) / 2);
-      if (!reduced.matches) {
-        for (let k = 0; k < 6; k++) {
-          const f = (t * 2.2 + k / 6) % 1;
-          halo(
-            c,
-            Math.sin(k * 41) * s * f * 0.28,
-            s * (0.77 + f * 1.32),
-            s * (0.21 - 0.12 * f),
-            col,
-            0.63 * (1 - f),
-          );
-        }
+      if (p.gravity > a.t) {
+        c.setLineDash([4, 6]);
+        c.lineDashOffset = -t * 20;
+        c.strokeStyle = col;
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.arc(x, y, s * 1.65, 0, Math.PI * 2);
+        c.stroke();
       }
-      halo(c, 0, s * 0.8, s * 1.4, col, 0.7);
-      line(c, 0, s * 0.6, 0, s * (1.5 + 0.24 * Math.sin(t * 19)), col, 3);
-      icon(c, id === side ? 2 : 3, 0, 0, 0, s * 2.1, s * 2.18, col);
+      vessel(c, x, y, p.d, s, id === side, t);
       c.restore();
     }
     if (effect)
@@ -724,6 +855,8 @@ window.ArcadeCinema = (() => {
       railway(c, dx * 11.5, dy * 3, dx * 11.5, dy * 8, s);
       railway(c, 2 * dx, dy * 8, 26 * dx, dy * 8, s);
     }
+    if (!train) stardust(c, w, h, 0);
+    const ships = [];
     for (let i = 0; i < tiles.length; i++) {
       const ch = tiles[i][0],
         x = ((i % 27) + 0.5) * dx,
@@ -750,25 +883,31 @@ window.ArcadeCinema = (() => {
             s,
           );
       } else if (ch === "#" || ch === "%") {
-        c.fillStyle = (ch === "#" ? ice : rose) + "88";
-        c.fillRect(x - dx / 2, y - dy / 2, dx - 1, dy - 1);
-      } else if (ch === "@" || ch === "&")
-        icon(
-          c,
-          ch === "@" ? 2 : 3,
-          x,
-          y,
-          ch === "@" ? 1 : 3,
-          s * 1.5,
-          s * 1.7,
-          ch === "@" ? ice : rose,
-        );
-      else if (ch === "*") star(c, x, y, s * 0.54, gold);
+        sector(c, x - dx / 2, y - dy / 2, dx, dy, ch === "#" ? ice : rose, i);
+      } else if (ch === "@" || ch === "&") {
+        const dir =
+          ch === "&"
+            ? 3
+            : tiles[i + 1]?.[0] === "+"
+              ? 3
+              : tiles[i - 27]?.[0] === "+"
+                ? 2
+                : 1;
+        ships.push([x, y, dir, ch === "@"]);
+      } else if (ch === "*") star(c, x, y, s * 0.68, gold);
       else if (ch === "+") {
-        c.fillStyle = ice;
-        c.fillRect(x - s * 0.34, y - s * 0.34, s * 0.68, s * 0.68);
-      } else if (ch !== " ") sign(c, ch, x, y, ice, s);
+        for (const off of [-27, -1, 1, 27]) {
+          if (!["+", "@"].includes(tiles[i + off]?.[0])) continue;
+          const X = x + (Math.abs(off) === 1 ? dx * Math.sign(off) : 0),
+            Y = y + (Math.abs(off) === 27 ? dy * Math.sign(off) : 0);
+          line(c, x, y, X, Y, ice + "66", 8);
+          line(c, x, y, X, Y, ice, 3);
+          line(c, x, y, X, Y, "white", 1);
+        }
+      }
     }
+    for (const [x, y, d, mine] of ships) vessel(c, x, y, d, s, mine, 0);
+    if (!train) return;
     sign(
       c,
       el.textContent.split("\n").at(-1),

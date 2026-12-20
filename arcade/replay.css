@@ -1,0 +1,96 @@
+dialog.review[open] {
+  display: block;
+  box-sizing: border-box;
+  width: min(95vw, 490px);
+  max-width: 95vw;
+  max-height: 95dvh;
+  margin: auto;
+  padding: 12px;
+  overflow: auto;
+  background: linear-gradient(#142237, #060b18);
+  color: #e8f6ff;
+  border: 1px solid #a0e1ff80;
+  border-radius: 15px;
+  font: 600 13px system-ui;
+  text-align: center;
+}
+.review::backdrop {
+  background: #020917db;
+  backdrop-filter: blur(6px);
+}
+.review :is(header, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 0;
+  background: none;
+  font: 600 13px system-ui;
+}
+.review output {
+  font-variant-numeric: tabular-nums;
+}
+.review button {
+  width: auto;
+  min-height: 42px;
+  border: 1px solid #9cc7fb88;
+  border-radius: 9px;
+  padding: 7px 14px;
+  background: #142943;
+  color: #edfbff;
+  font: 700 13px system-ui;
+}
+.review footer button {
+  flex: 1;
+}
+.review input[type="range"] {
+  width: 100%;
+  height: 36px;
+  accent-color: #86e6ff;
+  touch-action: none;
+}
+.review section {
+  margin-top: 9px;
+}
+.review .field,
+.review .field.dot-host {
+  display: block;
+  margin: auto;
+  width: 100%;
+  height: min(57dvh, 104vw, 490px);
+  overflow: hidden;
+  position: relative;
+  font: min(3.5vw, 1.8dvh, 16px)/1.1 monospace;
+  background: #050a16;
+}
+.review .status {
+  font: 600 12px/1.5 system-ui;
+  white-space: normal;
+}
+.review .film-grid {
+  width: min(28dvh, 64vw);
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  margin: auto;
+  aspect-ratio: 1/2;
+  background: #010713;
+}
+.review .film-grid i {
+  box-shadow: inset 0 0 0 0.5px #badfff31;
+  display: grid;
+  place-content: center;
+  font: 700 10px system-ui;
+  color: #ffdc82;
+}
+.review .film-grid [data-crystal] {
+  background: var(--piece);
+  border: 1px solid #fff5;
+}
+html[data-graphics="cinema"] .review .film-grid [data-crystal] {
+  background: var(--piece) url(cinema/crystals.webp) var(--facet, 50% 100%) /
+    300% 300%;
+}
+.review .film-grid .ghost {
+  outline: 1px dashed #cfeaffaa;
+  outline-offset: -2px;
+}

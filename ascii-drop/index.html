@@ -172,6 +172,10 @@
 <link rel="stylesheet" href="./arena.css?v=21">
 <link rel="stylesheet" href="../arcade/display.css?v=9">
 <link rel="stylesheet" href="../arcade/cinema/style.css?v=15">
+<link rel="stylesheet" href="../arcade/cinema/guide.css?v=29">
+<script src="../arcade/cinema/guide.js?v=29"></script>
+<link rel="stylesheet" href="../arcade/replay.css?v=29">
+<script src="../arcade/replay.js?v=29"></script>
 <body data-mode="ready">
 <div id="effects" aria-hidden="true"></div>
 <canvas id="texture" aria-hidden="true"></canvas>
@@ -240,6 +244,7 @@
         </button>
         <button id="guide-open" type="button">HOW TO PLAY</button>
         <small id="drop-reason" hidden style="color:#ffe4b1;font:13px/1.5 system-ui"></small>
+        <button id="drop-replay" hidden>REPLAY</button>
         <button id="copy-run" type="button" hidden>COPY CHALLENGE</button>
         <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
@@ -445,7 +450,9 @@
       grid[5]=Array(10).fill("▪");grid[5][7]="·";
       for(let j=0;j<4;j++)grid[rehearsal===2?1+j:1][rehearsal===2?7:1+3*rehearsal+j]="◆";
     }else for(let y=3;y<6;y++)grid[y][7]="◆";
-    pad.textContent=grid.map(row=>row.join(" ")).join("\n");tip.textContent=prompts[rehearsal];
+    if(CinemaGuide.on()) CinemaGuide.drop(pad,grid,rehearsal,ko);
+    else pad.textContent=grid.map(row=>row.join(" ")).join("\n");
+    tip.textContent=prompts[rehearsal];
   }
   pad.onpointerdown=e=>{if(e.isPrimary){pad.setPointerCapture(e.pointerId);press=[e.clientX,e.clientY]}};
   pad.onpointercancel=()=>press=null;
@@ -458,15 +465,43 @@
     practiceDrop();
   };
   function setGuideLanguage(korean) {
+    for (const article of guide.querySelectorAll("article")){
+      if(CinemaGuide.on()&&!article.querySelector("details")){
+        for(const heading of Array.from(article.querySelectorAll("h3")).slice(2)){
+          const details=document.createElement("details");
+          const summary=document.createElement("summary");
+          summary.textContent=heading.textContent;
+          details.append(summary);
+          heading.before(details);
+          while(heading.nextElementSibling && heading.nextElementSibling.tagName!=="H3") details.append(heading.nextElementSibling);
+          heading.remove();
+        }
+      }else if(!CinemaGuide.on()){
+        for(const details of article.querySelectorAll("details")){
+          const heading=document.createElement("h3");
+          heading.textContent=details.firstChild.textContent;
+          details.replaceWith(heading,...Array.from(details.children).slice(1));
+        }
+      }
+    }
     guide.querySelector('[lang="ko"]').hidden = !korean;
     guide.querySelector('[lang="en"]').hidden = korean;
     practiceDrop();
-    language.textContent = korean ? "ENGLISH" : "KOREAN";
+    for(const help of guide.querySelectorAll('.orbit-help')){
+      help.dataset.original??=help.textContent;
+      help.textContent=help.dataset.original;
+      if(CinemaGuide.on())help.textContent=help.textContent.replace("반대편에 생기는 @에","반대편의 금색 표적에").replace("(*)는","별 표적은").replace("놓친 !는 세 번째 착지에 #으로 굳습니다.","놓친 표적은 세 번째 착지에 장애물로 굳습니다.").replace("a mirrored @","a mirrored gold target").replace("(*) for","a star target for").replace("Missed ! marks harden to #","Missed targets turn into obstacles");
+    }
+    language.textContent = korean ? "ENGLISH" : CinemaGuide.on() ? "한국어" : "KOREAN";
+    guide.querySelector('h2').textContent= CinemaGuide.on() && korean ? '플레이 가이드' : 'HOW TO PLAY';
+    guide.querySelector('button').textContent=CinemaGuide.on() && korean?'닫기':'CLOSE';
     guide.scrollTop = 0;
   }
   setGuideLanguage(navigator.language.startsWith("ko"));
+  window.addEventListener("displaychange",()=>setGuideLanguage(!guide.querySelector('[lang="ko"]').hidden));
   language.onclick = () => setGuideLanguage(guide.querySelector('[lang="ko"]').hidden);
   guideOpen.onclick = () => {
+    setGuideLanguage(!guide.querySelector('[lang="ko"]').hidden);
     guide.showModal();
     guide.scrollTop = 0;
   };
@@ -702,6 +737,43 @@
     return true;
   }
 
+  // Ten samples per second, excluding pauses. Store only changed boards.
+  const replayButton = document.querySelector("#drop-replay");
+  let frames=[],ticks=0;
+  function recordDrop() {
+    if(mode!=="playing")return;
+    const grid=cells.map(el=>el.classList.contains("filled")?
+      (el.dataset.crystal==="garbage"?"G":el.dataset.crystal):
+      el.classList.contains("ghost")?"_":el.classList.contains("echo-target")?
+      (el.textContent==="(*)"?"★":el.textContent):".").join("");
+    const prev=frames.at(-1);
+    if(!prev||grid!==prev.grid||prev.score!==score)frames.push({tick:ticks,grid,score});
+    ticks++;
+  }
+  setInterval(recordDrop,100);
+  replayButton.onclick=()=>watchRun(ticks,root=>{
+    root.innerHTML='<div></div><div class="film-grid">'+ '<i></i>'.repeat(cells.length)+'</div>';
+    const tiles=root.querySelectorAll('i');
+    let pos=0,last;
+    return tick=>{
+      while(pos>0&&frames[pos].tick>tick)pos--;
+      while(pos+1<frames.length&&frames[pos+1].tick<=tick)pos++;
+      const frame=frames[pos];
+      if(last===frame)return;
+      last=frame;
+      root.firstChild.textContent="SCORE  "+frame.score;
+      tiles.forEach((tile,i)=>{
+        const key=frame.grid[i];
+        tile.className=key==="_"?"ghost":"";
+        tile.textContent=["★","!","@"].includes(key)?key:"";
+        if(pieces[key]||key==="G"){
+          tile.dataset.crystal=key;
+          tile.style.setProperty("--piece",pieces[key]?.color||"#ff9e8a");
+        }else delete tile.dataset.crystal;
+      });
+    };
+  },!guide.querySelector('[lang="ko"]').hidden);
+
   function finish(message) {
     if (mode !== "playing") return;
     Growth.send("finish");
@@ -718,6 +790,7 @@
       }
       renderDuelRecord();
     }
+    recordDrop();
     setMode("over");
     if (message === "YOU WIN") arenaFX.victory();
     if (echo) {
@@ -847,6 +920,10 @@
   echoAction.onclick=()=>{
     if(mode==='over'&&echo)return launch();
     briefing.querySelector('p').textContent=guide.querySelector('article[lang="en"] .orbit-help')?.textContent||guide.querySelector('.orbit-help').textContent;
+    if (CinemaGuide.on()) briefing.querySelector('p').textContent=guide.querySelector('article:not([hidden]) .orbit-help').textContent;
+    const useKo=CinemaGuide.on()&&!guide.querySelector('[lang=ko]').hidden;
+    briefing.querySelector("#launch").textContent=useKo?"오늘의 도전":"START DAILY";
+    briefing.querySelector("#back").textContent=useKo?"뒤로":"BACK";
     briefing.showModal();
   };
   briefing.querySelector('#launch').onclick=launch;
@@ -1155,6 +1232,7 @@
     if(echo&&value==="paused")frozen=performance.now();
     if(echo&&mode==="paused"&&value==="playing")since+=performance.now()-frozen;
     mode = value;
+    replayButton.hidden=mode!=="over"||!frames.length;
     layout.classList.toggle("orbit",echo);
     race.hidden=bank.hidden=echoInfo.hidden=!(echo&&mode==="playing");
     echoLabel.textContent=echo&&mode==="over"?"REMATCH":"ORBIT ECHO";
@@ -1203,6 +1281,7 @@
 
   function start(duelSettings = null, orbit = false) {
     Growth.send("start");
+    frames=[];ticks=0;
     echo = orbit;
     streak = 0;
 
@@ -1227,6 +1306,7 @@
       bank.disabled=true;
       bank.textContent='BANK +0';
       orbitInput();
+      recordDrop();
       return;
     }
     next = drawPiece();
@@ -1250,6 +1330,7 @@
     }
     renderBoard();
     renderStats();
+    recordDrop();
   }
 
   function togglePause() {
