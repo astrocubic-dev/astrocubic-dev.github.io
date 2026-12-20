@@ -1,0 +1,107 @@
+html[data-graphics="cinema"] body.last-train[data-route="0"] {
+  --scene: url(/arcade/cinema/train.webp);
+}
+html[data-graphics="cinema"] body.last-train[data-route="1"] {
+  --scene: url(/arcade/cinema/aurora.webp);
+}
+html[data-graphics="cinema"] body.last-train[data-route="2"] {
+  --scene: url(/arcade/cinema/dusk.webp);
+}
+#rail-book {
+  margin: 18px auto;
+  background: #081320f5;
+  border: 1px solid #a69c8555;
+  padding: 14px;
+  border-radius: 12px;
+  text-align: left;
+  line-height: 1.5;
+  color: #ecf0f6;
+}
+#rail-book button {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 7px;
+  letter-spacing: 0;
+}
+#rail-book .station {
+  padding: 20px 12px 10px;
+  background:
+    linear-gradient(100deg, #081320ec, #0714233b),
+    var(--scene, url(/arcade/cinema/train.webp)) center 44% / cover;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+#rail-book h2 {
+  margin: 4px 0 10px;
+  text-align: left;
+}
+#rail-book progress {
+  width: 100%;
+  accent-color: var(--c);
+  height: 6px;
+}
+#rail-book h3 {
+  font-size: 13px;
+  color: var(--c);
+  margin: 22px 0 10px;
+}
+#rail-book p {
+  font: 12px/1.55 system-ui;
+  color: #c6d5e6;
+  margin: 6px 0;
+}
+.rail-stats,
+.fleet,
+.routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.rail-stats {
+  font-size: 12px;
+  text-align: center;
+  background: #112033;
+  padding: 12px 0;
+}
+.rail-stats strong {
+  display: block;
+  font-size: 20px;
+  color: var(--c);
+}
+#rail-book .fleet {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#rail-book .fleet button {
+  padding: 6px 0;
+  font-size: clamp(9px, 2.6vw, 12px);
+  text-transform: none;
+  color: #fbf6eb;
+}
+#rail-book button[aria-pressed="true"] {
+  background: #263e4a;
+  border-color: var(--c);
+  box-shadow: inset 0 -2px var(--c);
+}
+#rail-book button:disabled {
+  opacity: 0.6;
+}
+.fleet i {
+  display: block;
+  margin: auto;
+  width: 36px;
+  height: 61px;
+  background: url(/arcade/cinema/rolling-stock.webp) 0 0/122px 61px;
+  filter: drop-shadow(0 0 4px var(--paint));
+  border-bottom: 3px solid var(--paint);
+}
+#rail-book .fleet small {
+  font: 10px/1.4 system-ui;
+  letter-spacing: 0;
+  display: block;
+}
+
+.fleet button:not([data-engine="0"]) i {
+  background: url(/arcade/cinema/fleet.webp) var(--sprite) / 180px 180px
+    no-repeat;
+  height: 60px;
+}

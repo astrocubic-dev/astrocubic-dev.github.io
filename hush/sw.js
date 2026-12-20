@@ -1,5 +1,5 @@
-const key = "hush-arc-v12",
-  files = [
+const key = "hush-arc-v16",
+  files = ["../arcade/growth.js?v=16",
     "./",
     "./cinema.js?v=11",
     "./cinema.css?v=11",
@@ -15,7 +15,7 @@ const key = "hush-arc-v12",
     "../arcade/art.js?v=7",
     "../arcade/rules.js?v=7",
     "../arcade/lesson.js?v=7",
-    "../arcade/play.js?v=10",
+    "../arcade/play.js?v=16",
   ];
 self.oninstall = (e) =>
   e.waitUntil(
@@ -52,10 +52,12 @@ self.onfetch = (e) => {
     );
     return;
   }
-  if (files.some((f) => new URL(f, location.href).href === e.request.url))
+  const url = new URL(e.request.url);
+  if (e.request.mode === "navigate") url.search = "";
+  if (files.some((f) => new URL(f, location.href).href === url.href))
     e.respondWith(
       fetch(e.request).catch(() =>
-        caches.open(key).then((c) => c.match(e.request)),
+        caches.open(key).then((c) => c.match(url.href)),
       ),
     );
 };

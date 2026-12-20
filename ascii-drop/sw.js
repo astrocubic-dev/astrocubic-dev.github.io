@@ -1,9 +1,9 @@
 "use strict";
 
 const prefix = "ascii-drop-offline-";
-const cacheName = prefix + "v29";
+const cacheName = prefix + "v30";
 const shell = new URL("./index.html", self.registration.scope).href;
-const files = ["./index.html", "./manifest.webmanifest", "./records.js?v=19", "./sky.js?v=23", "../arcade/cinema/style.css?v=15", "../arcade/cinema/game.js?v=12", "../arcade/worlds.webp", "../arcade/display.js?v=12", "../arcade/display.css?v=9", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
+const files = ["../arcade/growth.js?v=16","./index.html", "./manifest.webmanifest", "./records.js?v=20", "./sky.js?v=23", "../arcade/cinema/style.css?v=15", "../arcade/cinema/game.js?v=12", "../arcade/worlds.webp", "../arcade/display.js?v=12", "../arcade/display.css?v=9", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {

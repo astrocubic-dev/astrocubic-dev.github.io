@@ -162,7 +162,11 @@
     }
   }
 
-  window.orbitAPI=async payload=>{
+  let authentication;
+  function authenticated() {
+    return authentication ||= signIn().finally(()=>{authentication=null});
+  }
+  async function signIn() {
     await connect();
     const {data,error}=await client.auth.getSession();
     if(error)throw error;
@@ -170,6 +174,15 @@
       const login=await client.auth.signInAnonymously();
       if(login.error)throw login.error;
     }
+  }
+  Growth.controls(document.querySelector('main'));
+  Growth.init(async (name,args)=>{
+    await authenticated();
+    const {error}=await client.rpc(name,args);
+    if(error)throw error;
+  });
+  window.orbitAPI=async payload=>{
+    await authenticated();
     const response=await client.functions.invoke('orbit',{body:{...payload,country}});
     if(response.error)throw response.error;
     return response.data;

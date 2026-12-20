@@ -13,6 +13,7 @@ const btn = (id, s, cl = "") =>
   row = (s) => '<div class="row">' + s + "</div>";
 const storage = game + ":best:",
   day = () => new Date().toISOString().slice(0, 10);
+let rpcClient;
 let a,
   session,
   auth,
@@ -54,7 +55,7 @@ async function login() {
     auth = (async () => {
       const { createClient } =
         await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm");
-      const client = createClient(base, key, {
+      const client = rpcClient = createClient(base, key, {
         auth: { storageKey: "ascii-drop-auth-v1", detectSessionInUrl: false },
       });
       let result = await client.auth.getSession();
@@ -67,6 +68,12 @@ async function login() {
       throw e;
     });
   return auth;
+}
+async function rpc(name, args) {
+  await login();
+  const { data, error } = await rpcClient.rpc(name, args);
+  if (error) throw error;
+  return data;
 }
 async function api(action, data = {}) {
   await login();
@@ -141,11 +148,13 @@ function home() {
             btn("practice", "VS AI"),
         )
       : btn("daily", "▶ DAILY RUN", "primary") + btn("practice", "PRACTICE")) +
+    (train ? btn("journey", Journey.label()) : "") +
     row(btn("board", "RANKING") + btn("help", "HOW TO PLAY")) +
     '</div><footer><a href="../arcade/">← ALL GAMES</a><span>' +
     day() +
     " UTC</span></footer>";
   Display.mount(main.querySelector("header"));
+  Growth.controls(main);
   main.querySelector("b").dataset.goal = "";
 }
 
@@ -549,6 +558,7 @@ async function start(daily, level) {
     ghost = new Arcade.Run(game, ticket.seed);
     ghost.keys = new Map(ticket.ghost.inputs);
   }
+  Growth.send("start");
   active = true;
   paused = false;
   field();
@@ -561,6 +571,7 @@ async function start(daily, level) {
   }, 820);
 }
 function finish() {
+  Growth.send("finish");
   cancelGesture();
   active = false;
   document.body.classList.remove("live");
@@ -600,8 +611,10 @@ function finish() {
     btn("home", "MENU") +
     btn("board", "RANKING") +
     btn("share", "COPY CHALLENGE") +
+    (train ? btn("journey", Journey.label()) : "") +
     "</div>";
   Display.refresh();
+  if (train) Journey.complete(a, rpc);
   if (train && a.reason)
     $("#result").insertAdjacentHTML(
       "beforebegin",
@@ -737,6 +750,7 @@ async function match(invite = "", retry = false) {
         (k) => previous[k] !== m.moves[k] && +k < 2 * (a.t + 1),
       )
     ) {
+      if (!active) Growth.send("start");
       a = new Arcade.Run(game, m.id);
       active = true;
       paused = false;
@@ -827,6 +841,7 @@ document.addEventListener("click", (e) => {
   if (id === "practice" && socket) home();
   const actions = {
     home,
+    journey: () => train && Journey.open(main, topbar, rpc),
     share: async () => {
       const text =
         names[index] +
@@ -846,9 +861,10 @@ document.addEventListener("click", (e) => {
             : "Live") +
         "\n" +
         location.origin +
-        location.pathname;
+        location.pathname + "?utm_campaign=challenge";
       try {
         await navigator.clipboard.writeText(text);
+        Growth.send("copy");
         e.target.textContent = "COPIED";
       } catch {
         prompt("Copy challenge", text);
@@ -968,6 +984,8 @@ document.onkeydown = (e) => {
     move(k);
   }
 };
+if (index > 0) Growth.init(rpc);
+if (train) Journey.init(rpc);
 home();
 if (index > 0)
   fetch("https://www.cloudflare.com/cdn-cgi/trace")

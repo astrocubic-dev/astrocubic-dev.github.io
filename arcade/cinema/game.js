@@ -3,6 +3,7 @@ window.ArcadeCinema = (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const train = document.body.classList.contains("last-train");
   const gridGame = train || document.body.classList.contains("cut-the-sky");
+  const fleet = new Image();
   const sheet = new Image(),
     stock = new Image();
   let ready = false,
@@ -27,6 +28,7 @@ window.ArcadeCinema = (() => {
     if (!gridGame) return;
     loading = true;
     try {
+      if (train) fleet.src = "../arcade/cinema/fleet.webp";
       if (train) stock.src = "../arcade/cinema/rolling-stock.webp";
       sheet.src = "../arcade/cinema/pieces.webp";
       await sheet.decode();
@@ -382,17 +384,32 @@ window.ArcadeCinema = (() => {
         c.shadowBlur = 12;
         c.shadowColor = "#000";
         c.shadowOffsetX = 5;
-        c.drawImage(
-          stock,
-          k ? 507 : 36,
-          0,
-          438,
-          960,
-          -s * 0.293,
-          -s * 0.54,
-          s * 0.586,
-          s * 1.08,
-        );
+        const engine = (window.Journey?.engine || 0) - 1;
+        if (!k && engine >= 0 && fleet.naturalWidth) {
+          const unit = fleet.naturalWidth / 3;
+          c.drawImage(
+            fleet,
+            ((engine % 3) + 0.25) * unit,
+            Math.floor(engine / 3) * unit,
+            unit / 2,
+            unit,
+            -s * 0.3,
+            -s * 0.54,
+            s * 0.6,
+            s * 1.08,
+          );
+        } else
+          c.drawImage(
+            stock,
+            k ? 507 : 36,
+            0,
+            438,
+            960,
+            -s * 0.293,
+            -s * 0.54,
+            s * 0.586,
+            s * 1.08,
+          );
         c.shadowBlur = 0;
         c.shadowOffsetX = 0;
       } else icon(c, k ? 1 : 0, 0, 0, 0, s, s, gold);

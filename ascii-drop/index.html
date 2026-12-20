@@ -239,6 +239,7 @@
           <span class="go">[ START &gt; ]</span>
         </button>
         <button id="guide-open" type="button">HOW TO PLAY</button>
+        <button id="copy-run" type="button" hidden>COPY CHALLENGE</button>
         <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
     </div>
@@ -349,7 +350,8 @@
 <script src="../arcade/display.js?v=12"></script>
 <script>Display.mount(document.querySelector('h1'))</script>
 <script src="./sky.js?v=23"></script>
-<script src="./records.js?v=19"></script>
+<script src="../arcade/growth.js?v=16"></script>
+    <script src="./records.js?v=20"></script>
 <script>
   "use strict";
 
@@ -663,6 +665,7 @@
 
   function finish(message) {
     if (mode !== "playing") return;
+    Growth.send("finish");
     result = message;
     if (ai) {
       if (message === "YOU WIN") record.wins++;
@@ -1113,6 +1116,7 @@
     }
     overlay.hidden = mode === "playing";
     duelAction.hidden = mode === "paused" || mode === "playing";
+    document.querySelector("#copy-run").hidden = mode !== "over";
     exitAction.hidden = mode !== "paused" && mode !== "over";
     exitAction.textContent = mode === "over" ? "MAIN MENU" : "EXIT";
     pauseButton.disabled = mode === "ready" || mode === "over";
@@ -1140,6 +1144,7 @@
   }
 
   function start(duelSettings = null, orbit = false) {
+    Growth.send("start");
     echo = orbit;
     streak = 0;
 
@@ -1239,6 +1244,15 @@
     }
   });
 
+  document.querySelector("#copy-run").onclick = async event => {
+    const text = "ASCII DROP · " + score + " PTS · " + result + "\n" + location.origin + location.pathname + "?utm_campaign=challenge";
+    try {
+      await navigator.clipboard.writeText(text);
+      Growth.send("copy");
+      event.target.textContent = "COPIED";
+      setTimeout(() => event.target.textContent = "COPY CHALLENGE", 1400);
+    } catch { prompt("Copy challenge", text); }
+  };
   exitAction.addEventListener("click", () => {
     if (mode !== "paused" && mode !== "over") return;
     matchId = null;
