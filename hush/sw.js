@@ -1,8 +1,8 @@
-const key = "hush-arc-v18",
-  files = ["../arcade/growth.js?v=18",
+const key = "hush-arc-v26",
+  files = ["./cues.js?v=26","./cinema.mp3?v=26","../arcade/cinema/sound.js?v=26","../arcade/growth.js?v=18",
     "./",
     "./valley.js?v=18",
-    "./hands.js?v=18", "./motion.js?v=18",
+    "./hands.js?v=18", "./motion.js?v=26",
     "./cinema.js?v=18",
     "./cinema.css?v=11",
     "../arcade/worlds.webp",
@@ -17,7 +17,7 @@ const key = "hush-arc-v18",
     "../arcade/art.js?v=7",
     "../arcade/rules.js?v=7",
     "../arcade/lesson.js?v=18",
-    "../arcade/play.js?v=18",
+    "../arcade/play.js?v=26",
   ];
 self.oninstall = (e) =>
   e.waitUntil(

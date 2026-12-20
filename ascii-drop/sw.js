@@ -1,9 +1,9 @@
 "use strict";
 
 const prefix = "ascii-drop-offline-";
-const cacheName = prefix + "v31";
+const cacheName = prefix + "v32";
 const shell = new URL("./index.html", self.registration.scope).href;
-const files = ["../arcade/growth.js?v=18","./index.html", "./manifest.webmanifest", "./records.js?v=20", "./sky.js?v=23", "../arcade/cinema/style.css?v=15", "../arcade/cinema/game.js?v=18", "../arcade/worlds.webp", "../arcade/display.js?v=12", "../arcade/display.css?v=9", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
+const files = ["./cues.js?v=26","./cinema.mp3?v=26","../arcade/cinema/sound.js?v=26","../arcade/growth.js?v=18","./index.html", "./manifest.webmanifest", "./records.js?v=20", "./sky.js?v=23", "../arcade/cinema/style.css?v=15", "../arcade/cinema/game.js?v=18", "../arcade/worlds.webp", "../arcade/display.js?v=12", "../arcade/display.css?v=9", "./arena.css?v=21", "./orbit.js?v=17", "./icon-192.png", "./icon-512.png"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {

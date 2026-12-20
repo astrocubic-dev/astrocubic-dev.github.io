@@ -335,5 +335,5 @@ window.HushMotion = (() => {
     if (prev.danger < 5 && a.danger >= 5) note(580, 290, 0.7, 0.11, 0, 0, true);
     if (a.done && !a.won) note(135, 34, 0.49, 0.15);
   }
-  return { load, traveler, hunter, terrain, ripple, update, audio };
+  return { ground, load, traveler, hunter, terrain, ripple, update, audio };
 })();

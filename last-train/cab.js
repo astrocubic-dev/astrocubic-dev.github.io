@@ -742,5 +742,11 @@ window.TrainView = (() => {
     c.restore();
     c.restore();
   }
-  return { stats, draw };
+  return {
+    stats,
+    draw,
+    get inside() {
+      return inside;
+    },
+  };
 })();

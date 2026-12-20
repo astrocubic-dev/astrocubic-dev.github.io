@@ -38,7 +38,15 @@ const flag = (c) =>
   c === "ZZ"
     ? "--"
     : String.fromCodePoint(...[...c].map((ch) => 127397 + ch.charCodeAt(0)));
+const film = window.FilmSound;
+function spatialAudio() {
+  if (!muted && active && !paused && !document.hidden) {
+    film?.start(sound, game);
+    if (sky && film?.cinema()) film.sky(a, side);
+  } else film?.stop();
+}
 function beep(hz, d = 0.08) {
+  if (film?.cinema()) return;
   if (muted || !sound) return;
   const o = sound.createOscillator(),
     v = sound.createGain();
@@ -95,6 +103,7 @@ const topbar =
   (index + 1) +
   "</span></header>";
 function home() {
+  film?.stop();
   if (active && index > 0) Growth.stage("exit");
   cancelGesture();
   serial++;
@@ -261,6 +270,7 @@ function message(s) {
     "</div>";
 }
 function field() {
+  spatialAudio();
   cancelGesture();
   burst = pulse = null;
   document.body.classList.add("live");
@@ -294,6 +304,7 @@ function flash(i) {
   return "+*:.".charAt((i + r) % 4);
 }
 function render() {
+  if (sky && film?.cinema()) film.sky(a, side);
   const tiles = [],
     cells = [],
     wrap = (v, c) => (c ? "<" + c + ">" + v + "</" + c + ">" : v);
@@ -402,7 +413,8 @@ function render() {
       $("#hint").textContent =
         "⚠ " + (korean ? "선로 끊김 · 탭" : "DANGER · TAP");
       if (a.alertAt !== j) {
-        beep(620, 0.12);
+        if (film?.cinema()) film.hit("latch", 0.42, 0.68);
+        else beep(620, 0.12);
         a.alertAt = j;
       }
     } else if (
@@ -721,7 +733,11 @@ function finish() {
     key = storage + a.seed + ":" + mode;
   if (!sky && v > Number(localStorage.getItem(key) || 0))
     localStorage.setItem(key, v);
-  if (!hush) beep(160, 0.5);
+  if (film?.cinema())
+    film.finish(
+      hush ? a.won : sky ? a.scores[side] > a.scores[1 - side] : !a.reason,
+    );
+  else if (!hush) beep(160, 0.5);
   main.innerHTML =
     topbar +
     title(
@@ -904,10 +920,21 @@ setInterval(() => {
     const prev = a.load,
       old = a.score;
     const prior = hush
-      ? { p: a.p, keys: a.keys.length, danger: a.danger }
-      : null;
+      ? { p: a.p, keys: a.keys.length, danger: a.danger, hunter: a.hunter }
+      : train
+        ? {
+            pos: a.body[0],
+            load: prev,
+            saved: a.saved,
+            crossed: a.crossed,
+            brakes: a.brakes,
+          }
+        : null;
     a.step(k);
-    if (train && a.kit && !muted) {
+    if (film?.cinema()) {
+      if (train) film.train(a, prior, k);
+      if (hush) film.hush(a, prior, k);
+    } else if (train && a.kit && !muted) {
       if (a.auto && a.t === a.auto) beep(880, 0.17);
       const hz = [176, 207, 247, 294, 130][a.kit.engine];
       if (a.t === 1) {
@@ -916,7 +943,7 @@ setInterval(() => {
       }
       if (a.next === a.t + 1) beep(hz * 0.44, 0.055);
     }
-    if (hush && !muted) HushMotion.audio(sound, a, prior, k);
+    if (hush && !muted && !film?.cinema()) HushMotion.audio(sound, a, prior, k);
     ghost?.step(ghost.keys.get(ghost.t + 1));
     if (hush && (k === "P" || k === "F" || a.t === 1))
       pulse = {
@@ -1074,6 +1101,7 @@ function pause() {
   cancelGesture();
   if (!active || mode === "live") return;
   paused = !paused;
+  spatialAudio();
   if (paused) {
     modal.innerHTML = title("PAUSED") + btn("pause", "RESUME");
     modal.showModal();
@@ -1089,12 +1117,14 @@ modal.oncancel = (e) => {
 };
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && !paused) pause();
+  if (document.hidden || mode === "live") spatialAudio();
 });
 document.addEventListener("click", (e) => {
   const id = e.target.closest("button")?.dataset.id;
   if (!id) return;
   if (!sound && window.AudioContext) sound = new AudioContext();
   sound?.resume();
+  if (!muted) film?.prepare(sound);
   if (id === "practice" && socket) home();
   const actions = {
     home,
@@ -1160,6 +1190,7 @@ document.addEventListener("click", (e) => {
     },
     audio: () => {
       muted = !muted;
+      spatialAudio();
       e.target.textContent = muted ? "OFF" : "SFX";
     },
   };
