@@ -152,14 +152,44 @@
             ];
       return [j, dirs, blocked];
     }
+    equip(kit) {
+      if (!kit) return;
+      this.kit = kit;
+      this.maxBrakes = this.brakes = 3 + Math.floor((kit.levels[0] - 1) / 2);
+      this.capacity =
+        2 +
+        Math.floor((kit.levels[4] - 1) / 2) +
+        (kit.engine === 1 ? 1 : kit.engine === 4 ? 2 : 0);
+      this.slow = kit.engine === 3 ? 3 : 0;
+      this.shield = kit.engine === 4;
+      this.auto = kit.pilot ? 50 : 0;
+    }
     train(k) {
       const [junction, dirs, blocked] = this.choices();
+      if (this.t <= this.auto) {
+        const best = dirs.findIndex(
+          (d) => d !== blocked && !this.body.includes(junction + D[d]),
+        );
+        if (best >= 0) this.turn = best;
+        k = undefined;
+      }
       if (k === "S") this.turn = (this.turn + 1) % dirs.length;
       if (k === "B" && this.brakes) {
         this.brakes--;
-        this.next += 15;
+        this.next += this.kit?.engine === 0 ? 17 : 15;
       }
       if (this.t < this.next) return;
+      if (
+        this.slow &&
+        this.body[0] === junction &&
+        dirs[this.turn] === blocked &&
+        this.warned !== this.crossed
+      ) {
+        this.slow--;
+        this.warned = this.crossed;
+        this.next += 5;
+        return;
+      }
       if (this.body[0] === junction) {
         if (dirs[this.turn] === blocked) {
           this.reason = "BROKEN RAIL";
@@ -174,6 +204,10 @@
         this.turn = 0;
       }
       const p = this.body[0] + D[this.dir];
+      if (this.shield && this.body.includes(p)) {
+        this.shield = false;
+        this.body.length = this.body.indexOf(p);
+      }
       if (this.body.includes(p)) {
         this.reason = "TAIL COLLISION";
         this.done = true;
@@ -187,6 +221,13 @@
         if (this.skip) {
           this.multi = Math.min(8, this.multi + 1);
         } else {
+          if (this.kit?.engine === 2)
+            this.brakes = Math.min(
+              this.maxBrakes,
+              this.brakes +
+                Math.floor((this.saved + this.load) / 20) -
+                Math.floor(this.saved / 20),
+            );
           this.saved += this.load;
           this.score += this.load * 10 * this.multi;
           this.load = 0;
@@ -197,7 +238,8 @@
         }
         this.skip = false;
       }
-      while (this.body.length > 2 + Math.ceil(this.load / 2)) this.body.pop();
+      while (this.body.length > 2 + Math.ceil(this.load / (this.capacity || 2)))
+        this.body.pop();
       this.next =
         this.t + (this.t < 50 ? 4 : this.t < 180 ? 3 : this.t < 540 ? 2 : 1);
     }
@@ -378,7 +420,7 @@
       if (this.done) return;
       this.t++;
       if (this.game === "last-train") {
-        if (k === "K") this.skip = !this.skip;
+        if (k === "K" && !(this.t <= this.auto)) this.skip = !this.skip;
         this.train(k);
       } else if (this.game === "hush") this.hush(k);
       else this.sky(k, l);

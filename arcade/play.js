@@ -149,7 +149,13 @@ function home() {
             btn("practice", "VS AI"),
         )
       : btn("daily", "▶ DAILY RUN", "primary") + btn("practice", "PRACTICE")) +
-    (train ? btn("journey", Journey.label()) : "") +
+    (train
+      ? btn(
+          "journey",
+          korean ? "차고지 · 구조 운행" : "DEPOT · RESCUE",
+          "primary",
+        )
+      : "") +
     row(btn("board", "RANKING") + btn("help", "HOW TO PLAY")) +
     '</div><footer><a href="../arcade/">← ALL GAMES</a><span>' +
     day() +
@@ -282,13 +288,17 @@ function render() {
     cells = [],
     wrap = (v, c) => (c ? "<" + c + ">" + v + "</" + c + ">" : v);
   $("#time").textContent =
-    (mode === "daily"
-      ? "DAILY"
-      : mode === "live"
-        ? "LIVE"
-        : sky
-          ? "AI " + a.ai
-          : "PRACTICE") +
+    (mode === "rescue"
+      ? "RESCUE"
+      : mode === "trial"
+        ? "TRIAL"
+        : mode === "daily"
+          ? "DAILY"
+          : mode === "live"
+            ? "LIVE"
+            : sky
+              ? "AI " + a.ai
+              : "PRACTICE") +
     " / " +
     Math.ceil((a.limit - a.t) / 10) +
     "s";
@@ -367,6 +377,46 @@ function render() {
           " Δ" +
           (a.score - ghost.score)
         : "");
+    if (a.auto > a.t) {
+      $("#hint").classList.remove("warning");
+      $("#hint").textContent =
+        (korean ? "자동 운전 " : "AUTO ") +
+        ((a.auto - a.t) / 10).toFixed(1) +
+        "s" +
+        (a.t >= 35 ? (korean ? " · 곧 직접 운전" : " · TAKE OVER") : "");
+    } else if (
+      danger &&
+      a.kit?.levels[5] > 1 &&
+      Arcade.near(a.body[0], j) < a.kit.levels[5]
+    ) {
+      $("#hint").textContent =
+        "⚠ " + (korean ? "선로 끊김 · 탭" : "DANGER · TAP");
+      if (a.alertAt !== j) {
+        beep(620, 0.12);
+        a.alertAt = j;
+      }
+    } else if (
+      a.kit?.levels[5] > 1 &&
+      !danger &&
+      Arcade.near(a.body[0], j) < a.kit.levels[5]
+    ) {
+      const look = Object.assign(Object.create(Arcade.Run.prototype), a, {
+        body: a.body.slice(),
+        stops: { ...a.stops },
+        rand: () => 0,
+      });
+      for (
+        let ticks = 0;
+        ticks < 32 && !look.done && look.crossed === a.crossed;
+        ticks++
+      )
+        look.step();
+      if (!look.done) {
+        const [, options, bad] = look.choices();
+        if (options[look.turn] === bad)
+          $("#hint").textContent += korean ? " · 다음 분기 ⚠" : " · NEXT ⚠";
+      }
+    }
   } else if (hush) {
     // Only shade already-visible cells. Keep the simulation's visibility and timing.
     const reach = pulse?.r ?? 6;
@@ -582,7 +632,7 @@ function render() {
     cells.slice(i * 25, i * 25 + 25).join(""),
   ).join("\n");
 }
-async function start(daily, level) {
+async function start(daily, level, plan) {
   const n = ++serial,
     ai = Number(level || a?.ai || 2);
   mode = daily ? "daily" : "practice";
@@ -591,6 +641,24 @@ async function start(daily, level) {
   ghost = null;
   queue = [];
   inputs = [];
+  if (plan) {
+    mode = plan.trial ? "trial" : "rescue";
+    if (!plan.trial) {
+      main.innerHTML = topbar + "<p>DISPATCH…</p>";
+      try {
+        ticket = await Depot.dispatch(plan);
+        if (n !== serial) return;
+      } catch {
+        if (n === serial)
+          message(
+            korean
+              ? "출발 실패 · 차고지에서 잔액을 확인하세요"
+              : "Check your balance or network",
+          );
+        return;
+      }
+    }
+  }
   if (daily) {
     message("SYNCING DAILY MAP...");
     try {
@@ -603,9 +671,23 @@ async function start(daily, level) {
     }
   }
   a = new Arcade.Run(game, ticket?.seed || day(), ai);
+  if (plan) a.equip(plan.kit || ticket.kit);
   if (ticket?.ghost && train) {
     ghost = new Arcade.Run(game, ticket.seed);
     ghost.keys = new Map(ticket.ghost.inputs);
+  }
+  if (ticket?.kit?.pilot) {
+    const trip = ticket.id;
+    try {
+      await Depot.activate(trip).catch(() => Depot.activate(trip));
+    } catch {
+      if (n === serial)
+        message(
+          korean ? "자동 운전 연결 실패 · 차고지 확인" : "Pilot unavailable",
+        );
+      return;
+    }
+    if (n !== serial) return;
   }
   Growth.send("start");
   active = true;
@@ -654,16 +736,28 @@ function finish() {
       ? "VERIFYING..."
       : mode === "live"
         ? "MATCH COMPLETE"
-        : "PRACTICE") +
+        : mode === "trial"
+          ? "TRIAL · NO RP"
+          : "PRACTICE") +
     '</p><div class="stack">' +
     (mode === "live" ? "" : btn("retry", "▶ RETRY", "primary")) +
     btn("home", "MENU") +
     btn("board", "RANKING") +
     btn("share", "COPY CHALLENGE") +
-    (train ? btn("journey", Journey.label()) : "") +
+    (train
+      ? btn(
+          "journey",
+          korean ? "차고지 · 구조 운행" : "DEPOT · RESCUE",
+          "primary",
+        )
+      : "") +
     "</div>";
   Display.refresh();
-  if (train) Journey.complete(a, rpc);
+  if (train && mode !== "trial") Journey.complete(a, rpc);
+  if (train)
+    $('[data-id="journey"]').textContent = korean
+      ? "차고지 · 구조 운행"
+      : "DEPOT · RESCUE";
   if (hush) {
     const trail = [26, ...a.trail.map((t) => t[0]), a.p]
       .filter((p, i, arr) => !i || p !== arr[i - 1])
@@ -734,14 +828,18 @@ function finish() {
         "</small>",
     );
   if (ticket)
-    api("finish", { id: ticket.id, inputs })
+    api(mode === "rescue" ? "rescue" : "finish", { id: ticket.id, inputs })
       .then((b) => {
         if (serial !== n) return;
+        if (train && b.wallet) Depot.accept(b);
         $("#result").textContent =
-          "VERIFIED · " +
-          (b.rows?.find((r) => r.mine)?.pos
-            ? "BEST #" + b.rows.find((r) => r.mine).pos
-            : "NO RANK");
+          (b.wallet ? "+" + b.earned + " RP · " + b.wallet.rp + " RP · " : "") +
+          (mode === "rescue"
+            ? "RESCUE"
+            : "VERIFIED · " +
+              (b.rows?.find((r) => r.mine)?.pos
+                ? "BEST #" + b.rows.find((r) => r.mine).pos
+                : "NO RANK"));
         if (hush && b.ghost) {
           const rival = new Arcade.Run(game, ticket.seed),
             moves = new Map(b.ghost.inputs);
@@ -783,6 +881,15 @@ setInterval(() => {
       ? { p: a.p, keys: a.keys.length, danger: a.danger }
       : null;
     a.step(k);
+    if (train && a.kit && !muted) {
+      if (a.auto && a.t === a.auto) beep(880, 0.17);
+      const hz = [176, 207, 247, 294, 130][a.kit.engine];
+      if (a.t === 1) {
+        beep(hz, 0.65);
+        beep(hz * 1.5, 0.54);
+      }
+      if (a.next === a.t + 1) beep(hz * 0.44, 0.055);
+    }
     if (hush && !muted) HushMotion.audio(sound, a, prior, k);
     ghost?.step(ghost.keys.get(ghost.t + 1));
     if (hush && (k === "P" || k === "F" || a.t === 1))
@@ -799,7 +906,7 @@ setInterval(() => {
     }
     if (train && a.next === a.t + 1) beep(108, 0.04);
 
-    if (ticket && a.t % 200 === 0 && !a.done)
+    if (ticket && mode !== "rescue" && a.t % 200 === 0 && !a.done)
       api("ping", { id: ticket.id }).catch(() => {});
     clock += 100;
     changed = true;
@@ -928,7 +1035,7 @@ async function match(invite = "", retry = false) {
   };
 }
 function move(k) {
-  if (!active || paused || modal.open) return;
+  if (!active || paused || modal.open || a.t < a.auto) return;
   if (mode === "live") {
     if (socket?.readyState === 1) {
       socket.send(k);
@@ -965,7 +1072,8 @@ document.addEventListener("click", (e) => {
   if (id === "practice" && socket) home();
   const actions = {
     home,
-    journey: () => train && Journey.open(main, topbar, rpc),
+    journey: () => train && Depot.open(),
+    classic: () => train && Journey.open(main, topbar, rpc),
     share: async () => {
       const text =
         names[index] +
@@ -982,7 +1090,11 @@ document.addEventListener("click", (e) => {
           ? "Practice"
           : mode === "daily"
             ? a.seed
-            : "Live") +
+            : mode === "rescue"
+              ? "Rescue"
+              : mode === "trial"
+                ? "Trial"
+                : "Live") +
         "\n" +
         location.origin +
         location.pathname +
@@ -995,7 +1107,10 @@ document.addEventListener("click", (e) => {
         prompt("Copy challenge", text);
       }
     },
-    retry: () => start(mode === "daily"),
+    retry: () =>
+      ["rescue", "trial"].includes(mode)
+        ? Depot.open()
+        : start(mode === "daily"),
     practice: () => {
       const level = $("select")?.value;
       preview(() => start(false, level));

@@ -3,7 +3,9 @@ window.TrainView = (() => {
   const ko =
     document.documentElement.lang === "ko" ||
     navigator.language.startsWith("ko");
-  let inside = true, cameraRun;
+  let inside = true,
+    cameraRun;
+  const variants = new Image();
   const interior = new Image();
   const landscape = new Image();
   if (document.documentElement.dataset.graphics === "cinema")
@@ -250,6 +252,9 @@ window.TrainView = (() => {
         }
       c.restore();
     }
+    const model = a.kit?.engine ?? (window.Depot?.selected || 0);
+    if (model && !variants.src) variants.src = "./cabs.webp";
+    const parts = a.kit?.levels || [1, 1, 1, 1, 1, 1];
     windowView(w, h, false);
     const beam = c.createRadialGradient(
       w / 2,
@@ -257,9 +262,12 @@ window.TrainView = (() => {
       0,
       w / 2,
       h * 0.65,
-      h * 0.39,
+      h * 0.39 * (1 + 0.15 * (parts[3] - 1)),
     );
-    beam.addColorStop(0, "#ffe0a535");
+    beam.addColorStop(
+      0,
+      "rgba(255,224,165," + (0.2 + 0.045 * (parts[3] - 1)) + ")",
+    );
     beam.addColorStop(1, "#ffde9300");
     c.fillStyle = beam;
     c.fillRect(0, 0, w, h);
@@ -318,12 +326,18 @@ window.TrainView = (() => {
       const steel = (X, Y, U, V) =>
         grad(X, Y, U, V, "#06090d", "#465362", "#151b22", "#080c10", "#292d34");
       // A continuous perspective behind all three panes, divided by the jambs.
-      glass(c, w, h, time, a.seed);
+      glass(c, w, h, time, a.seed, parts);
       const reflection = w * (0.5 + 0.26 * Math.sin((relative * Math.PI) / 2));
       // Preserve the panel's proportions across tall phones and landscape.
       const panelH = Math.min(h * 0.325, w * 0.39);
       const panelTop = h - panelH;
-      if (interior.naturalWidth) {
+      const custom = model > 0 && variants.naturalWidth;
+      if (custom) {
+        const u = ((model - 1) % 2) * 543,
+          v = model > 2 ? 724 : 0;
+        c.drawImage(variants, u + 1, v + 1, 541, 414, 0, 0, w, panelTop + 0.5);
+        c.drawImage(variants, u + 1, v + 415, 541, 240, 0, panelTop, w, panelH);
+      } else if (interior.naturalWidth) {
         c.drawImage(interior, 0, 0, 1086, 795, 0, 0, w, panelTop + 0.5);
         c.drawImage(interior, 0, 795, 1086, 415, 0, panelTop, w, panelH);
       } else {
@@ -382,7 +396,11 @@ window.TrainView = (() => {
       c.scale(w / 1086, panelH / 415);
       function dial(X, value, title) {
         c.save();
-        c.translate(X, 149);
+        c.translate(
+          custom ? (X < 500 ? 151 : 935) : X,
+          custom ? (model > 2 ? 168 : 155) : 149,
+        );
+        if (custom) c.scale(1.3, 1.24);
         const face = c.createRadialGradient(7, -12, 3, 0, 0, 55);
         face.addColorStop(0, "#ffe498");
         face.addColorStop(0.88, "#edac49");
@@ -402,7 +420,7 @@ window.TrainView = (() => {
         c.restore();
       }
       dial(183, Math.min(1, 100 / Math.max(100, moveDuration)), "RATE");
-      dial(903, a.brakes / 3, "BRK");
+      dial(903, a.brakes / (a.maxBrakes || 3), "BRK");
       for (const [i, label, val, col] of [
         [0, ko ? "탑승" : "IN", a.load, "#ffbf66"],
         [1, ko ? "구출" : "SAVED", a.saved, "#78ffcf"],
@@ -434,7 +452,9 @@ window.TrainView = (() => {
   const left = -2.36,
     span = 1.58,
     period = 3.6;
-  function glass(c, w, h, time, seed) {
+  function glass(c, w, h, time, seed, parts) {
+    const sweepTime = time / (1 - 0.0875 * (parts[1] - 1)),
+      residueLife = 1 - 0.1 * (parts[2] - 1);
     const n = String(seed).charCodeAt(0) || 1;
     const rand = (i) => {
       const v = Math.sin(i * 17.23 + n) * 43758.54;
@@ -444,8 +464,8 @@ window.TrainView = (() => {
     const rain = clamp01(Math.min(8 - cycle, cycle + 0.15));
     const snow = clamp01(Math.min(cycle - 7, 16 - cycle));
     const wet = Math.max(rain, snow);
-    const pass = Math.floor(time / period),
-      stage = time - pass * period;
+    const pass = Math.floor(sweepTime / period),
+      stage = sweepTime - pass * period;
     const dirty = pass % 2 === 0;
     const ox = w * 0.5,
       oy = h * 0.687,
@@ -538,7 +558,9 @@ window.TrainView = (() => {
         const residue = fading ? pass % 2 === 1 || wet > 0 : moving;
         if (residue) {
           const end = phase > 0 && phase < 0.5 ? angle : left + span;
-          const opacity = clamp01(1 - Math.max(0, returnAge) / 1.2);
+          const opacity = clamp01(
+            1 - Math.max(0, returnAge) / (1.2 * residueLife),
+          );
           film.drawImage(c.canvas, 0, 0, fog.width, fog.height);
           c.save();
           c.beginPath();
@@ -654,7 +676,7 @@ window.TrainView = (() => {
           r * (frost ? 1.21 - melt : 1),
           frost ? 1 : 0,
           i,
-          wet * (frost ? 0.72 - melt * 0.65 : 0.71),
+          wet * residueLife * (frost ? 0.72 - melt * 0.65 : 0.71),
         );
         if (frost && r > 1.65) {
           for (let j = 0; j < 4; j++) {
@@ -670,7 +692,7 @@ window.TrainView = (() => {
           }
         }
       }
-      if (dirty && stage > 1.31) {
+      if (dirty && stage > 1.31 && stage < 1.31 + 2.29 * residueLife) {
         const age = stage - 1.31;
         const X = w * (0.5 + 0.095 * Math.sin(pass * 2)),
           Y = h * (0.337 + 0.016 * age);
@@ -700,6 +722,10 @@ window.TrainView = (() => {
     c.save();
     c.translate(ox, oy);
     c.rotate(angle);
+    if (parts[1] === 5) {
+      c.fillStyle = "#171f24";
+      c.fillRect(R * 0.31, 5, R * 0.69, 3);
+    }
     c.lineCap = "round";
     for (const [start, end, width, col] of [
       [0, 0.92, 5, "#080e14"],

@@ -1,0 +1,179 @@
+#depot {
+  margin: 12px auto;
+  max-width: 510px;
+  background: linear-gradient(#152534f7, #060e17fc);
+  border: 1px solid #897353;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 12px;
+  color: #fce5be;
+  box-shadow: 0 16px 64px #000b;
+}
+#depot :is(.depot-top, .identity, nav, .gear, .part) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+#depot button {
+  width: 100%;
+  border: 1px solid #92774d66;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #f6d294;
+  background: #091421;
+  min-height: 40px;
+  padding: 7px 4px;
+  margin: 4px 0;
+}
+#depot :is(.identity, .depot-top, .part) button {
+  width: auto;
+  min-width: 42px;
+  padding: 6px 11px;
+}
+#depot button:disabled {
+  opacity: 0.6;
+}
+#depot button:is(.on, .launch) {
+  background: linear-gradient(#ffdc96, #be8648);
+  color: #17140f;
+  font-weight: bold;
+}
+#depot nav button {
+  font-size: clamp(10px, 2.8vw, 13px);
+  padding-inline: 0;
+}
+#depot .hangar {
+  margin: 9px -12px 10px;
+  background: url(hangar.webp) center var(--pos) / 100% 500%;
+  aspect-ratio: 3.4;
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  transform: scaleY(1.05);
+}
+#depot .hangar i {
+  position: absolute;
+  bottom: -18%;
+  left: 56%;
+  width: 22%;
+  aspect-ratio: 2;
+  background: radial-gradient(#ffffffe0, transparent 66%);
+  animation: steam 3.6s infinite ease-out;
+}
+#depot .hangar i:nth-child(2) {
+  animation-delay: -1.2s;
+  left: 72%;
+}
+#depot .hangar i:nth-child(3) {
+  animation-delay: -2.4s;
+  left: 45%;
+}
+#depot .hangar u {
+  position: absolute;
+  left: var(--lamp);
+  top: var(--height);
+  background: radial-gradient(#fff, #ffb45088 17%, transparent 67%);
+  width: 9%;
+  aspect-ratio: 1;
+}
+#depot.unveil .hangar {
+  animation: arrival 2s;
+}
+@keyframes steam {
+  from {
+    opacity: 0.62;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-48%, -140%) scale(2);
+  }
+}
+@keyframes arrival {
+  from {
+    clip-path: inset(0 50%);
+    filter: brightness(0.1);
+  }
+  60% {
+    filter: brightness(1.6);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+#depot .town {
+  aspect-ratio: 2.25;
+  background: url(town.webp) 0 0/200% 300%;
+  margin: 12px -12px;
+}
+#depot .part {
+  border-bottom: 1px solid #ffffff1e;
+  text-align: left;
+}
+#depot h2 {
+  font-size: clamp(16px, 4vw, 22px);
+  margin: 5px 0;
+}
+#depot small {
+  display: block;
+  color: #adbdce;
+  font-size: 11px;
+  line-height: 1.6;
+}
+#depot p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+#depot .perk,
+#depot output,
+#depot b {
+  color: #8ce4cb;
+}
+#depot output {
+  display: block;
+  margin: 6px 0;
+  font-size: 12px;
+}
+#depot progress {
+  width: 95%;
+  accent-color: #efb965;
+  height: 9px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #depot * {
+    animation: none !important;
+  }
+}
+
+#depot .blueprint {
+  background: url(depot.webp) center var(--pos) / 100% 500%;
+  aspect-ratio: 7.6;
+  margin: 14px 0;
+}
+#depot .hangar u {
+  animation: lit 3s ease-in-out infinite alternate;
+}
+@keyframes lit {
+  from {
+    opacity: 0.56;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#depot .cab-preview {
+  background: url(../arcade/cinema/train.webp) center 42% / cover;
+  position: relative;
+  width: 54%;
+  margin: 8px auto;
+  aspect-ratio: 1;
+}
+#depot .cab-preview i {
+  position: absolute;
+  inset: 0;
+  background: url(cabs.webp) var(--cx) var(--cy) / 200% 230%;
+}
+#depot .cab-preview i.mika {
+  background: url(../arcade/cinema/cab.webp) center top/100% 121%;
+}

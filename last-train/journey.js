@@ -332,6 +332,9 @@ window.Journey = (() => {
     complete,
     open,
     init,
+    get saved() {
+      return state.rescued;
+    },
     get engine() {
       return state.engine;
     },
