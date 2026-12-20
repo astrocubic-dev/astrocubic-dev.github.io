@@ -1,5 +1,5 @@
-const key = "last-train-arc-v20",
-  files = ["./cab.js?v=20", "../arcade/growth.js?v=18", "./journey.js?v=16", "./journey.css?v=20",
+const key = "last-train-arc-v21",
+  files = ["./cab.js?v=21", "../arcade/growth.js?v=18", "./journey.js?v=16", "./journey.css?v=20",
     "./",
     "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=20", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",

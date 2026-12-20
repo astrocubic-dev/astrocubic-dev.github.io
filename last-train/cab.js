@@ -426,6 +426,15 @@ window.TrainView = (() => {
   let lastRun, lastTick, tickStart;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Pure functions of the run clock. Never consume the simulation's random stream.
+  // Downsample the actual scene (including its signals) through the wet film.
+  const fog = document.createElement("canvas");
+  fog.width = 56;
+  fog.height = 68;
+  const film = fog.getContext("2d");
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const left = -2.36,
+    span = 1.58,
+    period = 3.6;
   function glass(c, w, h, time, seed) {
     const n = String(seed).charCodeAt(0) || 1;
     const rand = (i) => {
@@ -433,98 +442,265 @@ window.TrainView = (() => {
       return v - Math.floor(v);
     };
     const cycle = time % 24;
-    const rain = Math.max(0, Math.min(1, 8 - cycle, cycle + 0.15));
-    const snow = Math.max(0, Math.min(1, cycle - 7, 16 - cycle));
+    const rain = clamp01(Math.min(8 - cycle, cycle + 0.15));
+    const snow = clamp01(Math.min(cycle - 7, 16 - cycle));
     const wet = Math.max(rain, snow);
-    const stage = time % 3.6;
-    const wipe = Math.min(1, Math.max(0, (stage - 2.15) / 1.27));
-    const f = (1 - Math.cos(2 * Math.PI * wipe)) * 0.5;
-    const angle = -2.36 + f * 1.58;
-    const radius = Math.hypot(w * 0.33, h * 0.49);
+    const pass = Math.floor(time / period),
+      stage = time - pass * period;
+    const dirty = pass % 2 === 0;
+    const ox = w * 0.5,
+      oy = h * 0.687,
+      R = Math.hypot(w * 0.33, h * 0.49);
+    const moving = !reduced.matches && (wet > 0 || dirty);
+    const phase = moving ? clamp01((stage - 2.15) / 1.27) : 0;
+    const angle = left + span * (1 - Math.cos(2 * Math.PI * phase)) * 0.5;
     c.save();
-    c.fillStyle = "rgba(184,215,234," + (0.04 + wet * 0.12) + ")";
+    c.fillStyle = "rgba(184,215,234," + (0.04 + wet * 0.09) + ")";
     c.fillRect(0, 0, w, h * 0.76);
     if (!reduced.matches) {
-      for (let i = 0; i < 108 && wet > 0; i++) {
-        const p =
-          (rand(i) +
-            time * (rain * 1.45 + snow * 0.39) * (0.45 + rand(i + 320))) %
-          1;
-        const X = w * (0.5 + (rand(i + 180) - 0.5) * (1 + p * 0.6) - p * 0.1);
-        const Y = h * (0.08 + p * 0.7);
-        c.fillStyle = "rgba(239,249,255," + (0.26 + rand(i) * 0.6) * wet + ")";
+      // Flakes expand away from the vanishing point. Wind, fall and approach
+      // use independent clocks so changing precipitation never teleports them.
+      for (let i = 0; i < 110 && rain > 0; i++) {
+        const p = (rand(i) + time * (1 + rand(i + 320))) % 1;
+        c.globalAlpha = rain * (0.18 + 0.56 * rand(i + 6));
+        c.fillStyle = "#d0eaff";
         c.beginPath();
-        if (snow > rain)
-          c.arc(X + w * 0.025 * Math.sin(i + time * 3), Y, 1 + p * 1.4, 0, 7);
-        else c.ellipse(X, Y, 0.55, h * (0.008 + 0.022 * p), 0.25, 0, 7);
-        c.fill();
-      }
-      // Mask the swept sector, with water rebuilding after each pass.
-      c.save();
-      if (stage < 0.95 || wipe > 0) {
-        c.beginPath();
-        c.rect(0, 0, w, h);
-        c.moveTo(w * 0.5, h * 0.687);
-        c.arc(
-          w * 0.5,
-          h * 0.687,
-          radius,
-          -2.36,
-          wipe > 0 && wipe < 0.5 ? angle : -0.78,
+        c.ellipse(
+          w * (rand(i + 180) * 1.2 - p * 0.2),
+          h * (0.08 + p * 0.66),
+          0.55,
+          h * (0.008 + 0.022 * p),
+          0.25,
+          0,
+          7,
         );
-        c.closePath();
-        c.clip("evenodd");
-      }
-      c.globalAlpha = wet;
-      for (let i = 0; i < 150 && wet > 0; i++) {
-        const X = w * rand(i + 23),
-          Y = h * ((rand(i + 37) + time * 0.014 * (1 + rand(i))) % 0.76);
-        const r = 0.7 + rand(i) * 2.5;
-        c.beginPath();
-        c.ellipse(X, Y, r, r * (1 + rain * 0.6), 0, 0, 7);
-        c.fillStyle = rain > snow ? "#06203b61" : "#ecf6ffb3";
         c.fill();
-        c.strokeStyle = "#dffaffaf";
-        c.lineWidth = 0.7;
+      }
+      for (let i = 0; i < 290 && snow > 0; i++) {
+        const p = (rand(i + 810) + time * (0.32 + rand(i + 360) * 0.58)) % 1;
+        const z = 0.21 / (1.13 - p);
+        const spin = i + time * (1.7 + rand(i) * 2);
+        const X =
+          w *
+          (0.5 +
+            z *
+              ((rand(i + 180) - 0.5) * 2.25 +
+                0.09 * Math.sin(spin * 0.55) -
+                0.13));
+        const Y =
+          h *
+          (0.32 +
+            z *
+              ((rand(i + 410) - 0.58) * 1.45 +
+                p * 0.27 +
+                0.036 * Math.sin(spin)));
+        if (X < 0 || X > w || Y < 0 || Y > oy) continue;
+        const r = ((0.32 + z * (1.2 + rand(i + 320) * 4)) * w) / 370;
+        c.globalAlpha =
+          snow *
+          clamp01(p * 7) *
+          clamp01((1 - p) * 9) *
+          (0.46 + 0.5 * rand(i + 62));
+        c.fillStyle = i % 3 ? "#edf7ff" : "#accce5";
         c.beginPath();
-        c.arc(X, Y, r, 0.25, 2.3);
-        c.stroke();
+        c.ellipse(
+          X,
+          Y,
+          r * (0.56 + 0.27 * Math.cos(spin)),
+          r * 1.28,
+          Math.atan2(Y - h * 0.29, X - ox) + 1.57,
+          0,
+          7,
+        );
+        c.fill();
+        if (r > 1.35) {
+          c.globalAlpha *= 0.25;
+          c.beginPath();
+          c.arc(X, Y, r * 1.8, 0, 7);
+          c.fill();
+          c.beginPath();
+          c.ellipse(
+            X + r * Math.sin(spin),
+            Y + r * 0.5,
+            r * 0.66,
+            r * 0.86,
+            spin,
+            0,
+            7,
+          );
+          c.fill();
+        }
       }
       c.globalAlpha = 1;
-      if (stage > 1.31 && time % 7.2 < 3.6) {
-        const age = stage - 1.31;
-        const X = w * (0.5 + 0.095 * Math.sin(Math.floor(time / 7.2) * 4)),
-          Y = h * (0.337 + 0.031 * age);
-        c.globalAlpha = Math.min(
-          0.91,
-          age * 12,
-          Math.max(0, (2.95 - stage) * 4),
-        );
-        for (let i = 0; i < 52; i++) {
-          const r = rand(i + 73),
-            u = X + Math.cos(i) * w * 0.17 * r,
-            v = Y + Math.sin(i) * h * 0.12 * r;
-          const size = (1 - r) ** 2 * w * 0.043 + 0.6;
-          const mud = c.createRadialGradient(u, v, 0, u, v, size * 1.25);
-          mud.addColorStop(0, "#1d1410ef");
-          mud.addColorStop(0.7, "#402915da");
-          mud.addColorStop(1, "#a6824d25");
-          c.fillStyle = mud;
+      const returnAge = stage < 1.15 ? stage + period - 3.42 : stage - 3.42;
+      const fading = pass > 0 && stage < 1.15;
+      const wiping = phase > 0 && phase < 1;
+      if (wiping || phase === 1 || fading) {
+        const residue = fading ? pass % 2 === 1 || wet > 0 : moving;
+        if (residue) {
+          const end = phase > 0 && phase < 0.5 ? angle : left + span;
+          const opacity = clamp01(1 - Math.max(0, returnAge) / 1.2);
+          film.drawImage(c.canvas, 0, 0, fog.width, fog.height);
+          c.save();
           c.beginPath();
-          c.ellipse(u, v, size, size * (0.65 + age * 0.43), i, 0, 7);
+          c.moveTo(ox, oy);
+          c.arc(ox, oy, R, left, end);
+          c.closePath();
+          c.clip();
+          c.globalAlpha = opacity * (wiping ? 0.78 : 0.62);
+          c.drawImage(fog, 0, 0, w, c.canvas.height / c.getTransform().d);
+          c.globalAlpha = opacity * 0.24;
+          c.fillStyle = "#d1e1e0";
+          c.fillRect(0, 0, w, oy);
+          for (let i = 0; i < 96; i++) {
+            c.globalAlpha = opacity * (0.03 + 0.17 * rand(i + 98));
+            c.strokeStyle = i % 3 ? "#f5f8f2" : "#465961";
+            c.lineWidth = 0.4 + rand(i + 190) * 2.3;
+            const start = left + rand(i) * 0.82;
+            c.beginPath();
+            c.arc(
+              ox,
+              oy,
+              R * (0.2 + rand(i + 80) * 0.79),
+              start,
+              start + 0.3 + rand(i + 72),
+            );
+            c.stroke();
+          }
+          c.restore();
+        }
+      }
+      // For each deposit, solve when the outward blade first reaches it.
+      // The load rolls up along the blade, then thins on its return stroke.
+      function deposit(X, Y, r, kind, key, alpha) {
+        const d = Math.hypot(X - ox, Y - oy),
+          bearing = Math.atan2(Y - oy, X - ox);
+        const swept = d < R && bearing >= left && bearing <= left + span;
+        if (swept && pass > 0 && stage < 1.2)
+          alpha *= clamp01((stage - 0.12 - rand(key) * 0.85) * 3);
+        if (alpha <= 0.005) return;
+        if (swept && phase > 0 && (phase >= 0.5 || angle >= bearing)) {
+          const contact =
+            Math.acos(1 - (2 * (bearing - left)) / span) / (2 * Math.PI);
+          const drag = phase - contact;
+          const forward = phase < 0.5;
+          const dist = Math.min(R, d + drag * R * (0.04 + 0.13 * rand(key)));
+          const front =
+            angle + ((forward ? 1 : -1) * (4 + r * 0.54)) / Math.max(15, dist);
+          const from = forward
+            ? Math.max(bearing, angle - 0.48)
+            : Math.min(left + span, angle + 0.38);
+          const opacity =
+            alpha * (forward ? 1 : 0.46) * clamp01((1 - phase) * 6);
+          c.globalAlpha =
+            opacity * (kind === 2 ? 0.14 : kind === 3 ? 0.17 : 0.26);
+          c.strokeStyle =
+            kind === 3
+              ? "#715c34"
+              : kind === 2
+                ? "#f9f5dd"
+                : kind === 1
+                  ? "#d9eeff"
+                  : "#b2d9e9";
+          c.lineWidth = Math.max(0.6, r * (kind >= 2 ? 0.68 : 0.63));
+          c.beginPath();
+          c.arc(ox, oy, dist, from, angle, !forward);
+          c.stroke();
+          X = ox + dist * Math.cos(front);
+          Y = oy + dist * Math.sin(front);
+          alpha = opacity;
+          r *= forward ? 0.88 : 0.59;
+        }
+        c.globalAlpha = alpha;
+        if (kind === 0) {
+          c.beginPath();
+          c.ellipse(X, Y, r, r * 1.46, 0, 0, 7);
+          c.fillStyle = "#05223773";
           c.fill();
-          c.strokeStyle = "#ffdca15c";
+          c.strokeStyle = "#e2faffc2";
           c.lineWidth = 0.68;
           c.beginPath();
-          c.arc(u, v, size * 0.75, 3.9, 4.7);
+          c.arc(X, Y, r, 0.25, 2.3);
+          c.stroke();
+        } else {
+          c.fillStyle =
+            kind === 3
+              ? key % 2
+                ? "#443b23"
+                : "#716439"
+              : kind === 2
+                ? key % 3
+                  ? "#f5f1da"
+                  : "#d7d5c3"
+                : "#def2ff";
+          c.beginPath();
+          c.ellipse(X, Y, r, r * (0.54 + rand(key) * 0.84), key, 0, 7);
+          c.fill();
+          c.strokeStyle = kind === 1 ? "#d5eaff45" : "#ffffff88";
+          c.lineWidth = 0.65;
+          c.beginPath();
+          c.arc(X, Y, r * 0.74, 3.65, 4.86);
           c.stroke();
         }
       }
-      c.restore();
+      for (let i = 0; i < 174 && wet > 0; i++) {
+        const X = w * rand(i + 23),
+          Y = h * ((rand(i + 37) + time * 0.014 * (1 + rand(i))) % 0.76);
+        const r = 0.65 + rand(i) * 2.45;
+        const melt = (rand(i + 90) + time * 0.32) % 1;
+        const frost = snow > rain && melt < 0.63;
+        deposit(
+          X,
+          Y,
+          r * (frost ? 1.21 - melt : 1),
+          frost ? 1 : 0,
+          i,
+          wet * (frost ? 0.72 - melt * 0.65 : 0.71),
+        );
+        if (frost && r > 1.65) {
+          for (let j = 0; j < 4; j++) {
+            const u = i + j * 2.4;
+            deposit(
+              X + r * Math.sin(u),
+              Y + r * Math.cos(u),
+              r * 0.53,
+              1,
+              i + j,
+              wet * (0.52 - melt * 0.54),
+            );
+          }
+        }
+      }
+      if (dirty && stage > 1.31) {
+        const age = stage - 1.31;
+        const X = w * (0.5 + 0.095 * Math.sin(pass * 2)),
+          Y = h * (0.337 + 0.016 * age);
+        const impact = clamp01(age * 14);
+        for (let i = 0; i < 92; i++) {
+          const core = i >= 76;
+          const spread = rand(i + 73) ** 1.8 * (core ? 0.28 : 1);
+          const u = X + Math.cos(i) * w * 0.177 * spread * impact;
+          const v = Y + Math.sin(i) * h * 0.117 * spread * impact;
+          const size =
+            impact * (0.8 + w * (core ? 0.016 : 0.027) * (1 - spread) ** 2);
+          deposit(u, v, size, core ? 3 : 2, i, 0.93);
+          if (i % 11 === 0)
+            for (let k = 1; k <= 5; k++)
+              deposit(
+                u,
+                v + k * age * size * 0.64,
+                size * (k === 5 ? 0.37 : 0.26),
+                2,
+                i + k,
+                0.68,
+              );
+        }
+      }
     }
+    c.globalAlpha = 1;
     c.save();
-    c.translate(w * 0.5, h * 0.687);
-    c.rotate(reduced.matches || (!wet && time % 7.2 >= 3.6) ? -2.36 : angle);
+    c.translate(ox, oy);
+    c.rotate(angle);
     c.lineCap = "round";
     for (const [start, end, width, col] of [
       [0, 0.92, 5, "#080e14"],
@@ -532,8 +708,8 @@ window.TrainView = (() => {
       [0, 0.95, 1, "#97a0a5"],
     ]) {
       c.beginPath();
-      c.moveTo(radius * start, 0);
-      c.lineTo(radius * end, 0);
+      c.moveTo(R * start, 0);
+      c.lineTo(R * end, 0);
       c.lineWidth = width;
       c.strokeStyle = col;
       c.stroke();
