@@ -1,7 +1,7 @@
-const key = "last-train-arc-v16",
-  files = ["../arcade/growth.js?v=16", "./journey.js?v=16", "./journey.css?v=16",
+const key = "last-train-arc-v18",
+  files = ["../arcade/growth.js?v=18", "./journey.js?v=16", "./journey.css?v=16",
     "./",
-    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=16", "../arcade/worlds.webp", "../arcade/display.js?v=12",
+    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=18", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -11,8 +11,8 @@ const key = "last-train-arc-v16",
     "../arcade/style.css?v=7",
     "../arcade/art.js?v=7",
     "../arcade/rules.js?v=7",
-    "../arcade/lesson.js?v=7",
-    "../arcade/play.js?v=16",
+    "../arcade/lesson.js?v=18",
+    "../arcade/play.js?v=18",
   ];
 self.oninstall = (e) =>
   e.waitUntil(

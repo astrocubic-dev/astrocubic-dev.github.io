@@ -355,6 +355,14 @@ window.Display = (() => {
     hot = "#ff473d",
     white = "#fffeda";
   sprites.pilotLeft = sprites.pilotRight.map(row => [...row].reverse().join(""));
+  // Alternate planted and lifted boots without rotating the torso.
+  for(const key of ["pilot","pilotBack","pilotRight","pilotLeft"]){
+    const rows=sprites[key].slice();
+    rows[11]="...11.133...";
+    rows[12]="..113.......";
+    if(key==="pilotLeft")for(let i=11;i<13;i++)rows[i]=[...rows[i]].reverse().join("");
+    sprites[key+"Step"]=rows;
+  }
   function sprite(c, name, x, y, size, color, shade, rotation = 0) {
     const s = sprites[name],
       px = size / Math.max(s.length, s[0].length);
@@ -1070,7 +1078,7 @@ window.Display = (() => {
           dots(
             dark
               ? "#13433d"
-              : ["#156354", "#107462", "#116456", "#276957", "#178073"][light],
+              : ["#154139", "#14433b", "#103634", "#1b4440", "#123734"][light],
             x - dx * 0.47,
             y - dy * 0.47,
             4,
@@ -1106,7 +1114,7 @@ window.Display = (() => {
             );
         } else if (ch === "@" || ch === "e")
           icon(
-            ch === "e" ? "pilot" : ["pilotBack","pilotRight","pilot","pilotLeft"][cinema?.facing?.(el,run,tiles,cols) ?? 2],
+            ch === "e" ? "pilot" : ["pilotBack","pilotRight","pilot","pilotLeft"][cinema?.facing?.(el,run,tiles,cols) ?? 2] + (!reduced.matches && run?.steps%2 ? "Step" : ""),
             ch === "e" ? "#43808b" : mint, "#2489c6", 0, 1.36,
           );
         else if (ch === "X") icon("hunter", hot, "#700828", 0, 1.1);
@@ -1201,7 +1209,13 @@ window.Display = (() => {
     }
     for (let i = 0; i < tiles.length; i++) {
       const [ch, cl, alpha = 1] = tiles[i];
-      if (hush) c.globalAlpha = alpha;
+      if (hush) {
+        c.globalAlpha = alpha;
+        if(tiles[i][3]==="floor" || (demo && ch!=="#" && i>=cols && i<cols*(rows-1) && i%cols && i%cols!==cols-1)){
+          c.fillStyle="#c2ab78a6";
+          c.fillRect((i%cols)*dx,base+Math.floor(i/cols)*dy,dx+.2,dy+.2);
+        }
+      }
       tile(
         i,
         ((i % cols) + 0.5) * dx,

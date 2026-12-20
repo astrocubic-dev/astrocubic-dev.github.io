@@ -21,6 +21,7 @@ window.HushCinema = (() => {
         .catch(() => {});
     }
     try {
+      HushMotion.load();
       moon.src = "./moon.webp";
       ruins.src = "./ruins.webp";
       explorer.src = "./explorer.webp";
@@ -79,9 +80,9 @@ window.HushCinema = (() => {
  float ring=exp(-abs(pulse)*19.)+.42*exp(-abs(pulse+.46)*24.);
  float mist=.5+.23*sin(p.x*2.+time+sin(p.y*2.))+.24*sin(p.y*3.-time*.62+p.x);
  float ray=pow(.5+.5*cos(p.x*2.4+p.y*1.1+sin(time*.43)),5.);
- float luminance=(.25+.025*sin(time*5.))*exp(-d*d*.68)+wave.w*ring*.69;
+ float luminance=(.16+.012*sin(time*5.))*exp(-d*d*.68)+wave.w*ring*.42;
  vec3 rgb=vec3(.12,1.,.54)*luminance+vec3(.42,.67,.87)*(.08+ray*.085)*mist;
- rgb+=vec3(1.,.04,.01)*source.w*smoothstep(.24,.52,abs(p.x/space.x-.5))*(.2+.18*sin(time*10.));
+ rgb+=vec3(1.,.04,.01)*source.w*smoothstep(.24,.52,abs(p.x/space.x-.5))*(.17+.065*sin(time*5.));
  gl_FragColor=vec4(rgb,1.);
  }`,
     );
@@ -234,9 +235,9 @@ window.HushCinema = (() => {
     for (let i = 0; i < 625; i++) {
       const [ch, , a] = tiles[i],
         key = colors[ch];
-      if (!key && ch !== "#" && ch !== "·") continue;
+      if (!key && !tiles[i][3] && ch !== "·") continue;
       c.globalAlpha = key ? 1 : Math.max(0.23, a);
-      c.fillStyle = key || "#91c9c1";
+      c.fillStyle = key || (tiles[i][3] === "floor" ? "#e8d7b0" : "#225354");
       const r = key ? u * 0.55 : 0;
       c.fillRect(
         (i % 25) * u - r,
@@ -266,167 +267,208 @@ window.HushCinema = (() => {
       player = demo ? tiles.findIndex((v) => v[0] === "@") : run.p;
     const x = player % cols,
       y = Math.floor(player / cols);
-    const dx = demo ? w / cols : Math.min(w / 8.5, h / 7),
+    let dx = demo ? w / cols : Math.min(w / 8.5, h / 7),
       dy = demo ? h / (rows + 2) : dx * 0.94;
     const progress =
-      demo || reduced.matches ? 1 : clamp((now - view.since) / 87, 0, 1);
+      demo || reduced.matches
+        ? 1
+        : clamp((now - view.since) / (view.speed ? 96 : 142), 0, 1);
     const fx = demo ? x : view.fromX + (x - view.fromX) * progress,
       fy = demo ? y : view.fromY + (y - view.fromY) * progress;
+    view.lastX = fx;
+    view.lastY = fy;
     const ox = demo
       ? 0
       : clamp(w / 2 - (fx + 0.5) * dx, w - cols * dx - dx, dx);
     const oy = demo
       ? dy * 0.5
       : clamp(h * 0.55 - (fy + 0.5) * dy, h - rows * dy - dy * 1.55, dy * 1.55);
-    const px = ox + (fx + 0.5) * dx,
+    let px = ox + (fx + 0.5) * dx,
       py = oy + (fy + 0.5) * dy;
-    c.fillStyle = "#020b11";
-    c.fillRect(0, 0, w, h);
-    // Distant canopy is decorative and independent of unexplored geometry.
-    c.globalAlpha = 0.34;
-    c.drawImage(ruins, 515, 515, 504, 504, 0, 0, w, h);
-    c.globalAlpha = 1;
-    if (!demo && moon.naturalWidth && moon.complete) {
-      for (const right of [false, true]) {
-        const edge = right ? ox + cols * dx : ox;
-        if (right ? edge >= w : edge <= 0) continue;
+    const project = !demo && HushValley.draw(view, ruins, fx, fy, w, h, time);
+    if (project) {
+      c.clearRect(0, 0, w, h);
+      [px, py, dx] = project(fx, fy);
+      dy = dx * 0.69466;
+      py -= dx * 0.32;
+      if (!view.forest) {
+        view.el.style.background =
+          "linear-gradient(#02152596,#010916ac),url(./ruins.webp) 100% 100%/210% 215%";
+        view.forest = true;
+      }
+      for (let i = 0; i < tiles.length; i++) {
+        if (tiles[i][3] !== "floor") continue;
+        const [u, v, s] = project(i % cols, Math.floor(i / cols));
+        if (u < -s || u > w + s || v < -s || v > h + s) continue;
         c.save();
-        c.translate(edge, 0);
-        if (right) c.scale(-1, 1);
-        c.drawImage(moon, 0, 220, 102, 860, -dx, 0, dx, h);
-        c.globalCompositeOperation = "screen";
-        for (let n = 0; n < 55; n++) {
-          c.fillStyle = "rgba(149,225,255," + (0.07 + 0.09 * (n % 3)) + ")";
-          c.fillRect(
-            -dx * ((n * 0.719) % 1),
-            (n * 73 + time * (73 + (n % 8) * 14)) % h,
-            0.8,
-            2 + (n % 9),
-          );
-        }
+        c.translate(u, v);
+        c.transform(0.95, 0.215, -0.31, 0.66, 0, 0);
+        c.globalAlpha = tiles[i][2];
+        HushMotion.terrain(c, i, -s * 0.5, -s * 0.5, s, s, time);
         c.restore();
       }
-    }
-    const visible = [];
-    for (let j = Math.floor(-oy / dy) - 1; j <= (h - oy) / dy + 1; j++) {
-      for (let i = Math.floor(-ox / dx) - 1; i <= (w - ox) / dx + 1; i++) {
-        const pos = j * cols + i,
-          left = ox + i * dx,
-          top = oy + j * dy;
-        const outside = i < 0 || j < 0 || j >= rows || i >= cols;
-        if (outside && (i < 0 || i >= cols)) continue;
-        const [ch, cl, a = 1] = outside ? ["", "", 0.67] : tiles[pos];
-        const wall = ch === "#",
-          memory = ch === "·";
-        const seed = Math.abs(i * 137 + j * 59);
-        const sx = 8 + (seed % 330),
-          sy = 8 + ((seed * 17) % 330);
-        const revealed =
-          demo ||
-          (!outside &&
-            (run.seen[pos] >= run.t || Arcade.near(player, pos) < 2));
-        c.globalAlpha = outside
-          ? 0.61
-          : revealed
-            ? 0.31 + 0.67 * a
-            : memory
-              ? 0.18
-              : 0.025;
-        const tx = outside ? 512 : 0;
-        c.drawImage(
-          ruins,
-          tx + sx,
-          (outside ? 512 : 0) + sy,
-          160,
-          160,
-          left,
-          top,
-          dx + 1,
-          dy + 1,
-        );
-        if (wall || memory)
-          visible.push({
-            left,
-            top,
-            sx,
-            sy,
-            a: memory ? 0.23 : a,
-            cl,
-            below: tiles[pos + cols]?.[0] === "#",
-          });
-        else if (revealed && !outside) {
-          c.fillStyle = "#628aba38";
-          c.fillRect(left, top, dx, dy);
+    } else {
+      c.fillStyle = "#020b11";
+      c.fillRect(0, 0, w, h);
+      // Distant canopy is decorative and independent of unexplored geometry.
+      c.globalAlpha = 0.16;
+      c.drawImage(ruins, 515, 515, 504, 504, 0, 0, w, h);
+      c.globalAlpha = 1;
+      if (!demo && moon.naturalWidth && moon.complete) {
+        for (const right of [false, true]) {
+          const edge = right ? ox + cols * dx : ox;
+          if (right ? edge >= w : edge <= 0) continue;
+          c.save();
+          c.translate(edge, 0);
+          if (right) c.scale(-1, 1);
+          c.drawImage(moon, 0, 220, 102, 860, -dx, 0, dx, h);
+          c.globalCompositeOperation = "screen";
+          for (let n = 0; n < 55; n++) {
+            c.fillStyle = "rgba(149,225,255," + (0.07 + 0.09 * (n % 3)) + ")";
+            c.fillRect(
+              -dx * ((n * 0.719) % 1),
+              (n * 73 + time * (73 + (n % 8) * 14)) % h,
+              0.8,
+              2 + (n % 9),
+            );
+          }
+          c.restore();
         }
-        c.globalAlpha = 1;
       }
-    }
-    for (const { left, top, sx, sy, a, cl, below } of visible) {
-      const rise = dy * 0.45;
-      c.globalAlpha = Math.sqrt(a) * (cl === "i" ? 0.78 : 1);
-      c.fillStyle = "#000a";
-      c.fillRect(left - 1, top - rise, dx + 2, dy + rise + 4);
-      c.drawImage(
-        ruins,
-        sx,
-        512 + sy,
-        160,
-        130,
-        left,
-        top + dy - rise,
-        dx + 1,
-        rise + 1,
-      );
-      c.fillStyle = "#00081264";
-      c.fillRect(left, top + dy - rise, dx + 1, rise);
-      c.drawImage(
-        ruins,
-        512 + sx,
-        sy,
-        160,
-        160,
-        left,
-        top - rise,
-        dx + 1,
-        dy + 1,
-      );
-      c.fillStyle = "#88b84336";
-      c.fillRect(left, top - rise, dx, dy);
-      if (!below) {
-        c.fillStyle = "#02090b6b";
-        c.fillRect(left, top + dy - rise, dx, 2);
-        c.fillStyle = "#03100d99";
-        c.fillRect(left, top + dy - rise + 2, 1, rise - 2);
-        c.fillStyle = "#caffb9a8";
-        c.fillRect(left, top + dy - rise - 1, dx, 1.25);
-        const shade = c.createLinearGradient(
-          0,
-          top + dy - 2,
-          0,
-          top + dy + dy * 0.27,
-        );
-        shade.addColorStop(0, "#000810c9");
-        shade.addColorStop(1, "#00081000");
-        c.fillStyle = shade;
-        c.fillRect(left, top + dy - 2, dx, dy * 0.28);
+      // Keep the footprint exact. Only a visible floor can define a wall edge.
+      const floors = (i) =>
+        demo
+          ? tiles[i] &&
+            tiles[i][0] !== "#" &&
+            i % cols > 0 &&
+            i % cols < cols - 1 &&
+            i >= cols &&
+            i < cols * (rows - 1)
+          : tiles[i]?.[3] === "floor";
+      for (let j = Math.floor(-oy / dy) - 1; j <= (h - oy) / dy + 1; j++) {
+        for (let i = 0; i < cols; i++) {
+          const pos = j * cols + i,
+            left = ox + i * dx,
+            top = oy + j * dy;
+          if (left > w || left + dx < 0 || j < 0 || j >= rows) continue;
+          const [ch, , a = 1, type] = tiles[pos];
+          const floor = floors(pos),
+            memory = ch === "·";
+          if (!floor && type !== "wall" && ch !== "#" && !memory) continue;
+          const seed = i * 137 + j * 59,
+            sx = 8 + (seed % 330),
+            sy = 8 + ((seed * 17) % 330);
+          const u = i > 0 && floors(pos - 1),
+            r = i + 1 < cols && floors(pos + 1);
+          const above = floors(pos - cols),
+            below = floors(pos + cols);
+          c.save();
+          c.translate(left, top);
+          c.globalAlpha = memory ? 0.19 : Math.pow(a, 0.74);
+          if (floor) {
+            // Joined flagstones read as a continuous walkable ribbon.
+            c.fillStyle = "#918978";
+            c.fillRect(0, 0, dx + 0.7, dy + 0.7);
+            c.save();
+            c.globalAlpha *= 0.49;
+            c.drawImage(ruins, sx, sy, 155, 155, 0, 0, dx + 0.5, dy + 0.5);
+            c.restore();
+            c.fillStyle = ["#f3d4a229", "#ead6b828", "#e6d9c026"][seed % 3];
+            c.fillRect(0, 0, dx, dy);
+            c.fillStyle = "#e8dcc926";
+            c.fillRect(1, 1, dx * 0.94, 1);
+            if (seed % 5 === 1) {
+              c.strokeStyle = "#18272a47";
+              c.lineWidth = 0.75;
+              c.beginPath();
+              c.moveTo(dx * 0.19, 0);
+              c.lineTo(dx * 0.31, dy * 0.21);
+              c.lineTo(dx * 0.25, dy * 0.27);
+              c.lineTo(dx * 0.41, dy * 0.42);
+              c.stroke();
+            }
+            c.fillStyle = "#14151f39";
+            c.fillRect(0, dy - 1, dx, 1);
+            c.fillStyle = "#f9e7b628";
+            c.fillRect(0, 0, dx, 1);
+            if (!demo) HushMotion.terrain(c, pos, 0, 0, dx, dy, time);
+            c.fillStyle = "#0c121c53";
+            if (!u) c.fillRect(0, 0, dx * 0.075, dy);
+            if (!r) c.fillRect(dx * 0.925, 0, dx * 0.075, dy);
+            if (!above) c.fillRect(0, 0, dx, dy * 0.11);
+            if (!below) c.fillRect(0, dy * 0.93, dx, dy * 0.07);
+          } else {
+            const rise = below ? dy * 0.34 : 0,
+              lip = dy - rise;
+            c.drawImage(ruins, 512 + sx, sy, 160, 160, 0, 0, dx + 1, lip + 1);
+            c.fillStyle = "#02151daa";
+            c.fillRect(0, 0, dx + 1, lip + 1);
+            if (below) {
+              c.drawImage(ruins, sx, 512 + sy, 160, 96, 0, lip, dx + 1, rise);
+              c.fillStyle = "#000714a8";
+              c.fillRect(0, lip, dx + 1, rise);
+              c.fillStyle = "#01050be0";
+              c.fillRect(0, dy - 2, dx, 2);
+            }
+            c.fillStyle = memory ? "#719595" : "#52887c";
+            const rim = Math.max(1, dx * 0.046);
+            if (u) c.fillRect(0, 0, rim, lip);
+            if (r) c.fillRect(dx - rim, 0, rim, lip);
+            if (above) c.fillRect(0, 0, dx, rim);
+            if (below) {
+              c.fillStyle = "#79b099";
+              c.fillRect(0, lip - rim, dx, rim);
+              c.fillStyle = "#193d32";
+              c.fillRect(dx * 0.42, lip, dx * 0.05, rise);
+            }
+          }
+          c.restore();
+        }
       }
+      c.globalAlpha = 1;
     }
-    c.globalAlpha = 1;
     const shadow = c.createRadialGradient(px, py, dx * 0.4, px, py, dx * 7);
     shadow.addColorStop(0, "#00121100");
     shadow.addColorStop(1, "#01091699");
     c.fillStyle = shadow;
     c.fillRect(0, 0, w, h);
-    halo(c, px, py, dx * 2.3, "#15ff81", 0.38);
+    halo(
+      c,
+      px,
+      py,
+      dx * 2.1,
+      "#15ff81",
+      view.death ? Math.max(0, 0.26 - (now - view.death) / 1500) : 0.16,
+    );
     for (let i = 0; i < tiles.length; i++) {
       const [ch, , alpha = 1] = tiles[i];
       if (!colors[ch] || ch === "@") continue;
-      const cx = ox + ((i % cols) + 0.5) * dx,
-        cy = oy + (Math.floor(i / cols) + 0.5) * dy;
+      const [cx, cy, local] = project
+        ? project(i % cols, Math.floor(i / cols), ch === "k" ? 0.32 : 0.19)
+        : [
+            ox + ((i % cols) + 0.5) * dx,
+            oy + (Math.floor(i / cols) + 0.5) * dy,
+            dx,
+          ];
       if (cx < -dx || cx > w + dx || cy < -dy || cy > h + dy) continue;
-      sprite(c, ch, cx, cy, dx, alpha * (ch === "e" ? 0.48 : 1), time);
+      if (
+        ch === "X" &&
+        HushMotion.hunter(view, cx, cy, local, alpha, now, project)
+      )
+        continue;
+      sprite(c, ch, cx, cy, local, alpha * (ch === "e" ? 0.48 : 1), time);
     }
-    if (player >= 0) sprite(c, "@", px, py, dx, 1, time, view.dir);
+    if (!demo)
+      HushMotion.ripple(
+        view,
+        project ? project(x, y)[0] : ox + (x + 0.5) * dx,
+        project ? project(x, y)[1] : oy + (y + 0.56) * dy,
+        dx,
+        now,
+      );
+    const lamp =
+      player >= 0 && HushMotion.traveler(view, px, py, dx, now, halo);
+    if (player >= 0 && !lamp) sprite(c, "@", px, py, dx, 1, time, view.dir);
     if (demo) {
       c.fillStyle = "#031014ed";
       c.fillRect(0, h - dy * 1.5, w, dy * 1.5);
@@ -441,16 +483,20 @@ window.HushCinema = (() => {
       : 99;
     const r = elapsed * 0.76,
       alpha = reduced.matches ? 0 : Math.max(0, 1 - r / (effect?.r || 7));
-    const ax = ox + ((effect?.x ?? x) + 0.5) * dx,
-      ay = oy + ((effect?.y ?? y) + 0.5) * dy;
+    const [ax, ay] = project
+      ? project(effect?.x ?? x, effect?.y ?? y)
+      : [
+          ox + ((effect?.x ?? x) + 0.5) * dx,
+          oy + ((effect?.y ?? y) + 0.5) * dy,
+        ];
     if (
       !light?.paint(
         w,
         h,
         dx,
         dy,
-        px,
-        py,
+        lamp?.[0] ?? px,
+        lamp?.[1] ?? py,
         time,
         run.danger < 6 && !reduced.matches ? 1 : 0,
         ax,
@@ -505,13 +551,15 @@ window.HushCinema = (() => {
       };
     }
     const v = current;
+    v.dir = facing(el, run, tiles, cols);
+    HushMotion.update(v, run, now);
     if (run && v.player !== run.p) {
-      v.fromX = v.player % cols;
-      v.fromY = Math.floor(v.player / cols);
+      v.fromX = v.lastX ?? v.player % cols;
+      v.fromY = v.lastY ?? Math.floor(v.player / cols);
       v.player = run.p;
       v.since = now;
     }
-    v.dir = facing(el, run, tiles, cols);
+
     Object.assign(v, { tiles, cols, rows, run, effect, tick: now });
     paint(v, now);
     if (!run || v.pending || reduced.matches) return;
@@ -520,14 +568,15 @@ window.HushCinema = (() => {
         current !== v ||
         !el.isConnected ||
         document.hidden ||
-        run.done ||
+        (run.done && !(t - v.death < 480)) ||
         document.querySelector("dialog[open]") ||
         reduced.matches
       ) {
         v.pending = false;
         return;
       }
-      if (t - v.last > 32) v.slow = (v.slow || 0) + 1;
+      v.slow = clamp((v.slow || 0) + (t - v.check > 27 ? 2 : -0.25), 0, 20);
+      v.check = t;
       if (t - v.last >= (v.slow > 8 ? 30 : 15)) {
         paint(v, t);
         v.last = t;

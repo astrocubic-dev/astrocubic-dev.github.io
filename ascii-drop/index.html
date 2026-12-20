@@ -239,6 +239,7 @@
           <span class="go">[ START &gt; ]</span>
         </button>
         <button id="guide-open" type="button">HOW TO PLAY</button>
+        <small id="drop-reason" hidden style="color:#ffe4b1;font:13px/1.5 system-ui"></small>
         <button id="copy-run" type="button" hidden>COPY CHALLENGE</button>
         <button id="exit-action" type="button" hidden>EXIT</button>
       </div>
@@ -308,6 +309,8 @@
   <form method="dialog"><button autofocus>CLOSE</button></form>
   <h2 id="guide-title">HOW TO PLAY</h2>
   <button id="language" type="button"></button>
+  <pre id="drop-pad" style="touch-action:none;cursor:pointer;color:#85fddf;text-align:center;background:#050e24;padding:12px;font:16px/1.25 monospace"></pre>
+  <div id="drop-tip" role="status" style="color:#ffd790;text-align:center"></div>
   <article lang="ko">
     <h3>블록을 쌓아 가로줄을 완성하세요</h3>
     <p>빈칸 없이 채운 줄은 사라집니다. 점선은 블록이 떨어질 자리입니다. 새 블록이 들어올 공간이 없으면 경기가 끝납니다.</p>
@@ -346,11 +349,11 @@
 <button id="launch">START DAILY</button><button id="back">BACK</button>
 </dialog>
 <script src="./orbit.js?v=17"></script>
-<script src="../arcade/cinema/game.js?v=12"></script>
+<script src="../arcade/cinema/game.js?v=18"></script>
 <script src="../arcade/display.js?v=12"></script>
 <script>Display.mount(document.querySelector('h1'))</script>
 <script src="./sky.js?v=23"></script>
-<script src="../arcade/growth.js?v=16"></script>
+<script src="../arcade/growth.js?v=18"></script>
     <script src="./records.js?v=20"></script>
 <script>
   "use strict";
@@ -430,13 +433,36 @@
   const guide = document.querySelector("#guide");
   const guideOpen = document.querySelector("#guide-open");
   const language = document.querySelector("#language");
+  const pad=guide.querySelector('#drop-pad'),tip=guide.querySelector('#drop-tip');
+  let rehearsal=0,press;
+  function practiceDrop(){
+    const ko=!guide.querySelector('[lang="ko"]').hidden;
+    const prompts=ko?["→ 밀어서 이동","↑ 밀어서 회전","↓ 밀어서 내리기","✓ 한 줄 완성 · 다시 하려면 밀어 보세요"]:["Swipe → to move","Swipe ↑ to rotate","Swipe ↓ to drop","✓ Line cleared · Swipe to repeat"];
+    const grid=Array.from({length:6},()=>Array(10).fill("·"));
+    if(rehearsal<3){
+      grid[5]=Array(10).fill("▪");grid[5][7]="·";
+      for(let j=0;j<4;j++)grid[rehearsal===2?1+j:1][rehearsal===2?7:1+3*rehearsal+j]="◆";
+    }else for(let y=3;y<6;y++)grid[y][7]="◆";
+    pad.textContent=grid.map(row=>row.join(" ")).join("\n");tip.textContent=prompts[rehearsal];
+  }
+  pad.onpointerdown=e=>{if(e.isPrimary){pad.setPointerCapture(e.pointerId);press=[e.clientX,e.clientY]}};
+  pad.onpointercancel=()=>press=null;
+  pad.onpointerup=e=>{
+    if(!press||!e.isPrimary)return;
+    const dx=e.clientX-press[0],dy=e.clientY-press[1];press=null;
+    if(rehearsal===3)rehearsal=0;
+    const input=Math.abs(dx)>Math.abs(dy)?(dx>17?"R":""):(dy>17?"D":dy< -17?"U":"");
+    if(input==="RUD"[rehearsal]){rehearsal++;if(rehearsal===3)Growth.stage("trained")}
+    practiceDrop();
+  };
   function setGuideLanguage(korean) {
     guide.querySelector('[lang="ko"]').hidden = !korean;
     guide.querySelector('[lang="en"]').hidden = korean;
+    practiceDrop();
     language.textContent = korean ? "ENGLISH" : "KOREAN";
     guide.scrollTop = 0;
   }
-  setGuideLanguage(false);
+  setGuideLanguage(navigator.language.startsWith("ko"));
   language.onclick = () => setGuideLanguage(guide.querySelector('[lang="ko"]').hidden);
   guideOpen.onclick = () => {
     guide.showModal();
@@ -667,6 +693,8 @@
     if (mode !== "playing") return;
     Growth.send("finish");
     result = message;
+    const ko=navigator.language.startsWith('ko');
+    document.querySelector('#drop-reason').textContent=message==="YOU WIN"?(ko?"상대 보드가 가득 찼어요":"Rival topped out"):message==="TIME UP"?(ko?"90초 종료 · 보너스 정산":"90 seconds · Bonus banked"):(ko?"천장에 닿았어요 · 빈 가로줄을 채워 보세요":"Stack too high · Clear a full row");
     if (ai) {
       if (message === "YOU WIN") record.wins++;
       if (message === "AI WINS") record.losses++;
@@ -809,6 +837,13 @@
   briefing.querySelector('#launch').onclick=launch;
   briefing.querySelector('#back').onclick=()=>briefing.close();
   function lock() {
+    if(document.documentElement.dataset.graphics==="cinema"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const piece=active;
+      for(const cell of piece.shape){
+        const tile=cells[(piece.y+cell.y-hiddenRows)*width+piece.x+cell.x];
+        if(tile)tile.animate([{transform:"translateY(-2px)"},{transform:"translateY(1px)"},{transform:"none"}],{duration:112,easing:"ease-out"});
+      }
+    }
     const cleared = place(board, active);
     streak = cleared ? streak + 1 : 0;
     if (streak > 1) tone(440 * 2 ** (Math.min(streak,8)/12), .22, .12, "sine");
@@ -1115,6 +1150,7 @@
       [293.66, 220, 146.83].forEach((note, index) => tone(note, 0.22, 0.1, "triangle", index * 0.12));
     }
     overlay.hidden = mode === "playing";
+    document.querySelector("#drop-reason").hidden = mode !== "over";
     duelAction.hidden = mode === "paused" || mode === "playing";
     document.querySelector("#copy-run").hidden = mode !== "over";
     exitAction.hidden = mode !== "paused" && mode !== "over";
@@ -1255,6 +1291,7 @@
   };
   exitAction.addEventListener("click", () => {
     if (mode !== "paused" && mode !== "over") return;
+    if(mode==="paused") Growth.stage("exit");
     matchId = null;
     echo = false;
 

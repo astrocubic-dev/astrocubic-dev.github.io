@@ -1,7 +1,7 @@
-const key = "arcade-arc-v16",
+const key = "arcade-arc-v18",
   files = [
     "./",
-    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=12", "../arcade/worlds.webp", "../arcade/display.js?v=12",
+    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=18", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -11,8 +11,8 @@ const key = "arcade-arc-v16",
     "../arcade/style.css?v=7",
     "../arcade/art.js?v=7",
     "../arcade/rules.js?v=7",
-    "../arcade/lesson.js?v=7",
-    "../arcade/play.js?v=16",
+    "../arcade/lesson.js?v=18",
+    "../arcade/play.js?v=18",
   ];
 self.oninstall = (e) =>
   e.waitUntil(

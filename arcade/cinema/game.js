@@ -46,7 +46,7 @@ window.ArcadeCinema = (() => {
     if (!enabled() || reduced.matches) return;
     const box = board.getBoundingClientRect();
     for (const row of rows)
-      for (let n = 0; n < 24; n++) {
+      for (let n = 0; n < 16; n++) {
         const el = document.createElement("i"),
           size = 4 + Math.random() * 9;
         el.className = "cinema-shard";
@@ -62,12 +62,12 @@ window.ArcadeCinema = (() => {
           "px;height:" +
           size * 1.45 +
           "px;left:" +
-          (box.left + (box.width * (n + 0.5)) / 24) +
+          (box.left + (box.width * (n + 0.5)) / 16) +
           "px;top:" +
           (box.top + (box.height * (row + 0.5)) / 20) +
           "px";
         document.body.append(el);
-        const x = (Math.random() - 0.5) * 160,
+        const x = (Math.random() - 0.5) * 115,
           y = 20 + Math.random() * 78;
         el.animate(
           [
@@ -380,6 +380,32 @@ window.ArcadeCinema = (() => {
         c.lineTo(s * 0.43, -s * 1.7);
         c.fill();
       }
+      // Axles and coupling follow the actual coach centres, including corners.
+      if (k) line(c, 0, 0, 0, -Math.hypot(X - x, Y - y), "#ba9e79", s * 0.075);
+      for (const sign of [-1, 1])
+        for (const r of [-0.31, 0, 0.31]) {
+          const offset = reduced.matches
+            ? 0
+            : Math.sin((a.t / 10 + t) * 6 + r) * 0.026;
+          line(
+            c,
+            s * 0.148 * sign,
+            (r - 0.08) * s,
+            s * 0.148 * sign,
+            (r + 0.08) * s,
+            "#241c1c",
+            s * 0.062,
+          );
+          line(
+            c,
+            s * 0.172 * sign,
+            (r + offset) * s,
+            s * 0.177 * sign,
+            (r + offset + 0.045) * s,
+            "#d4b486",
+            s * 0.028,
+          );
+        }
       if (stock.naturalWidth) {
         c.shadowBlur = 12;
         c.shadowColor = "#000";
@@ -485,14 +511,30 @@ window.ArcadeCinema = (() => {
     ];
     const color = (id) => (id === side + 1 ? ice : rose);
     const t = reduced.matches ? 0 : now * 0.001;
+    if (!v.lastLand || v.lastRun !== a) {
+      v.lastRun = a;
+      v.lastLand = a.land.slice();
+      v.claims = new Map();
+    }
     for (let i = 0; i < 625; i++) {
       const id = a.land[i];
+      if (v.lastLand[i] !== id) {
+        v.lastLand[i] = id;
+        if (!reduced.matches) v.claims.set(i, now);
+      }
       if (!id) continue;
       const x = (i % 25) * dx,
         y = Math.floor(i / 25) * dy,
         col = color(id);
       c.fillStyle = col + ["53", "69", "48", "57"][(i * 13) % 4];
       c.fillRect(x, y, dx + 0.4, dy + 0.4);
+      if (v.claims.has(i)) {
+        const age = (now - v.claims.get(i)) / 480;
+        if (age < 1) {
+          c.fillStyle = col + "55";
+          c.fillRect(x, y, dx, dy * (1 - age));
+        } else v.claims.delete(i);
+      }
       c.strokeStyle = col + "60";
       c.lineWidth = 0.65;
       c.strokeRect(x + 1, y + 1, dx - 2, dy - 2);
@@ -541,6 +583,19 @@ window.ArcadeCinema = (() => {
         burst(c, x, y, (a.t + 62 - p.cooldown) / 8, col, s * 1.3);
       c.translate(x, y);
       c.rotate((p.d * Math.PI) / 2);
+      if (!reduced.matches) {
+        for (let k = 0; k < 6; k++) {
+          const f = (t * 2.2 + k / 6) % 1;
+          halo(
+            c,
+            Math.sin(k * 41) * s * f * 0.28,
+            s * (0.77 + f * 1.32),
+            s * (0.21 - 0.12 * f),
+            col,
+            0.63 * (1 - f),
+          );
+        }
+      }
       halo(c, 0, s * 0.8, s * 1.4, col, 0.7);
       line(c, 0, s * 0.6, 0, s * (1.5 + 0.24 * Math.sin(t * 19)), col, 3);
       icon(c, id === side ? 2 : 3, 0, 0, 0, s * 2.1, s * 2.18, col);

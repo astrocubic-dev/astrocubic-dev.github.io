@@ -1,10 +1,12 @@
-const key = "hush-arc-v17",
-  files = ["../arcade/growth.js?v=16",
+const key = "hush-arc-v18",
+  files = ["../arcade/growth.js?v=18",
     "./",
-    "./cinema.js?v=17",
+    "./valley.js?v=18",
+    "./hands.js?v=18", "./motion.js?v=18",
+    "./cinema.js?v=18",
     "./cinema.css?v=11",
     "../arcade/worlds.webp",
-    "../arcade/display.js?v=17",
+    "../arcade/display.js?v=18",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -14,8 +16,8 @@ const key = "hush-arc-v17",
     "../arcade/style.css?v=7",
     "../arcade/art.js?v=7",
     "../arcade/rules.js?v=7",
-    "../arcade/lesson.js?v=7",
-    "../arcade/play.js?v=16",
+    "../arcade/lesson.js?v=18",
+    "../arcade/play.js?v=18",
   ];
 self.oninstall = (e) =>
   e.waitUntil(
@@ -25,7 +27,7 @@ self.oninstall = (e) =>
       .then(() => self.skipWaiting()),
   );
 self.onactivate = (e) => e.waitUntil(clients.claim());
-const artFiles = ["explorer.webp", "actors.webp", "ruins.webp", "moon.webp"];
+const artFiles = ["stride0.webp","stride1.webp","stride2.webp","stride3.webp","explorer.webp", "actors.webp", "ruins.webp", "moon.webp"];
 self.onmessage = (e) => {
   if (e.data === "cache-cinema")
     e.waitUntil(

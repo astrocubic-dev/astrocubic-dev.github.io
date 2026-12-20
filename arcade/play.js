@@ -55,9 +55,9 @@ async function login() {
     auth = (async () => {
       const { createClient } =
         await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm");
-      const client = rpcClient = createClient(base, key, {
+      const client = (rpcClient = createClient(base, key, {
         auth: { storageKey: "ascii-drop-auth-v1", detectSessionInUrl: false },
-      });
+      }));
       let result = await client.auth.getSession();
       if (!result.data.session) result = await client.auth.signInAnonymously();
       if (!result.data.session) throw Error("session");
@@ -95,6 +95,7 @@ const topbar =
   (index + 1) +
   "</span></header>";
 function home() {
+  if (active && index > 0) Growth.stage("exit");
   cancelGesture();
   serial++;
   active = false;
@@ -258,7 +259,9 @@ function field() {
     (train
       ? "TAP switch · ↑ skip · ↓ brake"
       : hush
-        ? "DRAG move · TAP pulse · HOLD scan"
+        ? korean
+          ? "밝은 길로 밀기 · 탭 탐색 · 길게 스캔"
+          : "DRAG path · TAP pulse · HOLD scan"
         : "SWIPE steer · TAP left / right to turn") +
     "</div>";
   render();
@@ -341,9 +344,12 @@ function render() {
     $("#hint").classList.toggle("warning", danger);
     $("#hint").textContent =
       (danger ? "X TAP " : "OK ") +
-      "^>v<"[document.documentElement.dataset.graphics === "cinema" && window.ArcadeCinema?.ready
-        ? (dirs[a.turn] - a.dir + 4) % 4
-        : dirs[a.turn]] +
+      "^>v<"[
+        document.documentElement.dataset.graphics === "cinema" &&
+        window.ArcadeCinema?.ready
+          ? (dirs[a.turn] - a.dir + 4) % 4
+          : dirs[a.turn]
+      ] +
       " " +
       (a.skip ? "SKIP" : "BANK") +
       " · BRAKE " +
@@ -414,19 +420,39 @@ function render() {
       if (
         a.danger < 6 &&
         (i % 25 === 0 || i % 25 === 24) &&
-        Math.random() < 0.4
+        (i + Math.floor(a.t / 6)) % 4 === 0
       ) {
         c = "!";
         cl = "em";
       }
-      const distance = Math.hypot(i % 25 - a.p % 25, Math.floor(i / 25) - Math.floor(a.p / 25));
+      const distance = Math.hypot(
+        (i % 25) - (a.p % 25),
+        Math.floor(i / 25) - Math.floor(a.p / 25),
+      );
       const u = Math.min(1, Math.max(0, (distance - 1) / (reach - 1)));
       const falloff = 1 - 0.81 * u * u * (3 - 2 * u);
       const fade = seen >= 0 && dist > 1 ? Math.min(1, (seen + 3) / 12) : 1;
-      const alpha = c === "!" ? 1 : Math.max("kEXe".includes(c) ? 0.46 : 0.09, falloff * fade);
-      if (Display.enabled) tiles.push([c, cl, alpha]);
+      const alpha =
+        c === "!"
+          ? 1
+          : Math.max("kEXe".includes(c) ? 0.46 : 0.09, falloff * fade);
+      const terrain =
+        seen >= 0 || dist < 2 ? (a.map[i] === "#" ? "wall" : "floor") : null;
+      if (!Display.enabled && c === " " && terrain === "floor") {
+        c = "·";
+        cl = "strong";
+      }
+      if (!Display.enabled && c === "·" && !terrain) c = "#";
+      if (Display.enabled) tiles.push([c, cl, alpha, terrain]);
       else if (c === " " || alpha === 1) cells.push(wrap(c, cl));
-      else cells.push('<b style="font-weight:inherit;opacity:' + alpha.toFixed(2) + '">' + wrap(c, cl) + '</b>');
+      else
+        cells.push(
+          '<b style="font-weight:inherit;opacity:' +
+            alpha.toFixed(2) +
+            '">' +
+            wrap(c, cl) +
+            "</b>",
+        );
     }
     $("#stats").textContent =
       "KEY " +
@@ -435,6 +461,14 @@ function render() {
       (a.steps % 6) +
       "/6 · PULSE " +
       a.pulses;
+    if (a.steps % 6 === 5) {
+      $("#stats").textContent =
+        "KEY " +
+        (2 - a.keys.length) +
+        "/2 · " +
+        (korean ? "다음 걸음에 소리가 납니다" : "NEXT STEP MAKES NOISE");
+    }
+    $("#stats").classList.toggle("warning", a.steps % 6 === 5);
     const target = a.keys[0] ?? a.exit,
       dx = (target % 25) - (a.p % 25),
       dy = Math.floor(target / 25) - Math.floor(a.p / 25);
@@ -454,12 +488,20 @@ function render() {
         ? "PHASE " + ((a.phase - a.t) / 10).toFixed(1)
         : a.danger < 6
           ? "<em>" +
-            (a.shield ? "HOLD TO PHASE" : "!!! " + trace + " !!!") +
+            (a.shield
+              ? korean
+                ? "위험 · 길게 눌러 보호막"
+                : "HOLD TO PHASE"
+              : korean
+                ? "위험 · 추적자 접근"
+                : "DANGER · HUNTER NEAR") +
             "</em>"
           : trace +
             " / " +
             (a.target != null
-              ? "HUNTING"
+              ? korean
+                ? "추적 중"
+                : "HUNTING"
               : (a.keys.length ? "KEY " : "EXIT ") + heading);
   } else {
     const me = a.players[side],
@@ -580,7 +622,7 @@ function finish() {
     key = storage + a.seed + ":" + mode;
   if (!sky && v > Number(localStorage.getItem(key) || 0))
     localStorage.setItem(key, v);
-  beep(160, 0.5);
+  if (!hush) beep(160, 0.5);
   main.innerHTML =
     topbar +
     title(
@@ -615,6 +657,63 @@ function finish() {
     "</div>";
   Display.refresh();
   if (train) Journey.complete(a, rpc);
+  if (hush) {
+    const trail = [26, ...a.trail.map((t) => t[0]), a.p]
+      .filter((p, i, arr) => !i || p !== arr[i - 1])
+      .slice(-8);
+    const path = trail
+      .map((p, i) => (i ? "↑→↓←"[Arcade.D.indexOf(p - trail[i - 1])] : ""))
+      .join("");
+    const reason = a.won
+      ? korean
+        ? "탈출 성공"
+        : "Escaped"
+      : a.danger === 0
+        ? korean
+          ? "추적자에게 붙잡혔어요"
+          : "Caught by the hunter"
+        : korean
+          ? "시간이 다 됐어요"
+          : "Time expired";
+    $("#result").insertAdjacentHTML(
+      "afterend",
+      "<p>" +
+        reason +
+        " · " +
+        (2 - a.keys.length) +
+        "/2 " +
+        (korean ? "열쇠" : "keys") +
+        "</p>" +
+        (path
+          ? "<small>" +
+            (korean ? "마지막 발걸음 " : "Last steps ") +
+            path +
+            "</small>"
+          : ""),
+    );
+  }
+  if (sky && a.scores[side] < a.scores[1 - side])
+    $("#result").insertAdjacentHTML(
+      "afterend",
+      "<p>" +
+        (korean
+          ? "영역 점수가 부족해요. 별을 감싸고 내 땅으로 돌아오세요."
+          : "Behind on territory. Loop around stars and return home.") +
+        "</p>",
+    );
+  if (train && a.reason)
+    $("#result").insertAdjacentHTML(
+      "afterend",
+      "<p>" +
+        (a.reason === "BROKEN RAIL"
+          ? korean
+            ? "빨간 선로로 진입했어요. 갈림길 전에 탭하세요."
+            : "Tap before the red switch to take a safe rail."
+          : korean
+            ? "객차와 충돌했어요. 아래 노선도의 꼬리를 피하세요."
+            : "Avoid your tail on the route map.") +
+        "</p>",
+    );
   if (train && a.reason)
     $("#result").insertAdjacentHTML(
       "beforebegin",
@@ -673,7 +772,11 @@ setInterval(() => {
     if (k) inputs.push([a.t + 1, k]);
     const prev = a.load,
       old = a.score;
+    const prior = hush
+      ? { p: a.p, keys: a.keys.length, danger: a.danger }
+      : null;
     a.step(k);
+    if (hush && !muted) HushMotion.audio(sound, a, prior, k);
     ghost?.step(ghost.keys.get(ghost.t + 1));
     if (hush && (k === "P" || k === "F" || a.t === 1))
       pulse = {
@@ -688,14 +791,28 @@ setInterval(() => {
       beep(660, 0.13);
     }
     if (train && a.next === a.t + 1) beep(108, 0.04);
-    if (hush && a.danger < 6 && a.t % 5 === 0) beep(82, 0.24);
+
     if (ticket && a.t % 200 === 0 && !a.done)
       api("ping", { id: ticket.id }).catch(() => {});
     clock += 100;
     changed = true;
   }
   if (changed) render();
-  if (a.done) finish();
+  if (a.done) {
+    if (
+      hush &&
+      !a.won &&
+      a.danger === 0 &&
+      document.documentElement.dataset.graphics === "cinema" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      active = false;
+      const n = serial;
+      setTimeout(() => {
+        if (serial === n) finish();
+      }, 465);
+    } else finish();
+  }
 }, 32);
 async function match(invite = "", retry = false) {
   const n = ++serial;
@@ -811,7 +928,7 @@ function move(k) {
       $("#hint").textContent = "TURN " + k + " · SYNC";
     }
   } else if (queue.length < 5) queue.push(k);
-  beep(k === "P" || k === "F" ? 500 : 290, k === "F" ? 0.45 : 0.06);
+  if (!hush) beep(290, 0.06);
 }
 function pause() {
   cancelGesture();
@@ -861,7 +978,8 @@ document.addEventListener("click", (e) => {
             : "Live") +
         "\n" +
         location.origin +
-        location.pathname + "?utm_campaign=challenge";
+        location.pathname +
+        "?utm_campaign=challenge";
       try {
         await navigator.clipboard.writeText(text);
         Growth.send("copy");

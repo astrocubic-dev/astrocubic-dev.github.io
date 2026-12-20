@@ -59,7 +59,32 @@ window.Growth = (() => {
     queue = Promise.resolve(),
     sessionId = sid,
     last = Date.now();
+  // Keep milestones separate from scored matches and the acquisition funnel.
+  let attempt,
+    timers = [];
+  function stage(value) {
+    if (!invoke || disabled || !sid) return;
+    if (value === "start" || value === "trained") {
+      attempt = crypto.randomUUID();
+      if (value === "start") {
+        timers.forEach(clearTimeout);
+        timers = [10, 30, 60].map((s) =>
+          setTimeout(() => stage(String(s)), s * 1000),
+        );
+      }
+    }
+    if (!attempt) return;
+    const data = { g: id, internal: test, run_id: attempt, stage: value };
+    queue = queue
+      .then(() => invoke("arcade_first_event", data))
+      .catch(() => {});
+    if (["exit", "finish", "trained"].includes(value)) {
+      timers.forEach(clearTimeout);
+      attempt = null;
+    }
+  }
   function send(kind) {
+    if (kind === "start" || kind === "finish") stage(kind);
     if (!invoke || disabled || !sid) return;
     if (Date.now() - last > 1800000) sessionId = crypto.randomUUID();
     last = Date.now();
@@ -84,5 +109,5 @@ window.Growth = (() => {
     invoke = rpc;
     send("visit");
   }
-  return { init, send, controls };
+  return { init, send, controls, stage };
 })();

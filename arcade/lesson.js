@@ -71,6 +71,8 @@ const lessons = {
 function graphicsText(text) {
   if (!Display.enabled) return text;
   return text
+    .replace("벽 #과 길이", "어두운 벽과 밝은 돌길이")
+    .replace("the walls # and paths", "dark walls and pale paths")
     .replace("열차 @는", "열차는")
     .replace("train @", "train")
     .replace("열쇠 k", "열쇠")
@@ -225,7 +227,83 @@ function showLesson(game, begin, back) {
     names[index] +
     '</b><button id="language"></button></header><h2></h2><pre aria-hidden="true"></pre><div class="steps"></div><h3></h3><p></p><div class="row"><button id="cycle"></button><button class="primary" id="begin"></button></div></section>';
   const el = $(".lesson");
+  // The animated example doubles as an untimed gesture rehearsal.
+  const stage = el.querySelector("pre");
+  const cue = document.createElement("div");
+  cue.style.cssText =
+    "color:var(--c);font:600 13px/1.7 system-ui;min-height:24px";
+  cue.setAttribute("role", "status");
+  stage.after(cue);
+  stage.style.touchAction = "none";
+  stage.style.cursor = "pointer";
+  const drills = {
+    "last-train": [
+      ["T", "탭 · 분기 바꾸기", "Tap to switch"],
+      ["D", "↓ 밀어 제동", "Swipe ↓ to brake"],
+      ["U", "↑ 밀어 건너뛰기", "Swipe ↑ to skip"],
+    ],
+    hush: [
+      ["T", "탭 · 길 밝히기", "Tap to reveal"],
+      ["R", "→ 밀어 걷기", "Swipe → to walk"],
+      ["F", "길게 눌러 탐색", "Hold to scan"],
+    ],
+    "cut-the-sky": [
+      ["R", "→ 밀어 출발", "Swipe → to fly"],
+      ["D", "↓ 밀어 방향 전환", "Swipe ↓ to turn"],
+      ["L", "← 밀어 점령", "Swipe ← to claim"],
+    ],
+  }[game];
+  let finger,
+    attempt = 0,
+    manual = false;
+  function hint() {
+    cue.textContent =
+      attempt === 3
+        ? korean
+          ? "✓ 연습 완료 · 게임을 시작하세요"
+          : "✓ Ready to play"
+        : (korean ? "화면에서 연습 · " : "Try here · ") +
+          drills[attempt][korean ? 1 : 2];
+  }
+  stage.onpointerdown = (e) => {
+    if (!e.isPrimary) return;
+    stage.setPointerCapture(e.pointerId);
+    finger = [e.clientX, e.clientY, e.timeStamp];
+  };
+  stage.onpointercancel = () => (finger = null);
+  stage.onpointerup = (e) => {
+    if (!finger || !e.isPrimary) return;
+    const dx = e.clientX - finger[0],
+      dy = e.clientY - finger[1],
+      dt = e.timeStamp - finger[2];
+    finger = null;
+    if (attempt === 3) attempt = 0;
+    const action =
+      Math.max(Math.abs(dx), Math.abs(dy)) < 17
+        ? dt >= 430 && game === "hush"
+          ? "F"
+          : "T"
+        : Math.abs(dx) > Math.abs(dy)
+          ? dx > 0
+            ? "R"
+            : "L"
+          : dy > 0
+            ? "D"
+            : "U";
+    if (action !== drills[attempt][0]) {
+      hint();
+      cue.textContent = "↻ " + cue.textContent;
+      return;
+    }
+    auto = false;
+    manual = true;
+    step = attempt++;
+    t = reduced ? 22 : 0;
+    draw();
+    if (attempt === 3) Growth.stage("trained");
+  };
   function draw() {
+    hint();
     el.lang = korean ? "ko" : "en";
     $("#language").textContent = korean ? "ENGLISH" : "한국어";
     $("#back").textContent = korean ? "← 메뉴" : "← MENU";
@@ -247,9 +325,26 @@ function showLesson(game, begin, back) {
     el.querySelector("pre").innerHTML = scene(
       game,
       step,
-      reduced && !auto ? 24 : t,
+      manual && game === "hush" && step === 2 ? 22 : reduced && !auto ? 24 : t,
     );
     Display.lesson(el.querySelector("pre"), game);
+    if (manual && game === "hush" && step === 2) {
+      el.querySelector("h3").textContent = korean
+        ? "긴 탐색 성공"
+        : "Long scan ready";
+      el.querySelector("p").textContent = korean
+        ? "멀리 보이지만 추적자도 소리를 듣습니다. 위급할 때는 한 번의 보호막이 발동합니다."
+        : "A long scan alerts the hunter. When it is close, your first emergency scan shields you.";
+    }
+    if (manual && game === "last-train" && step > 0)
+      el.querySelector("p").textContent =
+        step === 1
+          ? korean
+            ? "제동 연습 성공 · 실제 운행에서 분기 선택 시간이 늘어납니다."
+            : "Brake ready · Gain time to switch in a run."
+          : korean
+            ? "건너뛰기 연습 성공 · 다음 A역을 지나면 배수가 늘어납니다."
+            : "Skip ready · Pass the next A to raise your multiplier.";
     el.querySelectorAll(".steps button").forEach((b, i) =>
       b.setAttribute("aria-pressed", String(i === step)),
     );
@@ -258,6 +353,7 @@ function showLesson(game, begin, back) {
     const b = document.createElement("button");
     b.textContent = "0" + (i + 1);
     b.onclick = () => {
+      manual = false;
       step = i;
       t = 0;
       draw();
@@ -269,6 +365,7 @@ function showLesson(game, begin, back) {
     draw();
   };
   $("#cycle").onclick = () => {
+    manual = false;
     auto = !auto;
     draw();
   };
@@ -281,7 +378,15 @@ function showLesson(game, begin, back) {
     begin();
   };
   const timer = setInterval(() => {
-    if (!auto || document.hidden) return;
+    if (document.hidden) return;
+    if (manual) {
+      if (t < 22) {
+        t = Math.min(t + 2, 22);
+        draw();
+      }
+      return;
+    }
+    if (!auto) return;
     if (++t >= 32) {
       t = 0;
       step = (step + 1) % 3;
