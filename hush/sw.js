@@ -1,10 +1,10 @@
-const key = "hush-arc-v16",
+const key = "hush-arc-v17",
   files = ["../arcade/growth.js?v=16",
     "./",
-    "./cinema.js?v=11",
+    "./cinema.js?v=17",
     "./cinema.css?v=11",
     "../arcade/worlds.webp",
-    "../arcade/display.js?v=12",
+    "../arcade/display.js?v=17",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -25,7 +25,7 @@ self.oninstall = (e) =>
       .then(() => self.skipWaiting()),
   );
 self.onactivate = (e) => e.waitUntil(clients.claim());
-const artFiles = ["actors.webp", "ruins.webp", "moon.webp"];
+const artFiles = ["explorer.webp", "actors.webp", "ruins.webp", "moon.webp"];
 self.onmessage = (e) => {
   if (e.data === "cache-cinema")
     e.waitUntil(

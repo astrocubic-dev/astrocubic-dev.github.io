@@ -3,6 +3,7 @@ window.HushCinema = (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const ruins = new Image(),
     actors = new Image(),
+    explorer = new Image(),
     moon = new Image();
   let ready = false,
     loading = false;
@@ -22,8 +23,13 @@ window.HushCinema = (() => {
     try {
       moon.src = "./moon.webp";
       ruins.src = "./ruins.webp";
+      explorer.src = "./explorer.webp";
       actors.src = "./actors.webp";
-      await Promise.all([ruins.decode(), actors.decode()]);
+      await Promise.all([
+        ruins.decode(),
+        actors.decode(),
+        explorer.decode().catch(() => {}),
+      ]);
       ready = true;
     } catch {
       /* The standard pixel grid remains playable when offline. */
@@ -142,7 +148,40 @@ window.HushCinema = (() => {
     c.fillRect(x - r, y - r, 2 * r, 2 * r);
     c.restore();
   }
-  function sprite(c, ch, x, y, s, alpha, time) {
+  // Keep orientation independent of the simulation and replay data.
+  const headings = new WeakMap();
+  function facing(el, run, tiles, cols) {
+    const key = run || el;
+    const pos = run ? run.p : tiles.findIndex(([ch]) => ch === "@");
+    const previous = headings.get(key);
+    if (previous?.pos === pos && previous.steps === run?.steps)
+      return previous.dir;
+    let dir = previous?.dir ?? (run && run.map[pos + 1] !== " " ? 2 : 1);
+    const offsets = [-cols, 1, cols, -1];
+    if (run) {
+      // Several simulation ticks can occur before a frame is drawn.
+      for (let i = run.trail.length - 1; i >= 0; i--) {
+        const delta = pos - (run.trail[i - 1]?.[0] ?? 26);
+        if (!delta) continue;
+        const d = offsets.indexOf(delta);
+        if (d >= 0) dir = d;
+        break;
+      }
+    } else if (previous) {
+      const d = offsets.indexOf(pos - previous.pos);
+      dir = d >= 0 ? d : 1;
+    }
+    headings.set(key, { pos, dir, steps: run?.steps });
+    return dir;
+  }
+  // Lantern anchors within each square, clockwise from north.
+  const lamps = [
+    [0.78, 0.43],
+    [0.74, 0.45],
+    [0.3, 0.5],
+    [0.23, 0.45],
+  ];
+  function sprite(c, ch, x, y, s, alpha, time, dir = 0) {
     const index = icons[ch],
       color = colors[ch];
     c.save();
@@ -156,19 +195,31 @@ window.HushCinema = (() => {
     halo(c, x, y, size * 0.87, color, 0.52 * alpha);
     c.shadowColor = color;
     c.shadowBlur = s * 0.14;
+    const walking = ch === "@" && explorer.naturalWidth > 0;
+    const frame = walking ? dir : index;
+    const edge = walking ? explorer.naturalWidth / 2 : 384;
     c.drawImage(
-      actors,
-      (index % 2) * 384,
-      Math.floor(index / 2) * 384,
-      384,
-      384,
+      walking ? explorer : actors,
+      (frame % 2) * edge,
+      Math.floor(frame / 2) * edge,
+      edge,
+      edge,
       x - size / 2,
       y - size / 2,
       size,
       size,
     );
-    if (ch === "@")
-      halo(c, x + size * 0.3, y - size * 0.03, size * 0.22, "#9cff41", 0.95);
+    if (ch === "@") {
+      const [lx, ly] = walking ? lamps[dir] : [0.8, 0.47];
+      halo(
+        c,
+        x + size * (lx - 0.5),
+        y + size * (ly - 0.5),
+        size * 0.19,
+        "#9cff41",
+        0.78,
+      );
+    }
     if (ch === "X") halo(c, x, y, size * 0.2, color, 0.63);
     c.restore();
   }
@@ -375,7 +426,7 @@ window.HushCinema = (() => {
       if (cx < -dx || cx > w + dx || cy < -dy || cy > h + dy) continue;
       sprite(c, ch, cx, cy, dx, alpha * (ch === "e" ? 0.48 : 1), time);
     }
-    if (player >= 0) sprite(c, "@", px, py, dx, 1, time);
+    if (player >= 0) sprite(c, "@", px, py, dx, 1, time, view.dir);
     if (demo) {
       c.fillStyle = "#031014ed";
       c.fillRect(0, h - dy * 1.5, w, dy * 1.5);
@@ -460,6 +511,7 @@ window.HushCinema = (() => {
       v.player = run.p;
       v.since = now;
     }
+    v.dir = facing(el, run, tiles, cols);
     Object.assign(v, { tiles, cols, rows, run, effect, tick: now });
     paint(v, now);
     if (!run || v.pending || reduced.matches) return;
@@ -487,6 +539,7 @@ window.HushCinema = (() => {
   }
   return {
     render,
+    facing,
     get ready() {
       return ready;
     },

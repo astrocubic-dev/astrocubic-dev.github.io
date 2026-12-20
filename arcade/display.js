@@ -243,6 +243,36 @@ window.Display = (() => {
       "...11..11...",
       "..113..311..",
     ],
+    pilotBack: [
+      "....1111....",
+      "..12222111..",
+      ".1221111111.",
+      ".1111111111.",
+      ".1111111111.",
+      "..11111111..",
+      "...122221...",
+      ".1123333211.",
+      ".1122222211.",
+      ".1323112311.",
+      ".1.122221.1.",
+      "...11..11...",
+      "..113..311..",
+    ],
+    pilotRight: [
+      "....1111....",
+      "...1222111..",
+      "..121111111.",
+      "..111112231.",
+      "..1111223331",
+      "..1111233331",
+      ".1111111111.",
+      "12221111....",
+      "12321111111.",
+      "1222111..13.",
+      ".111111..33.",
+      "...11.11....",
+      "..13..113...",
+    ],
     hunter: [
       "1.....1",
       ".11111.",
@@ -324,6 +354,7 @@ window.Display = (() => {
     pink = "#ff58bc",
     hot = "#ff473d",
     white = "#fffeda";
+  sprites.pilotLeft = sprites.pilotRight.map(row => [...row].reverse().join(""));
   function sprite(c, name, x, y, size, color, shade, rotation = 0) {
     const s = sprites[name],
       px = size / Math.max(s.length, s[0].length);
@@ -1074,7 +1105,10 @@ window.Display = (() => {
               1.3,
             );
         } else if (ch === "@" || ch === "e")
-          icon("pilot", ch === "e" ? "#43808b" : mint, "#2489c6", 0, 1.36);
+          icon(
+            ch === "e" ? "pilot" : ["pilotBack","pilotRight","pilot","pilotLeft"][cinema?.facing?.(el,run,tiles,cols) ?? 2],
+            ch === "e" ? "#43808b" : mint, "#2489c6", 0, 1.36,
+          );
         else if (ch === "X") icon("hunter", hot, "#700828", 0, 1.1);
         else if (ch === "k") icon("key", gold, white);
         else if (ch === "E") icon("exit", mint, ice);
