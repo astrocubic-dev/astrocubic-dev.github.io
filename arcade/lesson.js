@@ -236,6 +236,8 @@ function showLesson(game, begin, back) {
   stage.after(cue);
   stage.style.touchAction = "none";
   stage.style.cursor = "pointer";
+  if (game === "last-train" && window.RailUI?.on() && window.TrainLesson)
+    return TrainLesson(el, begin, back);
   const drills = {
     "last-train": [
       ["T", "탭 · 분기 바꾸기", "Tap to switch"],

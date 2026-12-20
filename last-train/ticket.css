@@ -418,3 +418,10 @@ html[data-graphics="cinema"]
     }
   }
 }
+html[data-graphics=cinema] .last-train:not(.live) main .lesson pre.train-demo {
+  padding:0;
+  overflow:hidden;
+  background:linear-gradient(#0613248c,#020d1f66),var(--scene) center/cover;
+}
+.train-demo canvas {display:block;width:100%;height:auto;aspect-ratio:3/2;pointer-events:none}
+@media(max-height:660px){.train-demo canvas{height:32dvh}}

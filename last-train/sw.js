@@ -1,5 +1,5 @@
-const key = "last-train-arc-v24",
-  files = ["./ticket.js?v=24","./ticket.css?v=24","./depot.js?v=23","./depot.css?v=23","./engines.webp","./hangar.webp","./depot.webp","./town.webp","./cabs.webp","./cab.js?v=23", "../arcade/growth.js?v=18", "./journey.js?v=23", "./journey.css?v=20",
+const key = "last-train-arc-v25",
+  files = ["./demonstration.js?v=25","./ticket.js?v=24","./ticket.css?v=25","./depot.js?v=23","./depot.css?v=23","./engines.webp","./hangar.webp","./depot.webp","./town.webp","./cabs.webp","./cab.js?v=23", "../arcade/growth.js?v=18", "./journey.js?v=23", "./journey.css?v=20",
     "./",
     "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=23", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
@@ -11,7 +11,7 @@ const key = "last-train-arc-v24",
     "../arcade/style.css?v=7",
     "../arcade/art.js?v=7",
     "../arcade/rules.js?v=23",
-    "../arcade/lesson.js?v=24",
+    "../arcade/lesson.js?v=25",
     "../arcade/play.js?v=24",
   ];
 self.oninstall = (e) =>
