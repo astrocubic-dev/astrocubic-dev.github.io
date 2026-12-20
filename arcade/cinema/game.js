@@ -203,12 +203,57 @@ window.ArcadeCinema = (() => {
         top + (h - top) * (0.14 + 0.036 * (y - 2)),
       ];
     };
-    c.fillStyle = "#06101df5";
-    c.fillRect(0, top, w, h - top);
-    line(c, 0, top, w, top, "#d3af72", 1);
+    c.save();
+    const height = h - top;
+    const rim = c.createLinearGradient(0, top, w, h);
+    ["#6a4627", "#f5ce8d", "#3f2c1e", "#a8794e", "#ecd3a1", "#624525"].forEach(
+      (v, i) => rim.addColorStop(i / 5, v),
+    );
+    c.fillStyle = rim;
+    c.fillRect(0, top, w, height);
+    const glass = c.createRadialGradient(
+      w * 0.44,
+      top + height * 0.24,
+      0,
+      w * 0.5,
+      top + height * 0.6,
+      w * 0.56,
+    );
+    glass.addColorStop(0, "#18363e");
+    glass.addColorStop(0.7, "#071c24");
+    glass.addColorStop(1, "#030910");
+    c.beginPath();
+    c.roundRect(3, top + 3, w - 6, height - 6, 9);
+    c.fillStyle = glass;
+    c.fill();
+    c.strokeStyle = "#241810";
+    c.lineWidth = 2;
+    c.stroke();
+    for (let u = 10; u < w; u += 10)
+      line(c, u, top + 6, u, h - 6, "#90decb12", 0.6);
+    for (let v = top + 9; v < h - 6; v += 9)
+      line(c, 6, v, w - 6, v, "#90decb13", 0.6);
+    for (const u of [w * 0.046, w * 0.954]) {
+      for (const v of [top + height * 0.12, top + height * 0.88]) {
+        c.fillStyle = rim;
+        c.beginPath();
+        c.arc(u, v, 3, 0, 7);
+        c.fill();
+        line(c, u - 2, v - 1, u + 2, v + 1, "#352313", 1);
+      }
+      for (let i = 0; i <= 16; i++) {
+        const v = top + height * (0.24 + i * 0.032);
+        line(c, u - 2, v, u + (i % 4 ? 1 : 5), v, "#d8c2908a", 1);
+      }
+    }
     for (let k = 2; k <= 22; k += 5) {
-      line(c, ...map(25 * k + 2), ...map(25 * k + 22), "#546476", 1.5);
-      line(c, ...map(50 + k), ...map(550 + k), "#546476", 1.5);
+      for (const [u, v] of [
+        [25 * k + 2, 25 * k + 22],
+        [50 + k, 550 + k],
+      ]) {
+        line(c, ...map(u), ...map(v), "#050d14", 4);
+        line(c, ...map(u), ...map(v), "#739895", 1.3);
+      }
     }
     const head = a.body[0],
       color = dir === bad ? red : ice;
@@ -221,6 +266,13 @@ window.ArcadeCinema = (() => {
       line(c, ...map(a.body[k - 1]), ...map(a.body[k]), gold, 4);
     for (const [i, n] of Object.entries(a.stops)) {
       const [X, Y] = map(+i);
+      c.fillStyle = "#071619";
+      c.strokeStyle = n === 0 ? "#6bdeba" : "#987957";
+      c.lineWidth = 0.9;
+      c.beginPath();
+      c.arc(X, Y, size * 0.62, 0, 7);
+      c.fill();
+      c.stroke();
       if (+i === j) {
         c.strokeStyle = color;
         c.lineWidth = 1.5;
@@ -233,7 +285,9 @@ window.ArcadeCinema = (() => {
     if (bad >= 0) sign(c, "×", ...map(j + 2 * Arcade.D[bad]), red, size * 1.45);
     if (dir !== bad)
       sign(c, "↑→↓←"[dir], (x + dx) / 2, (y + dy) / 2, color, size * 1.2);
+    halo(c, ...map(head), size * 1.25, color, 0.56);
     sign(c, "▲▶▼◀"[a.dir], ...map(head), "#fff", size * 1.15);
+    c.restore();
   }
 
   function rails(v, now) {
@@ -283,6 +337,7 @@ window.ArcadeCinema = (() => {
       stock,
       sign,
       ghost,
+      v.duration,
     );
     if (!cab) {
       // Build visible spans of the elevated railway in camera space.
@@ -487,7 +542,7 @@ window.ArcadeCinema = (() => {
       size = cab
         ? Math.min(23, w * 0.06, top * 0.055)
         : Math.min(29, w * 0.08, top * 0.09);
-    const x = Math.max(size * 2, Math.min(w - size * 2, jx)),
+    const x = cab ? w / 2 : Math.max(size * 2, Math.min(w - size * 2, jx)),
       y = cab ? top * 0.365 : Math.max(size * 2.6, Math.min(top * 0.43, jy));
     for (const d of dirs) {
       const relative = (d - a.dir + 4) % 4;
@@ -505,6 +560,7 @@ window.ArcadeCinema = (() => {
         true,
       );
     }
+    if (cab) cab(dir === bad, (dir - a.dir + 4) % 4);
     c.restore();
     routeMap(v, top, j, dir, bad, ghost);
   }

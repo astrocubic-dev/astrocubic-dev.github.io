@@ -1,7 +1,7 @@
-const key = "last-train-arc-v19",
-  files = ["./cab.js?v=19", "../arcade/growth.js?v=18", "./journey.js?v=16", "./journey.css?v=19",
+const key = "last-train-arc-v20",
+  files = ["./cab.js?v=20", "../arcade/growth.js?v=18", "./journey.js?v=16", "./journey.css?v=20",
     "./",
-    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=19", "../arcade/worlds.webp", "../arcade/display.js?v=12",
+    "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=20", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
     "./index.html",
     "./icon.svg",
@@ -34,4 +34,4 @@ self.onfetch = (e) => {
 };
 
 importScripts("../arcade/cinema/cache.js?v=12");
-cacheCinema(key, ['train', 'last-train', 'pieces', 'rolling-stock', 'fleet', 'aurora', 'dusk']);
+cacheCinema(key, ['cab', 'train', 'last-train', 'pieces', 'rolling-stock', 'fleet', 'aurora', 'dusk']);
