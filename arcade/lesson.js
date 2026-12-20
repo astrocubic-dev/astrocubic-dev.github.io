@@ -345,9 +345,19 @@ function showLesson(game, begin, back) {
           : korean
             ? "건너뛰기 연습 성공 · 다음 A역을 지나면 배수가 늘어납니다."
             : "Skip ready · Pass the next A to raise your multiplier.";
-    el.querySelectorAll(".steps button").forEach((b, i) =>
-      b.setAttribute("aria-pressed", String(i === step)),
-    );
+    el.querySelectorAll(".steps button").forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(i === step));
+      if (game === "last-train" && window.RailUI?.on()) {
+        const text =
+          "0" +
+          (i + 1) +
+          "  " +
+          (korean
+            ? ["분기", "승차", "하차"]
+            : ["Switch", "Pick up", "Drop off"])[i];
+        if (b.textContent !== text) b.textContent = text;
+      }
+    });
   }
   for (let i = 0; i < 3; i++) {
     const b = document.createElement("button");

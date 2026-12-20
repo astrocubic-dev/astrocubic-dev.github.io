@@ -131,6 +131,7 @@ function home() {
     Display.mount(main.querySelector("header"));
     return;
   }
+  if (train && window.RailUI?.on()) return RailUI.menu();
   main.innerHTML =
     topbar +
     title(names[index]) +
@@ -167,6 +168,15 @@ function home() {
 
 window.addEventListener("displaychange", () => {
   const goal = main.querySelector("[data-goal]");
+  if (
+    train &&
+    window.RailUI &&
+    (goal || $(".night-service:not(.report)")) &&
+    RailUI.on() !== !!$(".night-service")
+  ) {
+    home();
+    return;
+  }
   if (goal) goal.textContent = graphicsText(lessons[game][0][korean ? 0 : 1]);
 });
 function preview(next) {
@@ -827,11 +837,23 @@ function finish() {
         score(+localStorage.getItem(key)) +
         "</small>",
     );
+  if (train && window.RailUI?.on()) {
+    RailUI.report(
+      a,
+      +localStorage.getItem(key) || 0,
+      mode,
+      main.querySelector(".stack > small"),
+    );
+  }
   if (ticket)
     api(mode === "rescue" ? "rescue" : "finish", { id: ticket.id, inputs })
       .then((b) => {
-        if (serial !== n) return;
+        if (serial !== n || !$("#result")) return;
         if (train && b.wallet) Depot.accept(b);
+        if (train && b.wallet && $(".report #result")) {
+          RailUI.reward(b);
+          return;
+        }
         $("#result").textContent =
           (b.wallet ? "+" + b.earned + " RP · " + b.wallet.rp + " RP · " : "") +
           (mode === "rescue"
@@ -866,7 +888,11 @@ function finish() {
         }
       })
       .catch(() => {
-        if (n === serial) $("#result").textContent = "UNVERIFIED · LOCAL ONLY";
+        if (n === serial && $("#result"))
+          $("#result").textContent =
+            train && korean
+              ? "기록 확인 실패 · 기기 저장"
+              : "UNVERIFIED · LOCAL ONLY";
       });
 }
 setInterval(() => {
@@ -1102,7 +1128,9 @@ document.addEventListener("click", (e) => {
       try {
         await navigator.clipboard.writeText(text);
         Growth.send("copy");
-        e.target.textContent = "COPIED";
+        e.target.closest("button").textContent = korean
+          ? "복사 완료"
+          : "COPIED";
       } catch {
         prompt("Copy challenge", text);
       }
@@ -1117,7 +1145,11 @@ document.addEventListener("click", (e) => {
     },
     daily: () => preview(() => start(true)),
     board,
-    help: () => guide(false),
+    help: () => (train && window.RailUI?.on() ? RailUI.guide() : guide(false)),
+    railLang: () => {
+      korean = !korean;
+      RailUI.guide();
+    },
     ko: () => guide(true),
     pause,
     match: () => preview(() => match()),
