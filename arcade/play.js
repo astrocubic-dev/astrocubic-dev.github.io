@@ -339,8 +339,15 @@ function render() {
       if (Display.enabled) tiles.push([c, cl]);
       else cells.push(wrap(c, cl));
     }
-    $("#stats").textContent =
-      "PTS " + a.score + "  /  ON BOARD " + a.load + "  ×" + a.multi;
+    if (
+      window.TrainView &&
+      document.documentElement.dataset.graphics === "cinema" &&
+      window.ArcadeCinema?.ready
+    )
+      TrainView.stats($("#stats"), a);
+    else
+      $("#stats").textContent =
+        "PTS " + a.score + "  /  ON BOARD " + a.load + "  ×" + a.multi;
     $("#hint").classList.toggle("warning", danger);
     $("#hint").textContent =
       (danger ? "X TAP " : "OK ") +

@@ -270,205 +270,225 @@ window.ArcadeCinema = (() => {
     c.beginPath();
     c.rect(0, 0, w, top);
     c.clip();
-    // Build visible spans of the elevated railway in camera space.
-    const spans = [];
-    for (let axis = 0; axis < 2; axis++)
-      for (let k = 2; k <= 22; k += 5) {
-        const at = (s, r = 0) => (axis ? project(k + r, s) : project(s, k + r));
-        for (let i = 2; i < 22; i++) {
-          const [x, y, s, z] = at(i + 0.5);
-          if (z < -2 || z > 12 || x < -1.6 * s || x > w + 1.6 * s) continue;
-          spans.push({ i, at, z, s });
+    const cab = window.TrainView?.draw(
+      c,
+      w,
+      top,
+      cx,
+      cy,
+      angle,
+      a,
+      position,
+      project,
+      stock,
+      sign,
+      ghost,
+    );
+    if (!cab) {
+      // Build visible spans of the elevated railway in camera space.
+      const spans = [];
+      for (let axis = 0; axis < 2; axis++)
+        for (let k = 2; k <= 22; k += 5) {
+          const at = (s, r = 0) =>
+            axis ? project(k + r, s) : project(s, k + r);
+          for (let i = 2; i < 22; i++) {
+            const [x, y, s, z] = at(i + 0.5);
+            if (z < -2 || z > 12 || x < -1.6 * s || x > w + 1.6 * s) continue;
+            spans.push({ i, at, z, s });
+          }
+        }
+      spans.sort((a, b) => b.z - a.z);
+      for (const { at, i, s, z } of spans) {
+        c.globalAlpha = Math.min(1, (12 - z) / 4);
+        const [x, y] = at(i),
+          [X, Y] = at(i + 1);
+        if (Math.min(y, Y) >= 0 && Math.abs(X - x) > s * 0.5) {
+          c.save();
+          c.transform(X - x, Y - y, 0, s, x, y);
+          const stone = c.createLinearGradient(0, 0, 0, 2.4);
+          stone.addColorStop(0, "#594a43");
+          stone.addColorStop(0.32, "#22232d");
+          stone.addColorStop(1, "#11182600");
+          c.fillStyle = stone;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(1, 0);
+          c.lineTo(1, 2.4);
+          c.lineTo(0.89, 2.4);
+          c.lineTo(0.89, 0.85);
+          c.bezierCurveTo(0.89, 0.22, 0.11, 0.22, 0.11, 0.85);
+          c.lineTo(0.11, 2.4);
+          c.lineTo(0, 2.4);
+          c.fill();
+          c.restore();
+        }
+        for (const [r, color] of [
+          [0.3, "#887966"],
+          [0.27, "#29252a"],
+        ]) {
+          c.fillStyle = color;
+          c.beginPath();
+          c.moveTo(...at(i - 0.008, -r).slice(0, 2));
+          c.lineTo(...at(i + 1.008, -r).slice(0, 2));
+          c.lineTo(...at(i + 1.008, r).slice(0, 2));
+          c.lineTo(...at(i - 0.008, r).slice(0, 2));
+          c.fill();
+        }
+        for (let m = 0; m < 7; m++) {
+          const b = i + m / 7;
+          line(
+            c,
+            ...at(b, -0.225).slice(0, 2),
+            ...at(b, 0.225).slice(0, 2),
+            m % 2 ? "#624b3f" : "#775d49",
+            s * 0.082,
+          );
+          line(
+            c,
+            ...at(b, -0.225).slice(0, 2),
+            ...at(b, 0.225).slice(0, 2),
+            "#bc9c744d",
+            s * 0.016,
+          );
         }
       }
-    spans.sort((a, b) => b.z - a.z);
-    for (const { at, i, s, z } of spans) {
-      c.globalAlpha = Math.min(1, (12 - z) / 4);
-      const [x, y] = at(i),
-        [X, Y] = at(i + 1);
-      if (Math.min(y, Y) >= 0 && Math.abs(X - x) > s * 0.5) {
+      for (const { at, i, s, z } of spans) {
+        c.globalAlpha = Math.min(1, (12 - z) / 4);
+        for (const r of [-0.14, 0.14]) {
+          const from = at(i, r).slice(0, 2),
+            to = at(i + 1, r).slice(0, 2);
+          line(c, ...from, ...to, "#0f141b", s * 0.06);
+          line(c, ...from, ...to, r < 0 ? "#deb98b" : "#acc2cc", s * 0.023);
+          const [x, y] = at(i + 0.5, r * 1.97);
+          halo(c, x, y, s * 0.09, gold, 0.7);
+        }
+      }
+      c.globalAlpha = 1;
+      for (const [i, n] of Object.entries(a.stops)) {
+        const [x, y, s, z] = project(...point(+i));
+        if (n >= 0 && z > 0.55 && z < 10)
+          sign(
+            c,
+            n || "A",
+            x,
+            y,
+            n ? gold : "#73ffd5",
+            Math.max(11, s * 0.22),
+            true,
+          );
+      }
+      for (const i of ghost) halo(c, ...xy(i), step * 0.24, "#b599ff");
+      for (let k = a.body.length - 1; k >= 0; k--) {
+        const [x, y, s] = project(...position(k));
+        if (y > top + s || x < -s || x > w + s) continue;
+        const [X, Y] = k ? project(...position(k - 1)) : [x, y - 1];
         c.save();
-        c.transform(X - x, Y - y, 0, s, x, y);
-        const stone = c.createLinearGradient(0, 0, 0, 2.4);
-        stone.addColorStop(0, "#594a43");
-        stone.addColorStop(0.32, "#22232d");
-        stone.addColorStop(1, "#11182600");
-        c.fillStyle = stone;
-        c.beginPath();
-        c.moveTo(0, 0);
-        c.lineTo(1, 0);
-        c.lineTo(1, 2.4);
-        c.lineTo(0.89, 2.4);
-        c.lineTo(0.89, 0.85);
-        c.bezierCurveTo(0.89, 0.22, 0.11, 0.22, 0.11, 0.85);
-        c.lineTo(0.11, 2.4);
-        c.lineTo(0, 2.4);
-        c.fill();
+        c.translate(x, y);
+        c.rotate(Math.atan2(X - x, y - Y));
+        if (!k) {
+          const beam = c.createLinearGradient(0, -s * 0.47, 0, -s * 1.7);
+          beam.addColorStop(0, "#ffe5afbb");
+          beam.addColorStop(1, "#ffd69000");
+          c.fillStyle = beam;
+          c.beginPath();
+          c.moveTo(0, -s * 0.4);
+          c.lineTo(-s * 0.43, -s * 1.7);
+          c.lineTo(s * 0.43, -s * 1.7);
+          c.fill();
+        }
+        // Axles and coupling follow the actual coach centres, including corners.
+        if (k)
+          line(c, 0, 0, 0, -Math.hypot(X - x, Y - y), "#ba9e79", s * 0.075);
+        for (const sign of [-1, 1])
+          for (const r of [-0.31, 0, 0.31]) {
+            const offset = reduced.matches
+              ? 0
+              : Math.sin((a.t / 10 + t) * 6 + r) * 0.026;
+            line(
+              c,
+              s * 0.148 * sign,
+              (r - 0.08) * s,
+              s * 0.148 * sign,
+              (r + 0.08) * s,
+              "#241c1c",
+              s * 0.062,
+            );
+            line(
+              c,
+              s * 0.172 * sign,
+              (r + offset) * s,
+              s * 0.177 * sign,
+              (r + offset + 0.045) * s,
+              "#d4b486",
+              s * 0.028,
+            );
+          }
+        if (stock.naturalWidth) {
+          c.shadowBlur = 12;
+          c.shadowColor = "#000";
+          c.shadowOffsetX = 5;
+          const engine = (window.Journey?.engine || 0) - 1;
+          if (!k && engine >= 0 && fleet.naturalWidth) {
+            const unit = fleet.naturalWidth / 3;
+            c.drawImage(
+              fleet,
+              ((engine % 3) + 0.25) * unit,
+              Math.floor(engine / 3) * unit,
+              unit / 2,
+              unit,
+              -s * 0.3,
+              -s * 0.54,
+              s * 0.6,
+              s * 1.08,
+            );
+          } else
+            c.drawImage(
+              stock,
+              k ? 507 : 36,
+              0,
+              438,
+              960,
+              -s * 0.293,
+              -s * 0.54,
+              s * 0.586,
+              s * 1.08,
+            );
+          c.shadowBlur = 0;
+          c.shadowOffsetX = 0;
+        } else icon(c, k ? 1 : 0, 0, 0, 0, s, s, gold);
+        if (!k) {
+          halo(c, 0, -s * 0.54, s * 0.31, gold);
+          halo(c, 0, -s * 0.54, s * 0.08, "#ffffff");
+          for (let m = 0; m < 17; m++) {
+            const f = (time * 0.84 + m / 17) % 1;
+            halo(
+              c,
+              s * f * (0.48 + 0.13 * Math.sin(f * 9)),
+              s * (f * 1.35 - 0.53),
+              s * (0.1 + 0.28 * f),
+              "#c3d5e2",
+              0.23 * (1 - f),
+            );
+          }
+        }
         c.restore();
       }
-      for (const [r, color] of [
-        [0.3, "#887966"],
-        [0.27, "#29252a"],
-      ]) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.moveTo(...at(i - 0.008, -r).slice(0, 2));
-        c.lineTo(...at(i + 1.008, -r).slice(0, 2));
-        c.lineTo(...at(i + 1.008, r).slice(0, 2));
-        c.lineTo(...at(i - 0.008, r).slice(0, 2));
-        c.fill();
-      }
-      for (let m = 0; m < 7; m++) {
-        const b = i + m / 7;
-        line(
+      if (effect)
+        burst(
           c,
-          ...at(b, -0.225).slice(0, 2),
-          ...at(b, 0.225).slice(0, 2),
-          m % 2 ? "#624b3f" : "#775d49",
-          s * 0.082,
-        );
-        line(
-          c,
-          ...at(b, -0.225).slice(0, 2),
-          ...at(b, 0.225).slice(0, 2),
-          "#bc9c744d",
-          s * 0.016,
-        );
-      }
-    }
-    for (const { at, i, s, z } of spans) {
-      c.globalAlpha = Math.min(1, (12 - z) / 4);
-      for (const r of [-0.14, 0.14]) {
-        const from = at(i, r).slice(0, 2),
-          to = at(i + 1, r).slice(0, 2);
-        line(c, ...from, ...to, "#0f141b", s * 0.06);
-        line(c, ...from, ...to, r < 0 ? "#deb98b" : "#acc2cc", s * 0.023);
-        const [x, y] = at(i + 0.5, r * 1.97);
-        halo(c, x, y, s * 0.09, gold, 0.7);
-      }
-    }
-    c.globalAlpha = 1;
-    for (const [i, n] of Object.entries(a.stops)) {
-      const [x, y, s, z] = project(...point(+i));
-      if (n >= 0 && z > 0.55 && z < 10)
-        sign(
-          c,
-          n || "A",
-          x,
-          y,
-          n ? gold : "#73ffd5",
-          Math.max(11, s * 0.22),
-          true,
+          ...project(effect.x, effect.y).slice(0, 2),
+          (a.t - effect.t) / 7,
+          gold,
+          step * 0.18,
         );
     }
-    for (const i of ghost) halo(c, ...xy(i), step * 0.24, "#b599ff");
-    for (let k = a.body.length - 1; k >= 0; k--) {
-      const [x, y, s] = project(...position(k));
-      if (y > top + s || x < -s || x > w + s) continue;
-      const [X, Y] = k ? project(...position(k - 1)) : [x, y - 1];
-      c.save();
-      c.translate(x, y);
-      c.rotate(Math.atan2(X - x, y - Y));
-      if (!k) {
-        const beam = c.createLinearGradient(0, -s * 0.47, 0, -s * 1.7);
-        beam.addColorStop(0, "#ffe5afbb");
-        beam.addColorStop(1, "#ffd69000");
-        c.fillStyle = beam;
-        c.beginPath();
-        c.moveTo(0, -s * 0.4);
-        c.lineTo(-s * 0.43, -s * 1.7);
-        c.lineTo(s * 0.43, -s * 1.7);
-        c.fill();
-      }
-      // Axles and coupling follow the actual coach centres, including corners.
-      if (k) line(c, 0, 0, 0, -Math.hypot(X - x, Y - y), "#ba9e79", s * 0.075);
-      for (const sign of [-1, 1])
-        for (const r of [-0.31, 0, 0.31]) {
-          const offset = reduced.matches
-            ? 0
-            : Math.sin((a.t / 10 + t) * 6 + r) * 0.026;
-          line(
-            c,
-            s * 0.148 * sign,
-            (r - 0.08) * s,
-            s * 0.148 * sign,
-            (r + 0.08) * s,
-            "#241c1c",
-            s * 0.062,
-          );
-          line(
-            c,
-            s * 0.172 * sign,
-            (r + offset) * s,
-            s * 0.177 * sign,
-            (r + offset + 0.045) * s,
-            "#d4b486",
-            s * 0.028,
-          );
-        }
-      if (stock.naturalWidth) {
-        c.shadowBlur = 12;
-        c.shadowColor = "#000";
-        c.shadowOffsetX = 5;
-        const engine = (window.Journey?.engine || 0) - 1;
-        if (!k && engine >= 0 && fleet.naturalWidth) {
-          const unit = fleet.naturalWidth / 3;
-          c.drawImage(
-            fleet,
-            ((engine % 3) + 0.25) * unit,
-            Math.floor(engine / 3) * unit,
-            unit / 2,
-            unit,
-            -s * 0.3,
-            -s * 0.54,
-            s * 0.6,
-            s * 1.08,
-          );
-        } else
-          c.drawImage(
-            stock,
-            k ? 507 : 36,
-            0,
-            438,
-            960,
-            -s * 0.293,
-            -s * 0.54,
-            s * 0.586,
-            s * 1.08,
-          );
-        c.shadowBlur = 0;
-        c.shadowOffsetX = 0;
-      } else icon(c, k ? 1 : 0, 0, 0, 0, s, s, gold);
-      if (!k) {
-        halo(c, 0, -s * 0.54, s * 0.31, gold);
-        halo(c, 0, -s * 0.54, s * 0.08, "#ffffff");
-        for (let m = 0; m < 17; m++) {
-          const f = (time * 0.84 + m / 17) % 1;
-          halo(
-            c,
-            s * f * (0.48 + 0.13 * Math.sin(f * 9)),
-            s * (f * 1.35 - 0.53),
-            s * (0.1 + 0.28 * f),
-            "#c3d5e2",
-            0.23 * (1 - f),
-          );
-        }
-      }
-      c.restore();
-    }
-    if (effect)
-      burst(
-        c,
-        ...project(effect.x, effect.y).slice(0, 2),
-        (a.t - effect.t) / 7,
-        gold,
-        step * 0.18,
-      );
     // Lift the signal above the cab when the locomotive reaches the switch.
     const [jx, jy] = xy(j),
-      size = Math.min(29, w * 0.08, top * 0.09);
+      size = cab
+        ? Math.min(23, w * 0.06, top * 0.055)
+        : Math.min(29, w * 0.08, top * 0.09);
     const x = Math.max(size * 2, Math.min(w - size * 2, jx)),
-      y = Math.max(size * 2.6, Math.min(top * 0.43, jy));
+      y = cab ? top * 0.365 : Math.max(size * 2.6, Math.min(top * 0.43, jy));
     for (const d of dirs) {
       const relative = (d - a.dir + 4) % 4;
       const X = x + Math.sin(relative * quarter) * size * 1.55,
