@@ -246,7 +246,11 @@ function renderPlanet() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function frame(t) {
     if (!el.isConnected) return;
-    if (!document.hidden && t - last > (camera ? 15 : 45)) {
+    if (
+      screen !== "delta" &&
+      !document.hidden &&
+      t - last > (camera ? 15 : 45)
+    ) {
       if (screen === "home" && drag == null && !reduced)
         angle += Math.min(t - last, 80) * 0.00009;
       draw(reduced ? 0 : t / 1000, data.world);
@@ -269,6 +273,15 @@ function planetHome() {
     "</select>" +
     button("zoomin", "＋") +
     "</div>" +
+    '<section class="deltaCall"><small>DAWN DELTA　 /　 01</small><strong>' +
+    tr("마을에 물을 보내세요 · 개인 연습", "Water the valley · Solo") +
+    "</strong>" +
+    button(
+      "delta",
+      tr("지표면으로 내려가기　↓", "Descend to the valley　↓"),
+      "primary",
+    ) +
+    "</section>" +
     briefing() +
     '<section class="panel"><div id="meters" class="meter"></div><p id="head"></p></section><div class="row">' +
     button("settlers", tr("내 정착민", "Settlers")) +
@@ -386,6 +399,17 @@ function updateWorld() {
       .join("") || tr("첫 변화를 만들어 보세요.", "Make the first change.");
 }
 async function planetAction(id) {
+  if (id === "delta") {
+    busy = true;
+    const { valley } = await import("./delta.mjs?v=4");
+    const exit = valley(ko);
+    screen = "delta";
+    exit.then(() => {
+      home();
+      refresh();
+    });
+    return;
+  }
   if (id === "zoomin" || id === "zoomout") {
     zoom = Math.min(1.8, Math.max(0.7, zoom + (id === "zoomin" ? 0.2 : -0.2)));
     return;

@@ -100,3 +100,118 @@
     width: min(100%, 48dvh);
   }
 }
+.deltaCall {
+  padding: 16px 14px;
+  background: linear-gradient(130deg, #0e393bef, #0a152eef);
+  border: 1px solid #95fdeb66;
+  border-radius: 16px;
+  margin: 12px auto 20px;
+}
+.deltaCall small {
+  color: #ffcd83;
+  letter-spacing: 0.18em;
+}
+.deltaCall strong {
+  display: block;
+  margin: 8px 0 12px;
+  font: 600 17px system-ui;
+}
+#delta {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #102125;
+  color: white;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  font: 600 14px system-ui;
+  text-align: center;
+}
+#delta canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#delta header,
+#delta footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 4px #000;
+}
+#delta header {
+  top: 0;
+  padding: calc(12px + env(safe-area-inset-top)) 10px 44px;
+  background: linear-gradient(#041019ed, transparent);
+}
+#delta footer {
+  bottom: 0;
+  flex-direction: column;
+  background: linear-gradient(transparent, #041019ed 65%);
+  padding: 50px 8px calc(12px + env(safe-area-inset-bottom));
+}
+#delta button {
+  pointer-events: auto;
+  background: #071b23dc;
+  border: 1px solid #e4fbff77;
+  color: #fff;
+  padding: 8px;
+  min-height: 42px;
+  font-size: 13px;
+}
+#delta button.active {
+  background: #93f6d9;
+  color: #062634;
+}
+#delta .tools {
+  display: flex;
+  gap: 6px;
+}
+#delta b {
+  letter-spacing: 0.14em;
+  color: white;
+}
+#delta aside {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  background: #06191ce6;
+  border: 1px solid #93ffe2;
+  border-radius: 24px;
+  padding: 5px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#delta aside:after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: white;
+  height: 18px;
+  top: 100%;
+  left: 50%;
+}
+#delta #hint {
+  background: #03151bbd;
+  border-radius: 10px;
+  padding: 7px 10px;
+  max-width: 95%;
+}
+@media (max-width: 360px) {
+  #delta header {
+    font-size: 11px;
+    gap: 4px;
+  }
+  #delta button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
