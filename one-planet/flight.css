@@ -215,3 +215,35 @@
     font-size: 12px;
   }
 }
+#delta {
+  max-width: min(100%, 65dvh);
+  margin: auto;
+  background: #132117;
+  box-shadow: 0 0 0 100vw #060c12;
+}
+#delta header,
+#delta footer,
+#delta aside {
+  z-index: 2;
+}
+#delta header {
+  justify-content: space-between;
+}
+#delta #tank {
+  color: #ffe6a0;
+  border-color: #e7b04a;
+}
+#delta .tools {
+  background: #041416cc;
+  border-radius: 26px;
+  border: 1px solid #ffffff55;
+  padding: 4px 8px;
+}
+#delta .tools button {
+  border-radius: 20px;
+  border: none;
+  background: transparent;
+}
+#delta .tools button.active {
+  background: #88ebcd;
+}

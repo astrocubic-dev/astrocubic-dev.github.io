@@ -401,7 +401,7 @@ function updateWorld() {
 async function planetAction(id) {
   if (id === "delta") {
     busy = true;
-    const { valley } = await import("./delta.mjs?v=4");
+    const { valley } = await import("./delta.mjs?v=5");
     const exit = valley(ko);
     screen = "delta";
     exit.then(() => {
