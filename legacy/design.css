@@ -1,0 +1,356 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  background: #050817;
+  color: #f3f7ff;
+  font: 15px/1.55 system-ui;
+  --mint: #82ffdf;
+  --gold: #ffd99c;
+  color-scheme: dark;
+}
+body {
+  margin: auto;
+  max-width: 520px;
+  padding: max(12px, env(safe-area-inset-top)) 15px 34px;
+  word-break: keep-all;
+  text-align: center;
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#0308176e, #030615e6),
+    url(../arcade/cinema/space.webp) center/cover;
+}
+body#station:before {
+  background:
+    linear-gradient(#03081752, #030615b8),
+    url(../arcade/cinema/drop.webp) center/cover;
+}
+nav,
+header,
+.row,
+.numbers,
+.tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+nav,
+small,
+.tag,
+output {
+  font:
+    600 11px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.11em;
+  color: #afd1ee;
+}
+nav {
+  margin-bottom: 10px;
+}
+nav span {
+  flex: 1;
+}
+button,
+.btn,
+select {
+  display: block;
+  border: 1px solid #add6ff57;
+  background: linear-gradient(155deg, #263957ed, #0b142ceb);
+  border-radius: 11px;
+  min-height: 45px;
+  padding: 11px;
+  font: 650 14px/1.35 system-ui;
+  box-shadow:
+    inset 0 1px #ffffff21,
+    0 4px 14px #0003;
+}
+button:active {
+  filter: brightness(1.3);
+}
+button:disabled {
+  opacity: 0.42;
+}
+nav button,
+.tabs button,
+header button {
+  padding: 5px 9px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.row > * {
+  flex: 1;
+}
+.tabs {
+  margin: 10px auto;
+  max-width: 360px;
+  background: #070b1dd4;
+  border: 1px solid #a3c2ed4a;
+  padding: 3px;
+  border-radius: 12px;
+}
+.tabs button {
+  flex: 1;
+  background: none;
+  box-shadow: none;
+  color: #c2cfe3;
+  border: none;
+  font-size: 11px;
+  padding: 4px;
+}
+.tabs .selected,
+.primary {
+  color: #071831;
+  background: linear-gradient(120deg, #8ae3f6, #cdfff4, #79edd2);
+  box-shadow: 0 0 20px #7bffe322;
+  font-weight: 800;
+}
+.primary {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  margin: 9px 0;
+}
+h1 {
+  font: 500 clamp(24px, 8vw, 38px) Georgia;
+  letter-spacing: 0.16em;
+  margin: 14px 0 3px;
+  text-shadow:
+    0 2px 8px #000,
+    0 0 27px #95f6ff88;
+}
+h2 {
+  font-size: 18px;
+  margin: 9px 0;
+}
+p {
+  color: #c9d9eb;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.panel,
+dialog {
+  background: linear-gradient(145deg, #12203bed, #060c1ded);
+  border: 1px solid #b3dafa46;
+  border-radius: 17px;
+  box-shadow:
+    inset 0 1px #fff2,
+    0 12px 32px #01031255;
+  padding: 14px;
+  margin: 10px auto;
+}
+dialog {
+  margin: auto;
+  color: white;
+  width: min(440px, 94vw);
+  max-height: 86dvh;
+  text-align: left;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #010517cf;
+  backdrop-filter: blur(6px);
+}
+dialog header {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+dialog section {
+  border-top: 1px solid #a6d8ff2c;
+  padding: 11px 0;
+  font-size: 14px;
+}
+.numbers {
+  padding: 8px 0;
+}
+.numbers span {
+  flex: 1;
+  font-size: 12px;
+  color: #b0c5df;
+}
+.numbers b {
+  display: block;
+  font:
+    700 19px ui-monospace,
+    monospace;
+  color: white;
+}
+main > .row {
+  margin: 9px 0;
+}
+main > .btn {
+  color: var(--gold);
+  margin-top: 10px;
+}
+#notice:not(:empty) {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4vh;
+  z-index: 5;
+  background: #132743;
+  padding: 12px 20px;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  width: max-content;
+  max-width: 92vw;
+}
+canvas {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  touch-action: none;
+}
+#deck {
+  height: min(58dvh, 112vw, 520px);
+  aspect-ratio: 9/13;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px #93edff59,
+    0 16px 50px #0009;
+  background: #020718aa;
+}
+#hero {
+  position: relative;
+  margin: 16px 0;
+  background:
+    linear-gradient(180deg, #04122922, #050817e8),
+    url(../arcade/cinema/drop.webp) center 30% / cover;
+  border-radius: 16px;
+  border: 1px solid #81c8ff77;
+  padding: 12px;
+}
+#hero canvas {
+  width: 100%;
+  height: clamp(135px, 24vh, 234px);
+  touch-action: pan-y;
+}
+#globe {
+  width: min(100%, 41dvh);
+  aspect-ratio: 1;
+  touch-action: none;
+}
+#planet .panel {
+  text-align: left;
+}
+.meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  font-size: 12px;
+  color: #bed0eb;
+}
+.meter b {
+  display: block;
+  color: white;
+  font-size: 17px;
+}
+.meter i {
+  height: 4px;
+  border-radius: 4px;
+  display: block;
+  margin-top: 3px;
+}
+#actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+#actions button {
+  text-align: left;
+  font-size: 13px;
+}
+button small {
+  display: block;
+  letter-spacing: 0;
+  font: 500 11px/1.6 system-ui;
+}
+#feed section {
+  font-size: 13px;
+  padding: 7px 0;
+  border-bottom: 1px solid #fff2;
+}
+.tag {
+  color: var(--mint);
+}
+#clock {
+  font-size: 22px;
+}
+#clock.hot {
+  color: #ff8499;
+}
+input {
+  width: 100%;
+  accent-color: var(--mint);
+}
+.row select {
+  min-width: 0;
+}
+body:not([data-mode="cinema"]) {
+  font-family: monospace;
+}
+body[data-mode="ascii"] h1 {
+  font-family: monospace;
+}
+.drill {
+  height: 95px;
+  position: relative;
+  background: linear-gradient(90deg, #071528, #143340);
+  border-radius: 10px;
+  color: var(--mint);
+  font-size: 24px;
+}
+.drill > * {
+  position: absolute;
+  top: 30%;
+}
+.drill i {
+  left: 44%;
+  color: var(--gold);
+}
+.drill b {
+  left: 85%;
+}
+.drill span {
+  left: 10%;
+  animation: path 3s infinite;
+  color: white;
+  text-shadow: 0 0 14px cyan;
+}
+@keyframes path {
+  0% {
+    left: 10%;
+  }
+  40%,
+  55% {
+    left: 44%;
+  }
+  90%,
+  100% {
+    left: 85%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drill span {
+    animation: none;
+  }
+}
+body[data-mode="led"] canvas {
+  mask-image: radial-gradient(black 56%, #0003 62%);
+  mask-size: 4px 4px;
+}
+body[data-mode="pixel"] canvas {
+  image-rendering: pixelated;
+}

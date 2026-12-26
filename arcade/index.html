@@ -26,5 +26,21 @@
     <script src="../arcade/art.js?v=7"></script>
     <script src="../arcade/lesson.js?v=18"></script>
     <script src="../arcade/play.js?v=18"></script>
+    <script>
+      const lobby = document.querySelector("main");
+      lobby.querySelector("header span:last-child").textContent="VOL. 01 / 06 GAMES";
+      lobby.querySelector("footer span").textContent="DAILY + SEASONS";
+      const pair=document.createElement("div");
+      pair.className="legacy-pair";
+      pair.innerHTML='<a href="../after-you/"><small>05　/　30 SEC</small><b>AFTER YOU</b><span>Escape together</span></a><a href="../one-planet/"><small>06　/　LIVE</small><b>ONE PLANET</b><span>Shape a world</span></a>';
+      lobby.querySelector(".stack").before(pair);
+    </script>
+    <style>
+      .legacy-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+      .legacy-pair a{width:auto;min-width:0;display:flex;align-items:start;flex-direction:column;padding:11px 8px;gap:6px;border-radius:10px;text-align:left;border:1px solid #bbcfff70;background:linear-gradient(#06152788,#030915e6),url(../arcade/cinema/space.webp) center/cover;color:white}
+      .legacy-pair a:first-child{background-image:linear-gradient(#06152788,#030915e6),url(../arcade/cinema/drop.webp)}
+      .legacy-pair b{font:600 clamp(12px,3.5vw,17px) Georgia;letter-spacing:.05em;color:#fff7dc}
+      .legacy-pair span,.legacy-pair small{font:500 11px system-ui;color:#abfff5;background:none}
+    </style>
   </body>
 </html>

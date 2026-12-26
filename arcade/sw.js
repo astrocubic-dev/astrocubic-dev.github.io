@@ -1,6 +1,6 @@
-const key = "arcade-arc-v18",
+const key = "arcade-arc-v19",
   files = [
-    "./",
+    "./","../arcade/cinema/drop.webp","../arcade/cinema/space.webp",
     "../arcade/cinema/style.css?v=12", "../arcade/cinema/game.js?v=18", "../arcade/worlds.webp", "../arcade/display.js?v=12",
     "../arcade/display.css?v=9",
     "./index.html",

@@ -1,0 +1,457 @@
+let angle = 0.6,
+  zoom = 1;
+const actions = () => [
+  ["sea", "바다 확장", "Oceans", "+6 수분　−2 열", "+6 water　−2 heat"],
+  ["trees", "숲 조성", "Forests", "+6 숲　−2 수분", "+6 forest　−2 water"],
+  ["life", "생명 진화", "Evolution", "+3 숲　+2 기술", "+3 forest　+2 tech"],
+  ["city", "도시 건설", "City", "+7 기술　+4 열", "+7 tech　+4 heat"],
+  ["clean", "대기 정화", "Clean air", "−6 열　−12 위험", "−6 heat　−12 risk"],
+  ["rock", "운석 유도", "Asteroid", "+9 기술　+25 위험", "+9 tech　+25 risk"],
+  [
+    "lava",
+    "화산 활성화",
+    "Volcano",
+    "+10 기술　−3 숲　+6 열　+30 위험",
+    "+10 tech　−3 forest　+6 heat　+30 risk",
+  ],
+  [
+    "space",
+    "우주 개발",
+    "Spaceflight",
+    "+5 기술　−2 수분",
+    "+5 tech　−2 water",
+  ],
+];
+function actionName(k) {
+  return k === "arrival"
+    ? tr("개척자 도착", "New settler")
+    : k === "storm"
+      ? tr("대재난 · 숲 −15 기술 −10", "Cataclysm · forest −15 tech −10")
+      : actions().find((a) => a[0] === k)?.[ko ? 1 : 2] || "";
+}
+function shader(el) {
+  const gl = el.getContext("webgl", {
+    alpha: true,
+    premultipliedAlpha: false,
+    antialias: false,
+  });
+  if (!gl) return;
+  const prog = gl.createProgram();
+  for (const [kind, source] of [
+    [
+      gl.VERTEX_SHADER,
+      "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}",
+    ],
+    [
+      gl.FRAGMENT_SHADER,
+      `
+ precision highp float;
+ uniform vec4 world;
+ uniform vec4 view;
+ float rand(vec2 p){return fract(sin(dot(p,vec2(41.31,289.73)))*43758.54);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rand(i),rand(i+vec2(1.,0.)),f.x),mix(rand(i+vec2(0.,1.)),rand(i+1.),f.x),f.y);}
+ float fb(vec2 p){float a=.52,v=0.;for(int i=0;i<5;i++){v+=a*noise(p);p=mat2(1.7,1.1,-1.1,1.7)*p+4.;a*=.49;}return v;}
+ void main(){
+ vec2 xy=(gl_FragCoord.xy/512.-.5)*2.35/view.z;
+ float r=length(xy);
+ if(r>=1.){gl_FragColor=vec4(.21,.67,1.,.56*exp(-24.*(r-1.)));return;}
+ vec3 n=vec3(xy,sqrt(1.-r*r));
+ float a=view.x;
+ vec3 o=vec3(n.x*cos(a)+n.z*sin(a),n.y,n.z*cos(a)-n.x*sin(a));
+ vec2 uv=o.xy*3.+o.z*vec2(.83,.56)+view.w;
+ float land=.67*fb(uv)+.33*fb(o.zy*4.2+view.w)+.1*fb(uv*9.)-.385-world.x*.38;
+ float light=dot(n,normalize(vec3(-.85,.63,.33)));
+ float sun=smoothstep(-.22,.72,light);
+ vec3 ocean=mix(vec3(.008,.06,.19),vec3(.02,.69,.77),exp(-abs(land)*27.));
+ float veg=smoothstep(.6-world.y*.55,.93-world.y*.42,fb(uv*3.));
+ vec3 dirt=mix(vec3(.68,.39,.19),vec3(.035,.41,.25),veg);
+ dirt=mix(dirt,vec3(.84,.78,.69),smoothstep(.19,.36,land));
+ vec3 base=land>0.?dirt*(.55+fb(uv*42.)):ocean;
+ base=mix(base,vec3(.93,.99,1.),smoothstep(.92,.985,abs(n.y)+.18*fb(uv*8.)-.2*world.w));
+ vec3 color=base*(.075+sun*1.27);
+ if(land>0.)color+=vec3(1.,.55,.13)*step(.91-.25*world.z,noise(uv*86.))*smoothstep(.5,.82,fb(uv*8.))*(1.-sun);
+ float clouds=smoothstep(.54,.79,fb(uv*2.6+vec2(view.y*.015,0.)+fb(uv*4.)));
+ color=mix(color,vec3(.85,.93,1.)*(.12+sun),clouds*.85);
+ float rim=pow(1.-n.z,2.4);
+ color+=vec3(.11,.56,1.)*rim*(.55+sun);
+ color+=vec3(1.,.32,.08)*world.w*world.w*.17;
+ gl_FragColor=vec4(color,1.);
+ }`,
+    ],
+  ]) {
+    const sh = gl.createShader(kind);
+    gl.shaderSource(sh, source);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(prog, sh);
+  }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw Error("WebGL");
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  const p = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(p);
+  gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  const world = gl.getUniformLocation(prog, "world"),
+    view = gl.getUniformLocation(prog, "view");
+  return (t, w) => {
+    gl.uniform4f(
+      world,
+      w.water / 100,
+      w.forest / 100,
+      w.tech / 100,
+      w.heat / 100,
+    );
+    gl.uniform4f(view, angle, t, zoom, w.season % 256);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+function renderPlanet() {
+  let el = $("#globe"),
+    draw;
+  if (mode === "cinema")
+    try {
+      draw = shader(el);
+    } catch {
+      el.replaceWith((el = el.cloneNode()));
+    }
+  if (!draw) {
+    const c = el.getContext("2d");
+    draw = (t, w) => {
+      c.clearRect(0, 0, 512, 512);
+      const s = mode === "cinema" ? 3 : mode === "ascii" ? 11 : 7;
+      c.font = "11px monospace";
+      for (let j = 0; j < 512; j += s)
+        for (let i = 0; i < 512; i += s) {
+          const x = (i - 256) / (217 * zoom),
+            y = (j - 256) / (217 * zoom),
+            z = Math.sqrt(1 - x * x - y * y);
+          if (!z) continue;
+          const u = Math.atan2(x, z) + angle,
+            b =
+              Math.sin(u * 3 + y * 7) +
+              Math.sin(6 * u - y * 12) +
+              Math.sin(7 * u + y * 4) +
+              0.32 * Math.sin(22 * u + y * 29);
+          const l = Math.max(0.16, 0.48 * z - 0.62 * x - 0.4 * y + 0.25);
+          c.fillStyle =
+            "hsl(" +
+            (Math.abs(y) > 0.88
+              ? 190
+              : b > w.water / 35 - 0.8
+                ? 164 - w.heat
+                : 207) +
+            " 72% " +
+            l * (Math.abs(y) > 0.88 ? 89 : 42) +
+            "%)";
+          if (mode === "ascii")
+            c.fillText("·:+*#@"[Math.min(5, Math.floor(l * 5))], i, j);
+          else if (mode === "led") {
+            c.beginPath();
+            c.arc(i, j, s * 0.4, 0, 7);
+            c.fill();
+          } else c.fillRect(i, j, s, s);
+        }
+    };
+  }
+  let drag,
+    last = 0;
+  el.onpointerdown = (e) => {
+    el.setPointerCapture(e.pointerId);
+    drag = e.clientX;
+  };
+  el.onpointermove = (e) => {
+    if (drag != null) {
+      angle += (drag - e.clientX) * 0.012;
+      drag = e.clientX;
+    }
+  };
+  el.onlostpointercapture = el.onpointerup = () => {
+    drag = null;
+  };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(t) {
+    if (!el.isConnected) return;
+    if (!document.hidden && t - last > 45) {
+      if (drag == null && !reduced) angle += Math.min(t - last, 80) * 0.00009;
+      draw(reduced ? 0 : t / 1000, data.world);
+      last = t;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function planetHome() {
+  root.innerHTML =
+    tabs() +
+    '<h1>ONE PLANET</h1><div id="age" class="tag"></div><canvas id="globe" width="512" height="512"></canvas><div class="row">' +
+    button("zoomout", "−") +
+    '<select id="region" aria-label="Region">' +
+    names()
+      .map((n, i) => '<option value="' + i + '">' + n + "</option>")
+      .join("") +
+    "</select>" +
+    button("zoomin", "＋") +
+    '</div><section class="panel"><div id="meters" class="meter"></div><p id="head"></p><div id="actions">' +
+    actions()
+      .map(([id, a, b, x, y]) =>
+        button(id, tr(a, b) + "<small>" + tr(x, y) + "</small>"),
+      )
+      .join("") +
+    '</div></section><div class="row">' +
+    button("settlers", tr("내 정착민", "Settlers")) +
+    button("archive", tr("역사관", "Archive")) +
+    button("guide", tr("안내", "Guide")) +
+    '</div><div class="panel" id="summary"><header><b>PLANET TIMES</b>' +
+    button("share", tr("공유", "Share")) +
+    '</header><p id="headline"></p><div id="feed"></div></div>' +
+    go("after-you", "AFTER YOU");
+  $("#region").value = region;
+  $("#region").onchange = (e) => {
+    region = +e.target.value;
+    angle = (region * Math.PI) / 3;
+  };
+  updateWorld();
+  renderPlanet();
+}
+function updateWorld() {
+  const w = data.world,
+    age =
+      w.tech >= 85
+        ? 4
+        : w.tech >= 40
+          ? 3
+          : w.forest >= 35
+            ? 2
+            : w.water >= 35
+              ? 1
+              : 0;
+  $("#age").textContent =
+    "N° " +
+    String(w.season + 1).padStart(3, "0") +
+    "　·　" +
+    tr(
+      ["태동기", "해양기", "생명기", "문명기", "우주시대"][age],
+      ["MAGMA", "OCEAN", "LIFE", "CIVILIZATION", "SPACE"][age],
+    ) +
+    "　·　" +
+    status();
+  $("#meters").innerHTML = ["water", "forest", "tech", "heat"]
+    .map(
+      (k, i) =>
+        "<span>" +
+        tr(["수분", "숲", "기술", "열"][i], k) +
+        "<b>" +
+        w[k] +
+        '</b><i style="background:linear-gradient(to right,' +
+        ["#63d8ff", "#76efbb", "#c8aaff", "#ff9970"][i] +
+        " " +
+        w[k] +
+        '%,#ffffff20 0)"></i></span>',
+    )
+    .join("");
+  $("#head").textContent =
+    tr("행동력 ", "Energy ") +
+    data.energy +
+    "/6　·　" +
+    tr("위험 ", "Risk ") +
+    w.risk +
+    "%　·　" +
+    tr("정착민 ", "Settlers ") +
+    w.citizens;
+  if (data.energy < 6 && !data.offline)
+    $("#head").textContent +=
+      tr(" · 충전 ", " · +1 in ") + Math.ceil(data.next / 60) + tr("분", "m");
+  const events = data.news || [];
+  $("#headline").textContent = tr(
+    "이번 시즌 " +
+      w.turns +
+      "번의 선택으로 정착민 " +
+      w.citizens +
+      "명의 세계가 달라졌습니다.",
+    "This season · " + w.turns + " actions and " + w.citizens + " arrivals.",
+  );
+  const day = data.daily?.[0];
+  if (day)
+    $("#headline").textContent =
+      day.day +
+      " UTC · " +
+      tr(
+        "새 정착민 " +
+          day.arrivals +
+          "명, 행성 변화 " +
+          (day.changes - day.arrivals) +
+          "건. " +
+          (w.risk >= 70
+            ? "대재난 경보가 발령됐습니다."
+            : w.forest >= 50
+              ? "행성의 절반이 녹지로 덮였습니다."
+              : "생태계가 변화하고 있습니다."),
+        day.arrivals +
+          " arrivals, " +
+          (day.changes - day.arrivals) +
+          " events. " +
+          (w.risk >= 70 ? "Disaster warning." : "The biosphere is evolving."),
+      );
+  $("#feed").innerHTML =
+    events
+      .slice(0, 7)
+      .map(
+        (e) =>
+          "<section>" +
+          e.created.slice(5, 16).replace("T", " ") +
+          " UTC　" +
+          names()[e.region] +
+          " · " +
+          actionName(e.kind) +
+          (e.mine ? " ✦" : "") +
+          "</section>",
+      )
+      .join("") || tr("첫 변화를 만들어 보세요.", "Make the first change.");
+}
+async function planetAction(id) {
+  if (id === "zoomin" || id === "zoomout") {
+    zoom = Math.min(1.8, Math.max(0.7, zoom + (id === "zoomin" ? 0.2 : -0.2)));
+    return;
+  }
+  if (id === "guide")
+    return dialog(
+      "ONE PLANET",
+      tr(
+        "<section>지구를 돌려 보고 지역을 고르세요. 모든 참가자가 같은 행성을 바꿉니다. 지역은 사건이 기록되는 장소이며 효과는 전 지구에 적용됩니다.</section><section>한 번에 행동력 1개를 쓰고 2시간마다 1개씩, 최대 6개까지 회복합니다. 위험이 100에 도달하고 3개 이상의 계정이 위험 행동을 하면 대재난이 발생합니다.</section><section>6시간마다 기후와 숲이 서로 영향을 줍니다. 한 시즌은 30일이며 개척자 기록은 남습니다. 실제 과학 예측이 아닌 게임입니다.</section>",
+        "<section>Rotate the globe, pick a region and change the shared world. Events are local, effects global. One energy per move. Recover one every two hours up to six.</section><section>At 100 risk with three contributors a disaster strikes. Climate and forests interact every six hours. Each season lasts 30 days. This is a fictional simulation.</section>",
+      ),
+    );
+  if (id === "archive")
+    return dialog(
+      tr("역사관", "Archive"),
+      (data.daily || [])
+        .map(
+          (v) =>
+            "<section>" +
+            v.day +
+            "　" +
+            v.arrivals +
+            tr("명 도착 · 재난 ", " arrivals · storms ") +
+            v.storms +
+            "</section>",
+        )
+        .join("") +
+        [data.world, ...(data.history || [])]
+          .map(
+            (w) =>
+              "<section>№ " +
+              (w.season + 1) +
+              " · " +
+              w.citizens +
+              tr("명 정착 · 재난 ", " settlers · storms ") +
+              w.disaster +
+              " · " +
+              tr("기술 ", "Tech ") +
+              w.tech +
+              "</section>",
+          )
+          .join(""),
+    );
+  if (id === "settlers")
+    return dialog(
+      tr("내 정착민", "Settlers"),
+      (data.mine || [])
+        .map((e) => {
+          const days = Math.floor(
+              (Date.now() - Date.parse(e.created)) / 86400000,
+            ),
+            job = (e.id + e.region) % 4;
+          const local = e.local_event;
+          const duty =
+            local === "storm"
+              ? tr("재난 복구팀 합류", "Rebuilding after disaster")
+              : local === "city"
+                ? tr("신도시 이주", "Moved to a new city")
+                : local === "space"
+                  ? tr("우주 탐사단 합류", "Joined the space mission")
+                  : local === "trees" || local === "life"
+                    ? tr("생태 보호구역 근무", "Working at a sanctuary")
+                    : null;
+          return (
+            "<section>№ " +
+            e.id +
+            "　" +
+            names()[e.region] +
+            " · " +
+            e.created.slice(0, 10) +
+            "<br>" +
+            tr(
+              ["생태학자", "탐험가", "기술자", "천문학자"][job],
+              ["Ecologist", "Explorer", "Engineer", "Astronomer"][job],
+            ) +
+            " · " +
+            (e.season !== data.world.season
+              ? tr("역사관", "Archived")
+              : days > 6
+                ? tr("연구소장", "Director")
+                : days > 1
+                  ? tr("지역 대표", "Delegate")
+                  : tr("정착 중", "Settling")) +
+            (duty ? "<br>" + duty : "") +
+            (e.local_event
+              ? "<br>" +
+                tr("지역 소식 · ", "Local · ") +
+                actionName(e.local_event)
+              : "") +
+            "</section>"
+          );
+        })
+        .join("") ||
+        tr(
+          "AFTER YOU에서 오늘의 첫 탈출에 성공하면 이곳에 도착합니다.",
+          "Escape in AFTER YOU to send a settler here.",
+        ),
+    );
+  const action = actions().find((a) => a[0] === id);
+  if (action) {
+    if (data.paused || data.offline)
+      return note(tr("지금은 관찰만 가능합니다", "Observation only"));
+    if (!data.energy)
+      return note(
+        tr("행동력 충전까지 ", "Recharge in ") +
+          Math.ceil(data.next / 60) +
+          " min",
+      );
+    dialog(
+      names()[region] + " · " + actionName(id),
+      "<p>" +
+        action[ko ? 3 : 4] +
+        "</p>" +
+        button("apply-" + id, tr("행동력 1개 사용", "Use 1 energy"), "primary"),
+    );
+    return;
+  }
+  if (id.startsWith("apply-")) {
+    $("dialog").close();
+    busy = true;
+    if (data.offline)
+      return note(tr("온라인 연결이 필요합니다", "Connect to act"));
+    const args = { op: crypto.randomUUID(), action: id.slice(6), region };
+    data = await api("act", args).catch(() => api("act", args));
+    blip(2);
+    updateWorld();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      $("#globe").animate(
+        [
+          { filter: "brightness(1)" },
+          { filter: "brightness(1.35)" },
+          { filter: "brightness(1)" },
+        ],
+        900,
+      );
+    note(actionName(args.action) + " · " + names()[region]);
+  }
+}
+boot();
