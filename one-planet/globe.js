@@ -47,6 +47,8 @@ function shader(el) {
       `
  precision highp float;
  uniform vec4 world;
+ uniform vec3 eye;
+ uniform vec3 sites[5];
  uniform vec4 view;
  // Sample the volume at the rotated sphere normal. No planar UV or polar seam.
  vec4 hash4(vec4 p){
@@ -79,8 +81,21 @@ function shader(el) {
  void main(){
    vec2 xy=(gl_FragCoord.xy/512.-.5)*2.35/view.z;
    float r=length(xy);
-   if(r>=1.){gl_FragColor=vec4(.21,.67,1.,.56*exp(-24.*(r-1.)));return;}
-   vec3 n=vec3(xy,sqrt(1.-r*r));
+   if(eye.z==0. && r>=1.){gl_FragColor=vec4(.21,.67,1.,.56*exp(-24.*(r-1.)));return;}
+   vec3 n=vec3(xy,sqrt(max(0.,1.-r*r)));
+   if(eye.z>0.){
+     vec2 uv=(gl_FragCoord.xy/512.*1000.-vec2(500.,715.))/570.;
+     vec3 ray=normalize(vec3(uv.x,-.8660254-.5*uv.y,-.5+.8660254*uv.y));
+     vec3 cam=eye/1800.;
+     float b=dot(cam,ray);
+     float h=b*b-dot(cam,cam)+1.;
+     if(h<0. || b>0.){
+       gl_FragColor=vec4(vec3(.16,.55,1.)*exp(-24.*abs(h)),.68);return;
+     }
+     vec3 hit=cam-ray*(b+sqrt(h));
+     n=hit*vec3(1.,-1.,1.);
+     r=1.-max(0.,-dot(hit,ray));
+   }
    vec3 o=spin(n,view.x);
    vec3 seed=vec3(4.1,8.9,2.5)+mod(view.w*vec3(3.,7.,13.),29.);
    vec3 p=o*3.35+seed;
@@ -90,6 +105,13 @@ function shader(el) {
    float sun=smoothstep(-.22,.72,dot(n,light));
    float coast=exp(-abs(land)*37.);
    vec3 ocean=mix(vec3(.009,.062,.203),vec3(.03,.59,.68),coast);
+   if(eye.z>0.){
+     float ridges=fb(o*90.+seed);
+     float relief=fb(o*320.+seed);
+     ocean*=.75+.5*ridges+.15*sin(700.*o.x+view.y*2.+relief*14.);
+     land+=.045*(ridges-.5);
+     detail=mix(detail,relief,.45);
+   }
    float moist=fb(o*7.1+seed.yzx);
    float veg=smoothstep(.45-world.y*.42,.73-world.y*.42,moist);
    vec3 rock=mix(vec3(.69,.46,.25),vec3(.055,.39,.24),veg);
@@ -97,14 +119,22 @@ function shader(el) {
    rock*=.48+.66*detail+.35*noise(o*144.);
    vec3 base=mix(ocean,rock,smoothstep(-.003,.003,land));
    base=mix(base,vec3(.93,.99,1.),smoothstep(.91,.99,abs(n.y)+.18*detail-.2*world.w));
+   if(eye.z>0.){
+     sun=.6+.36*sun;
+     for(int i=0;i<5;i++){
+       vec3 site=sites[i];
+       float dist=length(n.xy*1800.-site.xy);
+       if(site.z>0.)base=mix(base,site.z<1.5?ocean+vec3(.0,.26,.33):site.z<2.5?vec3(.07,.64,.28)*(.55+detail):site.z<3.5?vec3(.25,.8,1.):vec3(1.,.29,.04),1.-smoothstep(46.,95.,dist+detail*20.));
+     }
+   }
    vec3 color=base*(.075+sun*1.22);
    if(land>0.)color+=vec3(1.,.55,.13)*step(.86-.25*world.z,noise(o*195.))*smoothstep(.42,.74,moist)*(1.-sun);
    vec3 air=spin(n,view.x+view.y*.003);
    vec3 q=air*6.8+seed.zxy;
    float swirl=fb(q*.63);
    float clouds=smoothstep(.525,.745,fb(q+vec3(swirl,-swirl,swirl)*1.8));
-   color=mix(color,vec3(.85,.93,1.)*(.12+sun),clouds*.87);
-   float rim=pow(1.-n.z,2.4);
+   color=mix(color,vec3(.85,.93,1.)*(.12+sun),clouds*(eye.z>0.?.15:.87));
+   float rim=pow(eye.z>0.?r:1.-n.z,2.4);
    color+=vec3(.11,.56,1.)*rim*(.55+sun);
    color+=vec3(1.,.32,.08)*world.w*world.w*.17;
    gl_FragColor=vec4(color,1.);
@@ -133,7 +163,11 @@ function shader(el) {
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
   const world = gl.getUniformLocation(prog, "world"),
     view = gl.getUniformLocation(prog, "view");
+  const eye = gl.getUniformLocation(prog, "eye"),
+    sites = gl.getUniformLocation(prog, "sites[0]");
   return (t, w) => {
+    gl.uniform3fv(eye, camera || [0, 0, 0]);
+    if (camera) gl.uniform3fv(sites, footprints);
     gl.uniform4f(
       world,
       w.water / 100,
@@ -193,6 +227,7 @@ function renderPlanet() {
         }
     };
   }
+  if (mode === "cinema" && el.getContext("webgl")) el.dataset.depth = "1";
   let drag,
     last = 0;
   el.onpointerdown = (e) => {
@@ -211,8 +246,9 @@ function renderPlanet() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function frame(t) {
     if (!el.isConnected) return;
-    if (!document.hidden && t - last > 45) {
-      if (drag == null && !reduced) angle += Math.min(t - last, 80) * 0.00009;
+    if (!document.hidden && t - last > (camera ? 15 : 45)) {
+      if (screen === "home" && drag == null && !reduced)
+        angle += Math.min(t - last, 80) * 0.00009;
       draw(reduced ? 0 : t / 1000, data.world);
       last = t;
     }
@@ -221,6 +257,7 @@ function renderPlanet() {
   requestAnimationFrame(frame);
 }
 function planetHome() {
+  camera = null;
   root.innerHTML =
     tabs() +
     '<h1>ONE PLANET</h1><div id="age" class="tag"></div><canvas id="globe" width="512" height="512"></canvas><div class="row">' +
@@ -231,13 +268,9 @@ function planetHome() {
       .join("") +
     "</select>" +
     button("zoomin", "＋") +
-    '</div><section class="panel"><div id="meters" class="meter"></div><p id="head"></p><div id="actions">' +
-    actions()
-      .map(([id, a, b, x, y]) =>
-        button(id, tr(a, b) + "<small>" + tr(x, y) + "</small>"),
-      )
-      .join("") +
-    '</div></section><div class="row">' +
+    "</div>" +
+    briefing() +
+    '<section class="panel"><div id="meters" class="meter"></div><p id="head"></p></section><div class="row">' +
     button("settlers", tr("내 정착민", "Settlers")) +
     button("archive", tr("역사관", "Archive")) +
     button("guide", tr("안내", "Guide")) +
@@ -245,6 +278,10 @@ function planetHome() {
     button("share", tr("공유", "Share")) +
     '</header><p id="headline"></p><div id="feed"></div></div>' +
     go("after-you", "AFTER YOU");
+  $("#task").onchange = (e) => {
+    task = +e.target.value;
+    $("#effect").textContent = effect();
+  };
   $("#region").value = region;
   $("#region").onchange = (e) => {
     region = +e.target.value;
@@ -356,10 +393,13 @@ async function planetAction(id) {
   if (id === "guide")
     return dialog(
       "ONE PLANET",
-      tr(
-        "<section>지구를 돌려 보고 지역을 고르세요. 모든 참가자가 같은 행성을 바꿉니다. 지역은 사건이 기록되는 장소이며 효과는 전 지구에 적용됩니다.</section><section>한 번에 행동력 1개를 쓰고 2시간마다 1개씩, 최대 6개까지 회복합니다. 위험이 100에 도달하고 3개 이상의 계정이 위험 행동을 하면 대재난이 발생합니다.</section><section>6시간마다 기후와 숲이 서로 영향을 줍니다. 한 시즌은 30일이며 개척자 기록은 남습니다. 실제 과학 예측이 아닌 게임입니다.</section>",
-        "<section>Rotate the globe, pick a region and change the shared world. Events are local, effects global. One energy per move. Recover one every two hours up to six.</section><section>At 100 risk with three contributors a disaster strikes. Climate and forests interact every six hours. Each season lasts 30 days. This is a fictional simulation.</section>",
-      ),
+      "<section>" +
+        instructions() +
+        "</section>" +
+        tr(
+          "<section>지구를 돌려 보고 지역을 고르세요. 모든 참가자가 같은 행성을 바꿉니다. 지역은 사건이 기록되는 장소이며 효과는 전 지구에 적용됩니다.</section><section>한 번에 행동력 1개를 쓰고 2시간마다 1개씩, 최대 6개까지 회복합니다. 위험이 100에 도달하고 3개 이상의 계정이 위험 행동을 하면 대재난이 발생합니다.</section><section>6시간마다 기후와 숲이 서로 영향을 줍니다. 한 시즌은 30일이며 개척자 기록은 남습니다. 실제 과학 예측이 아닌 게임입니다.</section>",
+          "<section>Rotate the globe, pick a region and change the shared world. Events are local, effects global. One energy per move. Recover one every two hours up to six.</section><section>At 100 risk with three contributors a disaster strikes. Climate and forests interact every six hours. Each season lasts 30 days. This is a fictional simulation.</section>",
+        ),
     );
   if (id === "archive")
     return dialog(
@@ -447,44 +487,7 @@ async function planetAction(id) {
           "Escape in AFTER YOU to send a settler here.",
         ),
     );
-  const action = actions().find((a) => a[0] === id);
-  if (action) {
-    if (data.paused || data.offline)
-      return note(tr("지금은 관찰만 가능합니다", "Observation only"));
-    if (!data.energy)
-      return note(
-        tr("행동력 충전까지 ", "Recharge in ") +
-          Math.ceil(data.next / 60) +
-          " min",
-      );
-    dialog(
-      names()[region] + " · " + actionName(id),
-      "<p>" +
-        action[ko ? 3 : 4] +
-        "</p>" +
-        button("apply-" + id, tr("행동력 1개 사용", "Use 1 energy"), "primary"),
-    );
-    return;
-  }
-  if (id.startsWith("apply-")) {
-    $("dialog").close();
-    busy = true;
-    if (data.offline)
-      return note(tr("온라인 연결이 필요합니다", "Connect to act"));
-    const args = { op: crypto.randomUUID(), action: id.slice(6), region };
-    data = await api("act", args).catch(() => api("act", args));
-    blip(2);
-    updateWorld();
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      $("#globe").animate(
-        [
-          { filter: "brightness(1)" },
-          { filter: "brightness(1.35)" },
-          { filter: "brightness(1)" },
-        ],
-        900,
-      );
-    note(actionName(args.action) + " · " + names()[region]);
-  }
+  if (id === "practice" || id === "launch") return fly(id === "practice");
+  if (id === "sync") return land();
 }
 boot();

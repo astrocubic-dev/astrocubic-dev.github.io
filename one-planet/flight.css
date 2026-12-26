@@ -1,0 +1,102 @@
+#planet main > #globe {
+  width: min(100%, 32dvh);
+}
+#planet .brief,
+.instruments {
+  background: linear-gradient(145deg, #10223df5, #060d20ee);
+  border: 1px solid #82c8ff55;
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+}
+.brief select {
+  width: 100%;
+  color: #bcfff6;
+}
+#effect,
+.telemetry {
+  font: bold 13px/1.5 monospace;
+  color: #ffda94;
+  margin: 9px 0;
+}
+.brief small,
+.instruments small {
+  display: block;
+  font: 500 12px/1.5 system-ui;
+  color: #bfd1eb;
+  margin: 7px auto;
+}
+.orbit {
+  width: min(100%, 54dvh);
+  aspect-ratio: 1;
+  margin: 8px auto;
+  position: relative;
+}
+.orbit canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.orbit #globe {
+  width: 100%;
+  filter: brightness(0.56) saturate(0.85);
+}
+#course {
+  cursor: crosshair;
+}
+.instruments {
+  font: 600 15px/1.55 system-ui;
+}
+.instruments progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  accent-color: #75f6dd;
+  margin: 8px auto;
+}
+#signal {
+  color: #97ffe4;
+  font-weight: 800;
+}
+#signal.warn {
+  color: #ff937f;
+}
+#planet .flightTitle {
+  font:
+    600 18px Georgia,
+    serif;
+  letter-spacing: 0.1em;
+  margin: 14px 0;
+}
+.orbit #globe[data-depth] {
+  filter: none;
+}
+.orbit {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #6ebeff69;
+  background: #03091944;
+}
+#hp {
+  color: #ff9e93;
+}
+@media (max-height: 700px) {
+  #planet .flightTitle {
+    font-size: 14px;
+    margin: 4px;
+  }
+  .instruments {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .instruments small {
+    font-size: 11px;
+    line-height: 1.25;
+    margin: 4px auto;
+  }
+  .orbit {
+    width: min(100%, 48dvh);
+  }
+}
