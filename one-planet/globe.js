@@ -48,35 +48,68 @@ function shader(el) {
  precision highp float;
  uniform vec4 world;
  uniform vec4 view;
- float rand(vec2 p){return fract(sin(dot(p,vec2(41.31,289.73)))*43758.54);}
- float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rand(i),rand(i+vec2(1.,0.)),f.x),mix(rand(i+vec2(0.,1.)),rand(i+1.),f.x),f.y);}
- float fb(vec2 p){float a=.52,v=0.;for(int i=0;i<5;i++){v+=a*noise(p);p=mat2(1.7,1.1,-1.1,1.7)*p+4.;a*=.49;}return v;}
+ // Sample the volume at the rotated sphere normal. No planar UV or polar seam.
+ vec4 hash4(vec4 p){
+   p=fract(p*.1031);
+   p*=p+33.33;
+   return fract(p*(p+p));
+ }
+ float noise(vec3 p){
+   vec3 cell=floor(p), f=fract(p);
+   f=f*f*(3.-2.*f);
+   vec4 corners=dot(cell,vec3(1.,157.,113.))+vec4(0.,1.,157.,158.);
+   vec4 values=mix(hash4(corners),hash4(corners+113.),f.z);
+   vec2 rows=mix(values.xz,values.yw,f.x);
+   return mix(rows.x,rows.y,f.y);
+ }
+ float fb(vec3 p){
+   float sum=0., weight=.52;
+   // Rotate the lattice between octaves to avoid axis-aligned ridges.
+   const mat3 turn=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+   for(int i=0;i<5;i++){
+     sum+=weight*noise(p);
+     p=turn*p*2.04+vec3(3.1,7.7,1.2);
+     weight*=.49;
+   }
+   return sum;
+ }
+ vec3 spin(vec3 n,float a){
+   return vec3(n.x*cos(a)+n.z*sin(a),n.y,n.z*cos(a)-n.x*sin(a));
+ }
  void main(){
- vec2 xy=(gl_FragCoord.xy/512.-.5)*2.35/view.z;
- float r=length(xy);
- if(r>=1.){gl_FragColor=vec4(.21,.67,1.,.56*exp(-24.*(r-1.)));return;}
- vec3 n=vec3(xy,sqrt(1.-r*r));
- float a=view.x;
- vec3 o=vec3(n.x*cos(a)+n.z*sin(a),n.y,n.z*cos(a)-n.x*sin(a));
- vec2 uv=o.xy*3.+o.z*vec2(.83,.56)+view.w;
- float land=.67*fb(uv)+.33*fb(o.zy*4.2+view.w)+.1*fb(uv*9.)-.385-world.x*.38;
- float light=dot(n,normalize(vec3(-.85,.63,.33)));
- float sun=smoothstep(-.22,.72,light);
- vec3 ocean=mix(vec3(.008,.06,.19),vec3(.02,.69,.77),exp(-abs(land)*27.));
- float veg=smoothstep(.6-world.y*.55,.93-world.y*.42,fb(uv*3.));
- vec3 dirt=mix(vec3(.68,.39,.19),vec3(.035,.41,.25),veg);
- dirt=mix(dirt,vec3(.84,.78,.69),smoothstep(.19,.36,land));
- vec3 base=land>0.?dirt*(.55+fb(uv*42.)):ocean;
- base=mix(base,vec3(.93,.99,1.),smoothstep(.92,.985,abs(n.y)+.18*fb(uv*8.)-.2*world.w));
- vec3 color=base*(.075+sun*1.27);
- if(land>0.)color+=vec3(1.,.55,.13)*step(.91-.25*world.z,noise(uv*86.))*smoothstep(.5,.82,fb(uv*8.))*(1.-sun);
- float clouds=smoothstep(.54,.79,fb(uv*2.6+vec2(view.y*.015,0.)+fb(uv*4.)));
- color=mix(color,vec3(.85,.93,1.)*(.12+sun),clouds*.85);
- float rim=pow(1.-n.z,2.4);
- color+=vec3(.11,.56,1.)*rim*(.55+sun);
- color+=vec3(1.,.32,.08)*world.w*world.w*.17;
- gl_FragColor=vec4(color,1.);
- }`,
+   vec2 xy=(gl_FragCoord.xy/512.-.5)*2.35/view.z;
+   float r=length(xy);
+   if(r>=1.){gl_FragColor=vec4(.21,.67,1.,.56*exp(-24.*(r-1.)));return;}
+   vec3 n=vec3(xy,sqrt(1.-r*r));
+   vec3 o=spin(n,view.x);
+   vec3 seed=vec3(4.1,8.9,2.5)+mod(view.w*vec3(3.,7.,13.),29.);
+   vec3 p=o*3.35+seed;
+   float detail=fb(o*24.+seed);
+   float land=fb(p)+.16*(detail-.5)-.36-world.x*.38;
+   vec3 light=normalize(vec3(-.85,.63,.33));
+   float sun=smoothstep(-.22,.72,dot(n,light));
+   float coast=exp(-abs(land)*37.);
+   vec3 ocean=mix(vec3(.009,.062,.203),vec3(.03,.59,.68),coast);
+   float moist=fb(o*7.1+seed.yzx);
+   float veg=smoothstep(.45-world.y*.42,.73-world.y*.42,moist);
+   vec3 rock=mix(vec3(.69,.46,.25),vec3(.055,.39,.24),veg);
+   rock=mix(rock,vec3(.8,.76,.69),smoothstep(.12,.29,land));
+   rock*=.48+.66*detail+.35*noise(o*144.);
+   vec3 base=mix(ocean,rock,smoothstep(-.003,.003,land));
+   base=mix(base,vec3(.93,.99,1.),smoothstep(.91,.99,abs(n.y)+.18*detail-.2*world.w));
+   vec3 color=base*(.075+sun*1.22);
+   if(land>0.)color+=vec3(1.,.55,.13)*step(.86-.25*world.z,noise(o*195.))*smoothstep(.42,.74,moist)*(1.-sun);
+   vec3 air=spin(n,view.x+view.y*.003);
+   vec3 q=air*6.8+seed.zxy;
+   float swirl=fb(q*.63);
+   float clouds=smoothstep(.525,.745,fb(q+vec3(swirl,-swirl,swirl)*1.8));
+   color=mix(color,vec3(.85,.93,1.)*(.12+sun),clouds*.87);
+   float rim=pow(1.-n.z,2.4);
+   color+=vec3(.11,.56,1.)*rim*(.55+sun);
+   color+=vec3(1.,.32,.08)*world.w*world.w*.17;
+   gl_FragColor=vec4(color,1.);
+ }
+`,
     ],
   ]) {
     const sh = gl.createShader(kind);

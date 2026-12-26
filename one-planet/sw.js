@@ -1,7 +1,7 @@
-const name = "one-planet-v1",
+const name = "one-planet-v2",
   files = [
     "./",
-    "./globe.js?v=1",
+    "./globe.js?v=2",
     "../legacy/app.js?v=1",
     "../legacy/design.css?v=1",
     "../arcade/cinema/space.webp",
